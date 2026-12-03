@@ -1,0 +1,172 @@
+/*
+ * the beat window. colours come from the tile's tokens. the playhead is one small
+ * solid bar moved by transform, the only thing that changes per frame, and only
+ * while the loop plays.
+ */
+
+.beat-window {
+  display: grid;
+  gap: 1rem;
+  color: var(--ink);
+}
+
+.beat-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.2rem;
+}
+
+/* one button whose word and mark say what a press will do; while the loop plays
+   it is the stop, solid and in the same place, so stop is never hunted for */
+.beat-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 7.2rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 160ms var(--ease-out, ease-out),
+    color 160ms var(--ease-out, ease-out);
+}
+
+.beat-button:hover {
+  background: color-mix(in oklch, var(--ink) 10%, var(--bg));
+}
+
+.beat-button[data-sounding='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.beat-button:focus-visible {
+  outline: 2px solid var(--rasp-deep);
+  outline-offset: 3px;
+}
+
+.beat-icon {
+  flex: none;
+  display: block;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: currentColor;
+}
+
+.beat-icon--play {
+  clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+}
+
+.beat-title {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.beat-feel {
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.beat-meta {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.beat-lanes {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.8rem;
+  align-items: stretch;
+}
+
+.beat-names {
+  display: grid;
+  grid-auto-rows: 1fr;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+}
+
+.beat-names span {
+  display: flex;
+  align-items: center;
+}
+
+.beat-grid {
+  position: relative;
+  container-type: inline-size;
+  max-width: 56rem;
+}
+
+.beat-grid svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.beat-grain {
+  fill: var(--rasp);
+}
+
+.beat-grain--soft {
+  fill: color-mix(in oklch, var(--rasp) 45%, var(--bg));
+}
+
+.beat-floor {
+  fill: var(--faint);
+}
+
+/* the playhead: a column one grain wide behind the grains, solid, moved across by
+   transform in cqw of the grid */
+.beat-playhead {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 0;
+  width: var(--grain-w, 2.5cqw);
+  background: color-mix(in oklch, var(--amber) 55%, var(--bg));
+  visibility: hidden;
+  will-change: transform;
+}
+
+.beat-playhead[data-on='true'] {
+  visibility: visible;
+}
+
+.beat-status {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink);
+  min-height: 1.2em;
+}
+
+.beat-credit {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+.beat-credit a {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beat-button {
+    transition: none;
+  }
+}
