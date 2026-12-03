@@ -585,6 +585,8 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
                 await travel(agent.caret, piece.rect);
                 if (piece.el) await typeUnits(piece, textUnits(line.ask), piece.el);
                 showChips(piece);
+                // the question is asked: the name tag steps back so it does not sit on the words
+                agent.caret.el.classList.add("is-hushed");
                 placeAll();
             } else if (line.act === "caps") {
                 piece = makeDraft(line, agent);
