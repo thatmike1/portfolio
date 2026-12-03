@@ -1,21 +1,13 @@
 import { lazy } from "react";
-import type { ComponentType, LazyExoticComponent, ReactNode } from "react";
+import type { ComponentType, CSSProperties, LazyExoticComponent, ReactNode } from "react";
 import { useArrival } from "../lib/arrival";
 import { FACTS } from "../lib/facts";
-import { ARCHIVE, SHELF, SHOWCASE, SUPPORTING } from "../lib/showcase";
-import type { Line, Reach, ShelfItem, ShowcaseProject } from "../lib/showcase";
+import { asRoom, asTile, SHELVES, shownOn } from "../lib/showcase";
+import type { Line, Project, Reach, Shelf as ShelfData, ShelfItem, ShowcaseProject } from "../lib/showcase";
 import { LazyMini } from "./minis/lazy-mini";
 import { CommitPiles, DiffGrains, FontMaps, GrooveGrains, RadioDial } from "./pixel-charts";
 import { ShowcaseImage } from "./showcase-image";
 import "./board.css";
-
-const ALL = [...SHOWCASE, ...SUPPORTING];
-
-const byId = (id: string): ShowcaseProject => {
-    const project = ALL.find((p) => p.id === id);
-    if (!project) throw new Error(`no showcase project ${id}`);
-    return project;
-};
 
 /**
  * beadside's fact is a thing, not a number: the first issue anyone else opened on
@@ -106,6 +98,13 @@ const TOYS: Record<string, Toy> = {
     },
 };
 
+/**
+ * the small live windows into the real apps, keyed by project id like the toys. a
+ * project whose entry says `window: "live"` gets its window here, under its picture,
+ * once one is registered; until then the picture stands alone
+ */
+const WINDOWS: Record<string, Toy> = {};
+
 const REACH: Record<Reach, string> = {
     live: "open it",
     source: "run the repo",
@@ -175,6 +174,9 @@ const SIZES = {
 
 type Variant = "wide" | "full" | "half";
 
+/** the project's hue, for the colour blocking board.css paints */
+const hued = (project: Project) => ({ "--tile-hue": project.hue }) as CSSProperties;
+
 /**
  * one project on the board: its name and its story in a sentence, the real screen as
  * big as the width allows, the toy where there is one, and one true fact with its
@@ -193,11 +195,13 @@ function Tile({
 }) {
     const chart = CHARTS[project.id];
     const toy = TOYS[project.id];
+    const live = project.window === "live" ? WINDOWS[project.id] : undefined;
     return (
         <article
             className={`tile tile--${variant}${toy ? " tile--toy" : variant === "wide" ? " tile--plain" : ""}`}
             id={project.id}
             aria-labelledby={`name-${project.id}`}
+            style={hued(project)}
         >
             <div className="tile-story">
                 <header className="tile-head">
@@ -231,6 +235,15 @@ function Tile({
                     sizes={variant === "wide" && !toy ? SIZES.plain : SIZES[variant]}
                     priority={priority}
                 />
+                {live ? (
+                    <LazyMini
+                        className="tile-window"
+                        toy={live.toy}
+                        label={live.label}
+                        minHeight={live.minHeight}
+                        caption={live.caption}
+                    />
+                ) : null}
                 {toy ? (
                     <LazyMini
                         className="tile-toy"
@@ -245,12 +258,20 @@ function Tile({
     );
 }
 
-/** nákup: the three-phone story from one evening, and a list you can poke at yourself */
-function NakupTile() {
-    const project = byId("nakup");
-    const toy = TOYS.nakup;
+/**
+ * a phones tile: a story told on phone screens, like nákup's evening on two phones,
+ * and a list you can poke at yourself. the class keeps nákup's name, which board.css
+ * styles it by
+ */
+function PhonesTile({ project }: { project: ShowcaseProject }) {
+    const toy = TOYS[project.id];
     return (
-        <article className="tile tile--nakup" id={project.id} aria-labelledby={`name-${project.id}`}>
+        <article
+            className="tile tile--nakup"
+            id={project.id}
+            aria-labelledby={`name-${project.id}`}
+            style={hued(project)}
+        >
             <header className="tile-head">
                 <Name project={project} />
                 <p className="tile-line">
@@ -271,13 +292,15 @@ function NakupTile() {
                 ))}
             </ol>
             <p className="tile-detail">{project.detail}</p>
-            <LazyMini
-                className="tile-toy"
-                toy={toy.toy}
-                label={toy.label}
-                minHeight={toy.minHeight}
-                caption={toy.caption}
-            />
+            {toy ? (
+                <LazyMini
+                    className="tile-toy"
+                    toy={toy.toy}
+                    label={toy.label}
+                    minHeight={toy.minHeight}
+                    caption={toy.caption}
+                />
+            ) : null}
             <div className="tile-meta">
                 <p className="tile-use">{project.use}</p>
             </div>
@@ -304,14 +327,14 @@ function Room({ item }: { item: ShelfItem }) {
 }
 
 /** the smaller things, then the archive folded away under them */
-function Rooms() {
+function Rooms({ rooms, archive }: { rooms: ShelfItem[]; archive: ShelfItem[] }) {
     return (
         <section className="tile tile--list" aria-labelledby="smaller-label">
             <h3 className="tile-name" id="smaller-label">
                 <span>smaller rooms</span>
             </h3>
             <ul className="room-list">
-                {SHELF.map((item) => (
+                {rooms.map((item) => (
                     <li id={item.id} key={item.id}>
                         <h4>
                             <Room item={item} />
@@ -320,129 +343,147 @@ function Rooms() {
                     </li>
                 ))}
             </ul>
-            <details className="room-archive">
-                <summary>older experiments, still worth a look</summary>
-                <ul>
-                    {ARCHIVE.map((item) => (
-                        <li key={item.id}>
-                            <Room item={item} />: {item.text}
-                        </li>
+            {archive.length ? (
+                <details className="room-archive">
+                    <summary>older experiments, still worth a look</summary>
+                    <ul>
+                        {archive.map((item) => (
+                            <li key={item.id}>
+                                <Room item={item} />: {item.text}
+                            </li>
+                        ))}
+                    </ul>
+                </details>
+            ) : null}
+        </section>
+    );
+}
+
+/** one row of a shelf, as the list lays it out */
+export type Row =
+    | { kind: "tile"; variant: "wide" | "full"; project: ShowcaseProject }
+    | { kind: "halves"; projects: ShowcaseProject[] }
+    | { kind: "phones"; project: ShowcaseProject }
+    | { kind: "rooms"; rooms: ShelfItem[]; archive: ShelfItem[] };
+
+/**
+ * a shelf's rows, straight from the list: every shown project on it in its order.
+ * a half joins the half before it when that one is still alone in its row; the rooms
+ * and the archive gather into one list, which sits where the first of them falls
+ */
+export function shelfRows(shelf: ShelfData["id"]): Row[] {
+    const rows: Row[] = [];
+    for (const project of shownOn(shelf)) {
+        const { size } = project.place;
+        const last = rows.at(-1);
+        if (size === "wide" || size === "full") {
+            rows.push({ kind: "tile", variant: size, project: asTile(project) });
+        } else if (size === "half") {
+            if (last?.kind === "halves" && last.projects.length === 1) last.projects.push(asTile(project));
+            else rows.push({ kind: "halves", projects: [asTile(project)] });
+        } else if (size === "phones") {
+            rows.push({ kind: "phones", project: asTile(project) });
+        } else {
+            let list = rows.find((row) => row.kind === "rooms");
+            if (!list) rows.push((list = { kind: "rooms", rooms: [], archive: [] }));
+            list[size === "room" ? "rooms" : "archive"].push(asRoom(project));
+        }
+    }
+    return rows;
+}
+
+function ShelfRow({ row, priority }: { row: Row; priority: boolean }) {
+    switch (row.kind) {
+        case "tile":
+            return (
+                <div className="board-row">
+                    <Tile project={row.project} variant={row.variant} priority={priority} />
+                </div>
+            );
+        case "halves":
+            return (
+                <div className="board-row board-row--two">
+                    {row.projects.map((project) => (
+                        <Tile key={project.id} project={project} variant="half" />
                     ))}
-                </ul>
-            </details>
-        </section>
-    );
+                </div>
+            );
+        case "phones":
+            return (
+                <div className="board-row">
+                    <PhonesTile project={row.project} />
+                </div>
+            );
+        case "rooms":
+            return (
+                <div className="board-row">
+                    <Rooms rooms={row.rooms} archive={row.archive} />
+                </div>
+            );
+    }
 }
 
-function Shelf({
-    id,
-    label,
-    count,
-    lede,
-    sub,
-    children,
-}: {
-    id: string;
-    label: string;
-    count: string;
-    lede: ReactNode;
-    sub: ReactNode;
-    children: ReactNode;
-}) {
+function Shelf({ shelf, first }: { shelf: ShelfData; first: boolean }) {
+    const rows = shelfRows(shelf.id);
+    if (!rows.length) return null;
     return (
-        <section className="shelf" id={id} aria-labelledby={`${id}-label`}>
+        <section className="shelf" id={shelf.id} aria-labelledby={`${shelf.id}-label`}>
             <header className="shelf-head">
-                <h2 className="board-label" id={`${id}-label`}>
-                    <span>{label}</span>
-                    <span className="board-count">{count}</span>
+                <h2 className="board-label" id={`${shelf.id}-label`}>
+                    <span>{shelf.label}</span>
+                    <span className="board-count">{shelf.count}</span>
                 </h2>
-                <p className="shelf-lede">{lede}</p>
-                <p className="shelf-sub">{sub}</p>
+                <p className="shelf-lede">
+                    <Marked line={shelf.lede} />
+                </p>
+                <p className="shelf-sub">{shelf.sub}</p>
             </header>
-            {children}
+            {rows.map((row, index) => (
+                <ShelfRow
+                    key={rowKey(row)}
+                    row={row}
+                    // the first picture on the board is the one worth loading early
+                    priority={first && index === 0 && row.kind === "tile"}
+                />
+            ))}
         </section>
     );
 }
 
-/** the board: three shelves of hairline columns under the sky */
+function rowKey(row: Row): string {
+    switch (row.kind) {
+        case "tile":
+        case "phones":
+            return row.project.id;
+        case "halves":
+            return row.projects.map((p) => p.id).join("+");
+        case "rooms":
+            return "rooms";
+    }
+}
+
+/** the board: the shelves of hairline columns under the sky, each laid out from the list */
 export function Board() {
     return (
         <div className="board" id="things-i-made">
-            <Shelf
-                id="the-desk"
-                label="the desk"
-                count="3 tools · used daily"
-                lede={
-                    <>
-                        three tools for working with a pile of agents, and <Lit>all three are open</Lit>{" "}
-                        on my screen every day.
-                    </>
-                }
-                sub="beadside and tally are open source, and the t3 fork has a showcase you can click through before you download it."
-            >
-                <div className="board-row">
-                    <Tile project={byId("beadside")} variant="wide" priority />
-                </div>
-                <div className="board-row">
-                    <Tile project={byId("tally")} variant="full" />
-                </div>
-                <div className="board-row">
-                    <Tile project={byId("t3-code")} variant="wide" />
-                </div>
-            </Shelf>
-
-            <Shelf
-                id="the-choosers"
-                label="the choosers"
-                count="3 public · no account"
-                lede={
-                    <>
-                        three public things for making a choice: <Lit>a model, a font, a station</Lit>.
-                    </>
-                }
-                sub="all three open in a browser, and none of them asks you to sign up."
-            >
-                <div className="board-row">
-                    <Tile project={byId("model-map")} variant="wide" />
-                </div>
-                <div className="board-row board-row--two">
-                    <Tile project={byId("font-tinder")} variant="half" />
-                    <Tile project={byId("diskzokej")} variant="half" />
-                </div>
-            </Shelf>
-
-            <Shelf
-                id="different-itches"
-                label="different itches"
-                count="6 · plus the archive"
-                lede={
-                    <>
-                        one lives on <Lit>two phones at home</Lit>, one plays drums, one sells for
-                        $29, and three are smaller things i keep around.
-                    </>
-                }
-                sub="the older experiments are folded away at the end, still standing."
-            >
-                <div className="board-row">
-                    <NakupTile />
-                </div>
-                <div className="board-row board-row--two">
-                    <Tile project={byId("breakbeat")} variant="half" />
-                    <Tile project={byId("good-cookie")} variant="half" />
-                </div>
-                <div className="board-row">
-                    <Rooms />
-                </div>
-            </Shelf>
+            {SHELVES.map((shelf, index) => (
+                <Shelf key={shelf.id} shelf={shelf} first={index === 0} />
+            ))}
         </div>
     );
 }
 
-/** every project on the board in page order, with how a visitor can reach it, for the masthead */
-export const BOARD_INDEX: Array<{ id: string; name: string; reach: Reach }> = [
-    ...SHOWCASE,
-    byId("nakup"),
-    byId("breakbeat"),
-    byId("good-cookie"),
-    ...SHELF,
-].map(({ id, name, reach }) => ({ id, name, reach }));
+/** every project on the board in page order, with how a visitor can reach it, for the masthead; the folded archive stays out */
+export const BOARD_INDEX: Array<{ id: string; name: string; reach: Reach }> = SHELVES.flatMap((shelf) =>
+    shelfRows(shelf.id).flatMap((row): Array<{ id: string; name: string; reach: Reach }> => {
+        switch (row.kind) {
+            case "tile":
+            case "phones":
+                return [row.project];
+            case "halves":
+                return row.projects;
+            case "rooms":
+                return row.rooms;
+        }
+    }),
+).map(({ id, name, reach }) => ({ id, name, reach }));

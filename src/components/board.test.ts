@@ -3,8 +3,8 @@ import { createElement } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Board, BOARD_INDEX } from "./board";
-import { ARCHIVE, SHELF, SHOWCASE, SUPPORTING } from "../lib/showcase";
+import { Board, BOARD_INDEX, shelfRows } from "./board";
+import { PROJECTS } from "../lib/showcase";
 import { FACTS } from "../lib/facts";
 import { ageOn, nextSky, rainingAfter, SkyColumn, skyBandAfter } from "./sky-report";
 import type { Sky } from "./sky-report";
@@ -17,38 +17,111 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
+const SHOWN = PROJECTS.filter((p) => p.shown);
+
+/** the board's server render, and each project's tile as the list should lay it out */
+const html = () => renderToString(createElement(Board));
+
+/** the ids of every row on a shelf, the way shelfRows lays them out */
+const rowIds = (shelf: string) =>
+    shelfRows(shelf as never).map((row) => {
+        switch (row.kind) {
+            case "tile":
+            case "phones":
+                return row.project.id;
+            case "halves":
+                return row.projects.map((p) => p.id).join("+");
+            case "rooms":
+                return `rooms(${[...row.rooms, ...row.archive].map((r) => r.id).join(",")})`;
+        }
+    });
+
 describe("the board", () => {
     it("shows every project at once, nothing behind a tab or a hidden panel", () => {
-        const html = renderToString(createElement(Board));
-        expect(html).not.toContain('role="tab"');
-        expect(html).not.toContain(" hidden=");
-        for (const item of [...SHOWCASE, ...SUPPORTING, ...SHELF]) {
-            expect(html, item.id).toContain(`id="${item.id}"`);
+        const page = html();
+        expect(page).not.toContain('role="tab"');
+        expect(page).not.toContain(" hidden=");
+        for (const project of SHOWN) {
+            if (project.place?.size === "archive") expect(page, project.id).toContain(project.room);
+            else expect(page, project.id).toContain(`id="${project.id}"`);
         }
-        for (const item of ARCHIVE) expect(html).toContain(item.text);
+    });
+
+    it("shows nothing of a hidden project", () => {
+        const page = html();
+        for (const project of PROJECTS.filter((p) => !p.shown)) {
+            expect(page, project.id).not.toContain(`id="${project.id}"`);
+            if (project.line) expect(page, project.id).not.toContain(project.line.mark);
+        }
+    });
+
+    it("lays each shelf out exactly as the list says, halves in pairs and the rooms gathered", () => {
+        expect(rowIds("the-desk")).toEqual(["beadside", "tally", "t3-code"]);
+        expect(rowIds("the-choosers")).toEqual(["model-map", "font-tinder+diskzokej"]);
+        expect(rowIds("different-itches")).toEqual([
+            "nakup",
+            "breakbeat+good-cookie",
+            "rooms(powder-lab,ssscribe,reader,on-task,cc-bench,aw-watcher-git)",
+        ]);
+    });
+
+    it("gives every tile the size its entry asks for", () => {
+        const page = html();
+        const CLASS = { wide: "tile--wide", full: "tile--full", half: "tile--half", phones: "tile--nakup" };
+        for (const project of SHOWN) {
+            const size = project.place!.size;
+            if (size === "room" || size === "archive") continue;
+            const tag = page.match(new RegExp(`<article class="([^"]+)" id="${project.id}"`));
+            expect(tag?.[1].split(" "), project.id).toContain(CLASS[size]);
+        }
+    });
+
+    it("moves a tile when its order changes, with no jsx touched", () => {
+        const font = PROJECTS.find((p) => p.id === "font-tinder")!;
+        const before = font.place!;
+        try {
+            // first on the shelf: it leads, alone in its row of halves, and diskzokej is left alone too
+            font.place = { ...before, order: 5 };
+            expect(rowIds("the-choosers")).toEqual(["font-tinder", "model-map", "diskzokej"]);
+            // made wide: it gets a row of its own
+            font.place = { ...before, size: "wide" };
+            expect(rowIds("the-choosers")).toEqual(["model-map", "font-tinder", "diskzokej"]);
+        } finally {
+            font.place = before;
+        }
     });
 
     it("has a target on the page for every entry in the masthead's index, in page order", () => {
-        const html = renderToString(createElement(Board));
-        const positions = BOARD_INDEX.map((entry) => html.indexOf(`id="${entry.id}"`));
+        const page = html();
+        const positions = BOARD_INDEX.map((entry) => page.indexOf(`id="${entry.id}"`));
         expect(positions.every((p) => p > -1)).toBe(true);
         expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+        // the folded archive is not in the masthead's index; everything else shown is, once
+        const indexed = SHOWN.filter((p) => p.place!.size !== "archive").map((p) => p.id);
+        expect(BOARD_INDEX.map((e) => e.id).sort()).toEqual(indexed.sort());
+    });
+
+    it("carries each project's hue on its tile, for the colour blocking", () => {
+        const page = html();
+        for (const project of SHOWN.filter((p) => !["room", "archive"].includes(p.place!.size))) {
+            expect(page, project.id).toMatch(new RegExp(`id="${project.id}"[^>]*style="--tile-hue:${project.hue}"`));
+        }
     });
 
     it("leaves the toys out of the server render, so they cost nothing until someone gets near", () => {
-        const html = renderToString(createElement(Board));
-        expect(html).toContain("mini-wait");
-        expect(html).not.toContain("tally-chart");
-        expect(html).not.toContain("bs-composer");
-        expect(html).not.toContain("nk-sheet");
+        const page = html();
+        expect(page).toContain("mini-wait");
+        expect(page).not.toContain("tally-chart");
+        expect(page).not.toContain("bs-composer");
+        expect(page).not.toContain("nk-sheet");
     });
 
     it("states the numbers the facts file holds, not ones typed into the copy", () => {
-        const html = renderToString(createElement(Board));
-        expect(html).toContain(`${FACTS.tally.commits} commits`);
-        expect(html).toContain(`${FACTS.radio.stations} stations`);
-        expect(html).toContain(`${FACTS.models.points} operating points`);
-        expect(html).toContain(`${FACTS.breakbeat.combinations} combinations a feel`);
+        const page = html();
+        expect(page).toContain(`${FACTS.tally.commits} commits`);
+        expect(page).toContain(`${FACTS.radio.stations} stations`);
+        expect(page).toContain(`${FACTS.models.points} operating points`);
+        expect(page).toContain(`${FACTS.breakbeat.combinations} combinations a feel`);
     });
 });
 
