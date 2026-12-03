@@ -42,7 +42,8 @@ describe("the project list", () => {
             expect(project.place, project.id).toBeDefined();
             if (TILE_SIZES.includes(project.place!.size)) {
                 expect(() => asTile(project), project.id).not.toThrow();
-                expect(project.shots.length, project.id).toBeGreaterThan(0);
+                // a tile shows a picture, or a live window in its place
+                expect(project.shots.length > 0 || project.window === "live", project.id).toBe(true);
                 for (const shot of project.shots) expect(shot.alt.length, project.id).toBeGreaterThan(20);
             } else {
                 expect(() => asRoom(project), project.id).not.toThrow();
@@ -101,6 +102,15 @@ describe("the project list", () => {
         const page = SHELVES.flatMap((shelf) => shownOn(shelf.id));
         for (let i = 1; i < page.length; i += 1) {
             expect(hueGap(page[i].hue, page[i - 1].hue), `${page[i - 1].id} → ${page[i].id}`).toBeGreaterThanOrEqual(40);
+        }
+    });
+
+    it("points a board's lead shot and a before and after at shots that exist", () => {
+        for (const project of PROJECTS) {
+            const picks = [project.place?.shot, project.progress?.before, project.progress?.after];
+            for (const index of picks.filter((i) => i !== undefined)) {
+                expect(project.shots[index!], project.id).toBeDefined();
+            }
         }
     });
 

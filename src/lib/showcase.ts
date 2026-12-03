@@ -51,7 +51,11 @@ export type ShelfId = "the-desk" | "the-choosers" | "different-itches";
  */
 export type Size = "wide" | "full" | "half" | "phones" | "room" | "archive";
 
-export type Place = { shelf: ShelfId; size: Size; order: number };
+/**
+ * where a project sits on the page. `shot` names which of its shots leads on the
+ * board when that is not the first (the first still leads in the viewer and on /hire)
+ */
+export type Place = { shelf: ShelfId; size: Size; order: number; shot?: number };
 
 /**
  * what the page shows for a project: its pictures, a small live window into the real
@@ -79,6 +83,13 @@ export type ProfileLine = {
     text?: string;
 };
 
+/**
+ * a before and after on the tile: two of the project's shots side by side, each
+ * labelled with the day it was taken, so the progress reads without opening the
+ * viewer. indexes into `shots`; the viewer still steps through all of them
+ */
+export type Progress = { before: number; after: number };
+
 /** a place on /hire: one of the picks with a picture, or a name in the closing "also" line */
 export type HirePlace = { list: "picks" | "also"; order: number };
 
@@ -91,7 +102,12 @@ export type Project = {
     hiddenBecause?: string;
     /** where the page puts it; every shown project has one */
     place?: Place;
-    /** an oklch hue angle for the tile's colour block. raspberry (357) is the site's, so tiles stay off 345 to 10 */
+    /**
+     * an oklch hue angle for the tile's colour block: board.css makes a deep ground of
+     * it with light ink, and the same hue bright for the lit phrase and the links.
+     * raspberry (357) is the pen's, so tiles stay off 345 to 10, and neighbours on the
+     * page sit at least 40 apart
+     */
     hue: number;
     window: Window;
     /** what is made up in its pictures or toy, when anything is */
@@ -120,6 +136,8 @@ export type Project = {
     room?: string;
     /** the first one leads; the rest are a click away in the viewer */
     shots: DatedShot[];
+    /** two of the shots shown side by side as then and now */
+    progress?: Progress;
     /** the tile's links; for a room, the links after its name */
     links: ShowcaseLink[];
     profile?: ProfileLine;
@@ -174,11 +192,11 @@ export const SHELVES: Shelf[] = [
     {
         id: "different-itches",
         label: "different itches",
-        count: "6 · plus the archive",
+        count: "7 · plus the archive",
         lede: {
             lead: "one lives on ",
             mark: "two phones at home",
-            tail: ", one plays drums, one sells for $29, and three are smaller things i keep around.",
+            tail: ", one knows what the hills hide, one plays drums, one sells for $29, one is all sand, and two are smaller things i keep around.",
         },
         sub: "the older experiments are folded away at the end, still standing.",
     },
@@ -186,6 +204,8 @@ export const SHELVES: Shelf[] = [
 
 /** the shots on the page now were taken when the image pipeline went in; the model map's were redone later */
 const OCT_2 = "2026-10-02";
+/** the red pen's refresh: beadside, the t3 fork, good cookie, canisee and the model map */
+const DEC_4 = "2026-12-04";
 const HIDDEN_ON_PROFILE = "on the github profile, not on the page: mike's call";
 
 export const PROJECTS: Project[] = [
@@ -196,9 +216,9 @@ export const PROJECTS: Project[] = [
         state: "live",
         shown: true,
         place: { shelf: "the-desk", size: "wide", order: 10 },
-        hue: 30,
+        hue: 40,
         window: "picture",
-        invented: "the backlog in both shots: a made-up shop, its beads and the agent's question",
+        invented: "the backlog in every shot: a made-up shop (a tea shop in the december ones), its beads and the agents' questions",
         source: "https://github.com/thatmike1/beadside",
         reach: "source",
         purpose: "where i talk back to my agents",
@@ -211,18 +231,32 @@ export const PROJECTS: Project[] = [
         stack: "react · typescript · hono · tanstack query · sse",
         shots: [
             {
+                image: SHOWCASE_IMAGES["beadside-dark"],
+                alt: "beadside's front page in the dark look with fine grain and a strong peach glow: an invented online tea shop's backlog, nine calls and five replies waiting on the human, a talk-first column, a chart of how long each has waited, and every open bead drawn as a thread per home",
+                caption: "the night look, as i run it · invented backlog",
+                taken: DEC_4,
+            },
+            {
+                image: SHOWCASE_IMAGES["beadside-light"],
+                alt: "beadside's front page in the light look with grain and a faint peach wash: the same invented tea shop backlog, its calls, replies and talk-first columns, the waiting chart, and the strands of every open bead by home",
+                caption: "the day look · same invented backlog",
+                taken: DEC_4,
+            },
+            {
                 image: SHOWCASE_IMAGES.beadside,
-                alt: "beadside in its light look: an invented shop backlog grouped by lane, an agent's either-or question about a vat rounding bug waiting on the human, and a reply typed into the note box",
-                caption: "an agent asks, i answer · invented backlog",
+                alt: "beadside as it looked in october, in its light look: an invented shop backlog grouped by lane, an agent's either-or question about a vat rounding bug waiting on the human, and a reply typed into the note box",
+                caption: "before: an agent asks, i answer · invented backlog",
                 taken: OCT_2,
             },
             {
                 image: SHOWCASE_IMAGES["beadside-note"],
-                alt: "beadside in its dark look: a webhook issue carrying the human's unread note above an agent's proposal",
-                caption: "the night look: a note the next session reads first",
+                alt: "beadside as it looked in october, in its dark look: a webhook issue carrying the human's unread note above an agent's proposal",
+                caption: "before: the night look, a note the next session reads first",
                 taken: OCT_2,
             },
         ],
+        // the october light look beside today's light look: the same board two months on
+        progress: { before: 2, after: 1 },
         links: [{ href: "https://github.com/thatmike1/beadside", label: "get beadside" }],
         profile: {
             section: "desk",
@@ -285,24 +319,24 @@ export const PROJECTS: Project[] = [
         reach: "live",
         purpose: "my daily driver, made more mine",
         summary: "i live in this app, so i started fixing the small things.",
-        line: { lead: "i live in t3 code all day, so i gave it ", mark: "nine things", tail: " it was missing." },
-        detail: "a fork of t3 code, the desktop app for agent threads, with ctrl+tab switching, effort shortcuts, sidebar widgets fed by scripts, child threads nested under the thread that started them, and links into beadside. upstream made the app; those are mine. the dull part i'm proudest of: the parent links live in a table of the fork's own, created at startup rather than as a numbered migration, so upstream's migrations can never collide with it.",
-        fact: `${FACTS.t3.commits} commits of mine on top of upstream, +${count(FACTS.t3.added)} lines and −${count(FACTS.t3.removed)} across them. the counter in the screenshot is the whole branch on the day the site went up, the ${FACTS.t3.cherryPicked} commits i picked from upstream included. i add to their app; i barely touch it.`,
+        line: { lead: "i live in t3 code all day, so i gave it ", mark: "twenty-one things", tail: " it was missing." },
+        detail: "a fork of t3 code, the desktop app for agent threads, with ctrl+tab between threads, a model on one key, the five-hour meter in the sidebar, replies read aloud, sidebar widgets fed by scripts and links into beadside. upstream made the app; those are mine. it follows every upstream release, and when upstream builds one of my things itself, i drop mine for theirs: effort keys, threads started by agents, favourite projects and the thread in the window title all went that way.",
+        fact: `${FACTS.t3.commits} commits of mine on top of upstream, +${count(FACTS.t3.added)} lines and −${count(FACTS.t3.removed)} across them. i add to their app; i barely touch it.`,
         when: `on upstream of ${day(FACTS.t3.upstreamFrom)} · counted ${day(FACTS.t3.readOn)}`,
         use: "i work in it every day · linux build + an interactive showcase",
         stack: "typescript · react · electron · sqlite",
         shots: [
             {
                 image: SHOWCASE_IMAGES.t3,
-                alt: "the t3 code fork's showcase site: a big heading beside a live mock of the app with numbered dots on each addition",
-                caption: "the showcase site: click through the additions before installing anything",
-                taken: OCT_2,
+                alt: "the t3 code fork's showcase site: an ms paint sky of pixel pines and a smiling sun over the heading \"t3 code, plus ctrl+tab and a few other things\", download buttons for linux and windows, and a live mock of the app with invented threads",
+                caption: "the showcase site: the fork's artwork and a live mock of the app",
+                taken: DEC_4,
             },
             {
                 image: SHOWCASE_IMAGES["t3-switcher"],
-                alt: "the showcase's ctrl+tab demo caught with the recent-threads switcher open",
+                alt: "the showcase's ctrl+tab demo caught mid-step: the recent-threads switcher open over the mock, four of five threads in, a draft highlighted, with the quick tap, hold and step, and settle buttons under it",
                 caption: "ctrl+tab between threads, the way an editor does it",
-                taken: OCT_2,
+                taken: DEC_4,
             },
         ],
         links: [
@@ -312,9 +346,10 @@ export const PROJECTS: Project[] = [
         profile: {
             section: "desk",
             order: 40,
-            text: "is the agent-thread app i live in, with the things it was missing: ctrl+tab switching, effort shortcuts, script-fed sidebar widgets, child threads nested under their parent. the link is a click-through tour of the extras; the [source](https://github.com/thatmike1/t3code) is the fork.",
+            text: "is the agent-thread app i live in, with the things it was missing: ctrl+tab between threads, a model on one key, the five-hour meter in the sidebar, replies read aloud, script-fed sidebar widgets. the link is a click-through tour of the extras; the [source](https://github.com/thatmike1/t3code) is the fork.",
         },
         hire: { list: "picks", order: 40 },
+        note: "twenty-one is what the showcase site shows: the features.toml entries with status fork and site showcase, small or setup (5, 13 and 3), counted 4 dec 2026. recount when the site changes",
     },
 
     // the choosers
@@ -323,8 +358,9 @@ export const PROJECTS: Project[] = [
         name: "model map",
         state: "live",
         shown: true,
-        place: { shelf: "the-choosers", size: "wide", order: 10 },
-        hue: 290,
+        // the live window draws the frontier, so the board leads with the table instead of the chart
+        place: { shelf: "the-choosers", size: "wide", order: 10, shot: 1 },
+        hue: 295,
         window: "live",
         address: "https://models.thatmike1.dev/",
         reach: "live",
@@ -339,15 +375,15 @@ export const PROJECTS: Project[] = [
         shots: [
             {
                 image: SHOWCASE_IMAGES["models-frontier"],
-                alt: "model map's score-against-cost chart: intelligence index against dollars per task on a log scale, with the frontier stepping through the best points",
+                alt: "model map's score-against-cost chart: intelligence index against dollars per task on a log scale, eight current models walking up their effort levels, with the frontier stepping through the best points",
                 caption: "up and left is better; the line is the frontier",
-                taken: "2026-10-17",
+                taken: DEC_4,
             },
             {
                 image: SHOWCASE_IMAGES.models,
-                alt: "model map's ranked table of models and reasoning efforts, with filters alongside and the best value in each column shaded",
+                alt: "model map's every-row table: one row per model and reasoning effort, sorted by intelligence, with cost, tokens, time and the subscription that pays for it, filters alongside and the best fifth of each column shaded",
                 caption: "a snapshot; today's ranking has probably moved",
-                taken: "2026-10-17",
+                taken: DEC_4,
             },
         ],
         links: [{ href: "https://models.thatmike1.dev/", label: "explore the map" }],
@@ -365,7 +401,7 @@ export const PROJECTS: Project[] = [
         state: "live",
         shown: true,
         place: { shelf: "the-choosers", size: "half", order: 20 },
-        hue: 75,
+        hue: 100,
         window: "picture",
         address: "https://fonts.thatmike1.dev/",
         reach: "live",
@@ -399,7 +435,7 @@ export const PROJECTS: Project[] = [
         state: "live",
         shown: true,
         place: { shelf: "the-choosers", size: "half", order: 30 },
-        hue: 200,
+        hue: 320,
         window: "live",
         address: "https://diskzokej.thatmike1.dev/",
         reach: "live",
@@ -473,10 +509,9 @@ export const PROJECTS: Project[] = [
         id: "canisee",
         name: "canisee",
         state: "live",
-        shown: false,
-        hiddenBecause: "its pictures land in this same pull request; the lead flips it",
-        place: { shelf: "different-itches", size: "wide", order: 15 },
-        hue: 235,
+        shown: true,
+        place: { shelf: "different-itches", size: "half", order: 15 },
+        hue: 255,
         window: "picture",
         address: "https://canisee.thatmike1.dev/",
         reach: "live",
@@ -492,7 +527,20 @@ export const PROJECTS: Project[] = [
         when: "started 13 aug 2026 · v1 shipped 2 dec 2026",
         use: "public, no account · worked out in your browser",
         stack: "typescript · web workers · astronomy-engine · maplibre",
-        shots: [],
+        shots: [
+            {
+                image: SHOWCASE_IMAGES.canisee,
+                alt: "canisee answering for zermatt, under the matterhorn: \"hidden by the ridge\" for mercury before dawn on 4 december, a terrain map of the valley painted blue where the hills block it, white and striped where they don't, the skyline with mercury's path behind it, and the month's other events down the side",
+                caption: "can you see it from where you stand? from zermatt, no",
+                taken: DEC_4,
+            },
+            {
+                image: SHOWCASE_IMAGES["canisee-look"],
+                alt: "canisee's look-around view from zermatt: the ridge east of the village drawn against a pre-dawn sky, the moon above it, and mercury's dotted path staying behind the terrain, with a timeline to scrub through the morning",
+                caption: "look around: the ridge that hides it",
+                taken: DEC_4,
+            },
+        ],
         links: [{ href: "https://canisee.thatmike1.dev/", label: "check your sky" }],
         note: "the repository is private, so no source link. its pictures and words must never show or name a place near where i live; use a far-away city",
     },
@@ -502,7 +550,7 @@ export const PROJECTS: Project[] = [
         state: "live",
         shown: true,
         place: { shelf: "different-itches", size: "half", order: 20 },
-        hue: 320,
+        hue: 160,
         window: "live",
         address: "https://breakbeat.thatmike1.dev/",
         reach: "live",
@@ -546,7 +594,7 @@ export const PROJECTS: Project[] = [
         state: "live",
         shown: true,
         place: { shelf: "different-itches", size: "half", order: 30 },
-        hue: 45,
+        hue: 55,
         window: "picture",
         invented: "the shop the banner sits on",
         address: "https://goodcookie.app/",
@@ -562,9 +610,9 @@ export const PROJECTS: Project[] = [
         shots: [
             {
                 image: SHOWCASE_IMAGES["good-cookie"],
-                alt: "good cookie's homepage: the $29 pack pitch beside a live consent banner on a made-up shop, with a tracking-cookie probe and a readout of what got blocked",
+                alt: "good cookie's homepage in its new type: the \"good cookies. one payment.\" pitch with the $29 pack button beside a live consent banner on a made-up mug shop, a tracking-cookie probe that has been blocked once, and the readout of what got blocked",
                 caption: "the real banner, on a made-up shop",
-                taken: OCT_2,
+                taken: DEC_4,
             },
         ],
         links: [{ href: "https://goodcookie.app/", label: "try the banner" }],
@@ -576,13 +624,13 @@ export const PROJECTS: Project[] = [
         hire: { list: "picks", order: 70 },
     },
     {
-        // a room for now: the restyle promotes it to a tile with the sand toy as its live window
+        // its picture is the live sand window, the falling-sand world that used to open the page
         id: "powder-lab",
         name: "powder lab",
         state: "live",
         shown: true,
-        place: { shelf: "different-itches", size: "room", order: 40 },
-        hue: 90,
+        place: { shelf: "different-itches", size: "half", order: 40 },
+        hue: 200,
         window: "live",
         address: "https://powder.thatmike1.dev/",
         source: "https://github.com/thatmike1/powder-lab",
@@ -594,9 +642,12 @@ export const PROJECTS: Project[] = [
         use: "public, no account · open source",
         stack: "typescript · canvas",
         when: "since may 2026",
-        room: "falling sand with reactive materials and lockstep multiplayer: only inputs cross the wire. the catch is that sleeping chunks are part of the netcode. a skipped chunk draws no random numbers, so which chunks are awake goes into the snapshot and the checksum, or a joiner drifts. the sand up top is its little cousin.",
+        room: "falling sand with reactive materials and lockstep multiplayer: only inputs cross the wire. the catch is that sleeping chunks are part of the netcode. a skipped chunk draws no random numbers, so which chunks are awake goes into the snapshot and the checksum, or a joiner drifts.",
         shots: [],
-        links: [{ href: "https://github.com/thatmike1/powder-lab", label: "source" }],
+        links: [
+            { href: "https://powder.thatmike1.dev/", label: "pour some sand" },
+            { href: "https://github.com/thatmike1/powder-lab", label: "the source" },
+        ],
         profile: {
             section: "itches",
             order: 40,
