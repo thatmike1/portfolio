@@ -70,7 +70,7 @@ export function applyGround(id: GroundId): void {
     } catch {
         // private mode etc., the switcher still works for this visit
     }
-    for (const listener of listeners) listener(ground.id);
+    for (const listener of listeners) listener(id);
 }
 
 /**
