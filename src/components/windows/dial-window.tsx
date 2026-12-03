@@ -224,7 +224,7 @@ export default function DialWindow() {
             <p className="dial-status">
                 <span className="dial-dot" data-live={view.live} aria-hidden="true" />
                 {view.live
-                    ? `live from the dial, read at ${time(view.readAt)}. drag the needle or use the arrow keys; it makes no sound.`
+                    ? `live from the dial, read at ${time(view.readAt)}.`
                     : tried
                       ? `the live dial didn't answer, so these are the lanes as i counted them on ${day(FACTS.radio.readOn)}.`
                       : `the lanes as i counted them on ${day(FACTS.radio.readOn)}, while the live dial loads.`}

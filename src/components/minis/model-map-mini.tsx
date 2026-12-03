@@ -38,8 +38,16 @@ const SNAPSHOT: MapData = { refreshed: SNAPSHOT_REFRESHED, version: VERSION, poi
 
 /** everything the chart derives from one set of points */
 function chartOf(points: MapData["points"]) {
+    // two rows can share a short name and effort (the snapshot has two "qwen3.8 max"
+    // without a dial), so a repeat gets a counter to keep every dot's key its own
+    const seen = new Map<string, number>();
     const data: Point[] = points.map(([model, vendor, effort, intel, cost, tokens]) => ({
-        key: `${model}·${effort}`,
+        key: (() => {
+            const base = `${model}·${effort}`;
+            const n = (seen.get(base) ?? 0) + 1;
+            seen.set(base, n);
+            return n > 1 ? `${base}#${n}` : base;
+        })(),
         model,
         vendor,
         effort,

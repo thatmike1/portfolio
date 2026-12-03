@@ -43,17 +43,20 @@ const STOPPED: Record<string, string> = {
     offscreen: "stopped when it scrolled out of view.",
 };
 
-/** grain layout in svg units: a grain and its gap, with a bar line between the two bars */
+/**
+ * grain layout in svg units, per bar: a grain and its gap. the loop is drawn as its
+ * two bars, side by side in a wide window and one over the other in a narrow one,
+ * so a phone gets grains twice the size instead of a strip of specks
+ */
 const S = 6;
 const G = 5;
-const BAR_GAP = 6;
-const gx = (step: number) => step * S + (step >= HALF ? BAR_GAP : 0);
-const WIDTH = gx(STEPS - 1) + G;
+const BAR_W = HALF * S - 1;
 const HEIGHT = LOOP.lanes.length * S - 1;
+const BARS = [0, 1];
 
 export default function BeatWindow() {
     const root = useRef<HTMLDivElement>(null);
-    const head = useRef<HTMLSpanElement>(null);
+    const heads = useRef<Array<HTMLSpanElement | null>>([null, null]);
     const ctxRef = useRef<AudioContext | null>(null);
     const [state, setState] = useState<BeatState>({ kind: "idle" });
     const beatRef = useRef<BeatController<AudioBuffer, Voice> | null>(null);
@@ -121,17 +124,21 @@ export default function BeatWindow() {
     }, [beat]);
 
     // the playhead, read off the audio clock while it plays; under reduced motion it
-    // jumps from step to step instead of sliding
+    // jumps from step to step instead of sliding. each bar has its own head and only
+    // the one in the bar being played shows
     useEffect(() => {
-        const node = head.current;
-        if (!node) return;
+        const nodes = heads.current;
+        const hideAll = () => {
+            for (const n of nodes) if (n) n.dataset.on = "false";
+        };
         if (state.kind !== "playing") {
-            node.style.transform = "";
+            hideAll();
             return;
         }
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         let raf = 0;
         let lastStep = -1;
+        let lastBar = -1;
         const frame = () => {
             const ctx = ctxRef.current;
             const voice = beat.voice;
@@ -141,16 +148,26 @@ export default function BeatWindow() {
                 const step = Math.floor(at);
                 if (!reduced || step !== lastStep) {
                     lastStep = step;
-                    const u = reduced ? step : at;
-                    // the bar line sits between step 15 and 16, so the head jumps it
-                    const x = (u * S + (u >= HALF ? BAR_GAP : 0)) / WIDTH;
-                    node.style.transform = `translateX(${(x * 100).toFixed(3)}cqw)`;
+                    const bar = step >= HALF ? 1 : 0;
+                    const u = (reduced ? step : at) - bar * HALF;
+                    const node = nodes[bar];
+                    if (bar !== lastBar) {
+                        hideAll();
+                        if (node) node.dataset.on = "true";
+                        lastBar = bar;
+                    }
+                    // the last step's grain ends the bar, so the head stops there too
+                    const x = Math.min(u * S, BAR_W - G) / BAR_W;
+                    if (node) node.style.transform = `translateX(${(x * 100).toFixed(3)}cqw)`;
                 }
             }
             raf = requestAnimationFrame(frame);
         };
         raf = requestAnimationFrame(frame);
-        return () => cancelAnimationFrame(raf);
+        return () => {
+            cancelAnimationFrame(raf);
+            hideAll();
+        };
     }, [state.kind, beat]);
 
     const press = () => {
@@ -191,40 +208,57 @@ export default function BeatWindow() {
                 </p>
             </div>
 
-            <div className="beat-lanes">
-                <div className="beat-names" aria-hidden="true">
-                    {LOOP.lanes.map((lane) => (
-                        <span key={lane.lane}>{lane.lane}</span>
-                    ))}
-                </div>
-                <div className="beat-grid" style={{ ["--grain-w" as string]: `${(G / WIDTH) * 100}cqw` }}>
-                    <span className="beat-playhead" ref={head} data-on={state.kind === "playing"} aria-hidden="true" />
-                    <svg
-                        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-                        preserveAspectRatio="none"
-                        style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}
-                        shapeRendering="crispEdges"
-                        role="img"
-                        aria-label={`the loop as written: ${LOOP.lanes.map((l) => `${l.lane} ${l.steps.filter(Boolean).length} hits`).join(", ")}`}
-                    >
-                        {LOOP.lanes.map((lane, row) =>
-                            lane.steps.map((v, step) =>
-                                v ? (
-                                    <rect
-                                        key={`${row}-${step}`}
-                                        className={v >= 0.5 ? "beat-grain" : "beat-grain beat-grain--soft"}
-                                        x={gx(step)}
-                                        y={row * S}
-                                        width={G}
-                                        height={G}
-                                    />
-                                ) : (
-                                    <rect key={`${row}-${step}`} className="beat-floor" x={gx(step) + 2} y={row * S + 2} width={1} height={1} />
-                                ),
-                            ),
-                        )}
-                    </svg>
-                </div>
+            <div
+                className="beat-bars"
+                role="img"
+                aria-label={`the loop as written, two bars: ${LOOP.lanes.map((l) => `${l.lane} ${l.steps.filter(Boolean).length} hits`).join(", ")}`}
+            >
+                {BARS.map((bar) => (
+                    <div className="beat-bar" key={bar}>
+                        <div className="beat-names" aria-hidden="true">
+                            {LOOP.lanes.map((lane) => (
+                                <span key={lane.lane}>{lane.lane}</span>
+                            ))}
+                        </div>
+                        <div className="beat-grid" style={{ ["--grain-w" as string]: `${(G / BAR_W) * 100}cqw` }}>
+                            <span
+                                className="beat-playhead"
+                                ref={(n) => {
+                                    heads.current[bar] = n;
+                                }}
+                                data-on="false"
+                                aria-hidden="true"
+                            />
+                            <svg
+                                viewBox={`0 0 ${BAR_W} ${HEIGHT}`}
+                                preserveAspectRatio="none"
+                                style={{ aspectRatio: `${BAR_W} / ${HEIGHT}` }}
+                                shapeRendering="crispEdges"
+                                aria-hidden="true"
+                            >
+                                {LOOP.lanes.map((lane, row) =>
+                                    lane.steps.slice(bar * HALF, bar * HALF + HALF).map((v, i) =>
+                                        v ? (
+                                            <rect
+                                                key={`${row}-${i}`}
+                                                className={v >= 0.5 ? "beat-grain" : "beat-grain beat-grain--soft"}
+                                                x={i * S}
+                                                y={row * S}
+                                                width={G}
+                                                height={G}
+                                            />
+                                        ) : (
+                                            <rect key={`${row}-${i}`} className="beat-floor" x={i * S + 2} y={row * S + 2} width={1} height={1} />
+                                        ),
+                                    ),
+                                )}
+                            </svg>
+                        </div>
+                        <span className="beat-bar-label" aria-hidden="true">
+                            bar {bar + 1}
+                        </span>
+                    </div>
+                ))}
             </div>
 
             <p className="beat-status" aria-live="polite">
