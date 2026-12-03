@@ -109,7 +109,7 @@ export function RedPen() {
                 </h1>
                 <div className="rp-slot rp-slot-b" data-rp="under" aria-hidden="true" />
                 <div className="rp-body">
-                    <p className="rp-lede">
+                    <p className="rp-lede" data-rp="lede">
                         i'm mike, a <span data-rp="lede-start" aria-hidden="true" />
                         full-stack product engineer in czechia. react and typescript on top, node underneath
                         <span className="rp-comma" data-rp="comma">

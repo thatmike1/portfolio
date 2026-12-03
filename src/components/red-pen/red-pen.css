@@ -152,7 +152,9 @@
   line-height: 1.46;
   font-weight: 400;
   max-width: 45ch;
-  min-height: 7.3em;
+  /* five lines of mine plus one for a draft typed into it; the scene measures the
+     exact number once it starts */
+  min-height: 8.76em;
   text-wrap: pretty;
   flex: 0 1 auto;
 }
@@ -204,10 +206,12 @@
   font-weight: 700;
 }
 
+/* a set width and three lines, so her age arriving after hydration moves nothing */
 .rp-sora span {
   font: 450 0.7rem/1.5 var(--font-mono);
   color: var(--muted);
-  max-width: 16ch;
+  width: 16ch;
+  min-height: 4.5em;
 }
 
 .rp-sora.is-arriving img {
@@ -532,6 +536,10 @@
   gap: clamp(1.1rem, 2.6vh, 2.2rem);
   min-width: 0;
   padding-block: 0.4rem;
+  /* the margin takes the sheet's height and never sets it: whatever the agents
+     ask in it, the first screen stays the size it was */
+  contain: size;
+  overflow: hidden;
 }
 
 .rp-m {
@@ -540,9 +548,11 @@
   align-content: start;
 }
 
+/* the list gives way first when a long question needs the room */
 .rp-m-ruled {
   flex: 1;
   min-height: 0;
+  overflow: hidden;
 }
 
 .rp-m-label {
@@ -833,7 +843,7 @@
   }
 
   .rp-lede {
-    min-height: 13.2em;
+    min-height: 14.6em;
   }
 
   .rp-sora {
@@ -845,6 +855,8 @@
     border-top: 1px solid var(--rule);
     padding: 1.4rem 0 0;
     margin-top: 1.6rem;
+    /* a fixed room on a phone too, so the board under it never jumps */
+    height: 39rem;
   }
 
   .rp-questions {

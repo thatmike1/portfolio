@@ -123,6 +123,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
     const stop = part("stop");
     const comma = part("comma");
     const probably = part("probably");
+    const lede = part("lede");
     const sora = part("sora");
     const questions = part("questions");
     const ruledList = part("ruled");
@@ -261,9 +262,24 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
     const onResize = () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(placeAll, 80);
+        resizeTimer = setTimeout(() => {
+            reserveLede();
+            placeAll();
+        }, 80);
     };
     window.addEventListener("resize", onResize);
+    // the lede can change width without the window doing so (a late font, a neighbour settling)
+    if ("ResizeObserver" in window) {
+        let width = 0;
+        const ro = new ResizeObserver((entries) => {
+            const now = Math.round(entries[entries.length - 1].contentRect.width);
+            if (now === width) return;
+            width = now;
+            onResize();
+        });
+        ro.observe(lede);
+        cleanups.push(() => ro.disconnect());
+    }
     cleanups.push(() => {
         window.removeEventListener("resize", onResize);
         clearTimeout(resizeTimer);
@@ -278,14 +294,39 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
     let ruledCount = 0;
     const pieces = new Set<Piece>();
 
-    const maxQuestions = () => (window.innerWidth < 900 ? 1 : 2);
-    const fits = (line: Line) => (line.kind === "question" ? openQuestions < maxQuestions() : !busy.has(line.where));
+    // a short or narrow screen has room for one question in the margin, not two
+    const maxQuestions = () => (window.innerWidth < 900 || window.innerHeight < 760 ? 1 : 2);
+    /** the lede is one spot: two drafts inside my paragraph at once would push it a line too far */
+    const lockOf = (where: Where): Where => (where.startsWith("lede") ? "lede-start" : where);
+    const fits = (line: Line) => (line.kind === "question" ? openQuestions < maxQuestions() : !busy.has(lockOf(line.where)));
     function take(): Line | null {
         const line = deck.take(fits);
         if (!line) return null;
         if (line.kind === "question") openQuestions += 1;
-        else busy.add(line.where);
+        else busy.add(lockOf(line.where));
         return line;
+    }
+
+    /**
+     * my words never move for a draft. the slots have fixed heights; the lede is
+     * the one place an agent types inside my own paragraph, so it is given the
+     * height of its longest possible visit up front (the stylesheet guesses the
+     * same number, so this rarely changes anything)
+     */
+    const ledeDrafts = lines.filter(
+        (line): line is DraftLine => line.on && line.kind === "draft" && line.where.startsWith("lede"),
+    );
+    function reserveLede() {
+        if (busy.has("lede-start")) return;
+        lede.style.minHeight = "";
+        let tallest = lede.getBoundingClientRect().height;
+        for (const line of ledeDrafts) {
+            const probe = el("span", "rp-draft", line.draft);
+            spots[line.where].appendChild(probe);
+            tallest = Math.max(tallest, lede.getBoundingClientRect().height);
+            probe.remove();
+        }
+        if (tallest > 0) lede.style.minHeight = `${Math.ceil(tallest)}px`;
     }
 
     /* the sentences in the margin */
@@ -436,7 +477,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
             addRuled([el("s", undefined, quoteOf(line)), " ", el("em", undefined, line.ruling)], by);
             if (line.then === "dog") showSora();
         } finally {
-            busy.delete(line.where);
+            busy.delete(lockOf(line.where));
             pieces.delete(piece);
             if (!dead) placeAll();
             piece.done();
@@ -694,6 +735,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         if (started || dead) return;
         started = true;
         root.classList.add("is-live");
+        reserveLede();
         if (reduce) still();
         else act();
     };
@@ -731,6 +773,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         sora.classList.remove("is-arriving");
         for (const [node, html] of before) node.innerHTML = html;
         meterFill.removeAttribute("style");
+        lede.removeAttribute("style");
         root.classList.remove("is-limited", "is-live");
     };
 }
