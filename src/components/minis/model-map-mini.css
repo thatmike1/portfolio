@@ -194,3 +194,31 @@
     grid-column: 2;
   }
 }
+
+/* the legend can gain a vendor when live points land; two lines are held for it
+   so the source line under it does not move */
+.mm-legend {
+  min-height: calc(2 * 1.5em + 0.2rem);
+  align-content: start;
+  line-height: 1.5;
+}
+
+/* says whether the dots are today's or the baked snapshot; a grain before it,
+   raspberry when live */
+.mm-live {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+  color: var(--ink);
+}
+
+.mm-live::before {
+  content: '';
+  width: 0.45em;
+  height: 0.45em;
+  background: var(--faint);
+}
+
+.mm-live[data-live='true']::before {
+  background: var(--rasp);
+}
