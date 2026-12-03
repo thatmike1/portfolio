@@ -1,6 +1,7 @@
 /* beadside in miniature: its index on the left, the open bead on the right, the
    composer at the foot. the page's own tokens, so it sits in every look; the agent
-   gets beadside's blue, lifted on the dark looks so it still reads */
+   gets beadside's blue, lifted on a dark ground or in a dark block (data-tone)
+   so it still reads */
 .bs-mini {
   --agent: oklch(0.47 0.14 262);
   --flag-bg: color-mix(in oklch, var(--rasp) 13%, var(--bg));
@@ -15,7 +16,7 @@
   box-shadow: 0 0 0 1px var(--hairline);
 }
 
-:root:is([data-theme='dark'], [data-theme='dusk']) .bs-mini {
+:is(:root[data-theme='dark'], [data-tone='dark']) .bs-mini {
   --agent: oklch(0.78 0.1 262);
   --flag-bg: color-mix(in oklch, var(--rasp) 26%, var(--bg));
 }
@@ -163,7 +164,7 @@
   font-weight: 600;
 }
 
-:root:is([data-theme='dark'], [data-theme='dusk']) .bs-lane {
+:is(:root[data-theme='dark'], [data-tone='dark']) .bs-lane {
   color: oklch(0.8 0.11 70);
 }
 

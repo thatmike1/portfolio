@@ -1,73 +1,130 @@
 /*
- * the board: home base's language under the portfolio's sky. hairline columns
- * instead of cards, a sentence that states the fact with one phrase lit, mono for
- * the small print, and charts made of the same square grains as the sand up top.
- * the page fills the width by putting things side by side and making screens big;
- * a group (a shot and its caption, a story and its links) stays tight.
+ * the board: everything i made, under the red pen's first screen. each shelf opens
+ * on a header that sits on the page's own ground (a label, a sentence with one phrase
+ * the pen underlines, a muted sub-line), and then its projects follow as colour
+ * blocks, edge to edge and butted against each other with no gaps, each in its own
+ * deep colour with light ink and its own bright accent. inside a block the hairline
+ * columns, the mono small print and the grain charts work as before, because a block
+ * redefines the page's tokens and everything in it simply reads them.
  */
 
 .fusion {
-  --pad: clamp(14px, 1.6vw, 40px);
+  /* the board's text starts on the red pen's edge (--rp-pad in red-pen.css), so the
+     first screen and every shelf hang off one line. a tile pads by the edge less its
+     own column padding, since its columns carry --col inside them */
+  --edge: clamp(20px, 3.4vw, 84px);
   --col: clamp(18px, 1.9vw, 44px);
+  --pad: calc(var(--edge) - var(--col));
   --top: clamp(26px, 3.4vh, 48px);
   --bottom: clamp(28px, 4vh, 56px);
 }
 
-/* the sky's band runs a little shorter than the old hero's, so on a 1400px
-   screen the board's first shelf is already in view under the masthead */
-@media (min-width: 641px) {
-  .fusion .weather-band {
-    height: clamp(360px, 48vh, 600px);
-  }
+/* ------------------------------------------------------------------ */
+/* the blocks                                                          */
+/* ------------------------------------------------------------------ */
+
+/*
+ * a block is its hue made deep. the tokens below are the page's own (styles.css
+ * defines the same set per ground), redefined on the block, so text, links, charts,
+ * miniatures and live windows inside it take the block's colours without knowing
+ * they are in one. data-tone="dark" on the block is what a dark variant keys off
+ * (`[data-tone='dark'] .thing`), never the root's theme, since a dark block sits on
+ * the light grounds too.
+ *
+ * contrast, worked out in oklch for all twelve hues on all five grounds (the numbers
+ * are in DESIGN.md): ink 10.5:1 or better, prose (ink-2) 8.5:1, muted small print
+ * 6.4:1, the accent 7.8:1, the pen's pink 4.5:1. the block's lightness is the one
+ * thing tuned per ground, so a block never melts into a dark one: on paper and the
+ * pad it is 0.3, on night it is lifted to 0.34, on cobalt and bottle it sinks under
+ * the ground (0.24, 0.215)
+ */
+.board {
+  --tile-l: 0.3;
+  --tile-c: 0.075;
+}
+
+:root[data-ground='night'] .board {
+  --tile-l: 0.34;
+}
+
+:root[data-ground='cobalt'] .board {
+  --tile-l: 0.24;
+}
+
+:root[data-ground='bottle'] .board {
+  --tile-l: 0.215;
+}
+
+.board [data-tone='dark'] {
+  color-scheme: dark;
+  --bg: oklch(var(--tile-l) var(--tile-c) var(--tile-hue));
+  --surface: oklch(calc(var(--tile-l) + 0.05) var(--tile-c) var(--tile-hue));
+  --ink: oklch(0.97 0.015 var(--tile-hue));
+  --ink-2: oklch(0.9 0.03 var(--tile-hue));
+  --muted: oklch(0.81 0.045 var(--tile-hue));
+  --faint: color-mix(in oklch, var(--ink) 36%, var(--bg));
+  /* the pen keeps its pink in every block: grains, the reach square, the underline */
+  --rasp: oklch(0.74 0.19 357);
+  /* the block's own accent: its hue bright, for the lit phrase and the links */
+  --rasp-deep: oklch(0.87 0.11 var(--tile-hue));
+  --lit: var(--rasp-deep);
+  --accent: var(--rasp-deep);
+  --mark: transparent;
+  --amber: oklch(0.84 0.13 78);
+  --hairline: color-mix(in oklch, var(--ink) 16%, transparent);
+  --rule: oklch(calc(var(--tile-l) + 0.12) var(--tile-c) var(--tile-hue));
+  /* the hard shadow a screenshot sits on: the block's own colour, a step deeper */
+  --shadow: oklch(calc(var(--tile-l) - 0.13) calc(var(--tile-c) * 0.8) var(--tile-hue));
+  --on-pen: oklch(0.2 0.06 357);
+  background: url('/grain-dark.png') 0 0 / 192px 192px repeat, var(--bg);
+  color: var(--ink);
+}
+
+/* the smaller rooms are the shelf's end: the same block, nearly grey */
+.board .tile--list {
+  --tile-c: 0.02;
 }
 
 /* ------------------------------------------------------------------ */
-/* the lit phrase                                                      */
+/* the lit phrase: the pen underlines it                               */
 /* ------------------------------------------------------------------ */
 
-/* at noon it is a highlighter stroke through the lower half of the words, the
-   way home base marks its number; after dark the words themselves take the
-   raspberry, since a pale band on a dark ground reads as a selection. one rule
-   for all three looks: --mark is the stroke (transparent after dark) and --lit is
-   the words' colour (the ink at noon), both tokens in styles.css */
-.fusion :is(.tile-line, .shelf-lede, .mast-take, .signoff-take) em {
+/* a stroke of the pen under the phrase that matters, in the pen's own pink, on the
+   page's ground and in every block alike. the words take --lit: the ink on a light
+   ground, the pen's light pink on a dark one, the block's accent inside a block */
+.fusion :is(.tile-line, .shelf-lede, .signoff-take) em {
   font-style: normal;
   color: var(--lit);
-  background: linear-gradient(transparent 58%, var(--mark) 58%, var(--mark) 92%, transparent 92%) no-repeat 0 0 / 100% 100%;
-  padding-inline: 0.06em;
-  margin-inline: -0.06em;
+  background: linear-gradient(var(--rasp), var(--rasp)) no-repeat 0 96% / 100% 0.1em;
+  padding-bottom: 0.04em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 
-/* the phrase lights the first time its line scrolls in: the stroke sweeps through
-   the words left to right, and after dark the words warm from the ink to the
-   raspberry. a beat after the line lands, so the eye is on it; the words never
-   move, only their paint */
+/* the pen draws it once, the first time its line scrolls in, left to right, a beat
+   after the line lands so the eye is on it. only the stroke's width moves, on a
+   phrase-sized box; a line already on screen when the page lands is underlined from
+   the start, and so is every line under reduced motion (useArrival says settled) */
 .fusion em[data-arrival='waiting'] {
-  color: var(--ink);
-  background-size: 0% 100%;
+  background-size: 0% 0.1em;
 }
 
 .fusion em[data-arrival='arriving'] {
-  animation: phrase-light 560ms cubic-bezier(0.33, 0, 0.2, 1) 160ms both;
+  animation: pen-underline 520ms cubic-bezier(0.3, 0, 0.2, 1) 160ms both;
 }
 
-@keyframes phrase-light {
+@keyframes pen-underline {
   from {
-    color: var(--ink);
-    background-size: 0% 100%;
+    background-size: 0% 0.1em;
   }
 
   to {
-    color: var(--lit);
-    background-size: 100% 100%;
+    background-size: 100% 0.1em;
   }
 }
 
 /* a label with its hairline run out to the edge: home base's section head */
 .board-label,
-.mast-label,
 .tile-name {
   display: flex;
   align-items: center;
@@ -76,7 +133,6 @@
 }
 
 .board-label::after,
-.mast-label::after,
 .tile-name::after {
   content: '';
   order: 1;
@@ -85,7 +141,6 @@
   background: var(--hairline);
 }
 
-.mast-label > :nth-child(2),
 .tile-name > :nth-child(2),
 .board-label > :nth-child(2) {
   order: 2;
@@ -98,8 +153,7 @@
   color: var(--muted);
 }
 
-.board-label,
-.mast-label {
+.board-label {
   font-size: 0.9rem;
   font-weight: 650;
   letter-spacing: 0.005em;
@@ -108,315 +162,20 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* masthead: three columns between the falls                           */
-/* ------------------------------------------------------------------ */
-
-/* the copy block of the hero. it keeps clear of the shafts the falls run down
-   (the sim writes --shaft, and --shaft-guess stands in for it until then), so the
-   water passes beside the columns, not under them */
-.weather-hero .hero-copy.masthead {
-  width: calc(100% - 2 * (var(--shaft, var(--shaft-guess)) + clamp(10px, 1.2vw, 28px)));
-  max-width: 132rem;
-  margin-inline: auto;
-  padding-block: clamp(20px, 3vh, 44px) clamp(28px, 4vh, 56px);
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 0.95fr);
-  align-items: start;
-}
-
-.masthead .mast-col {
-  pointer-events: auto;
-  cursor: auto;
-  min-width: 0;
-  padding-inline: var(--col);
-}
-
-.masthead .mast-col + .mast-col {
-  border-left: 1px solid var(--hairline);
-}
-
-/* the masthead's outer edges are text too, on the board's lines: the letter
-   starts on the left one and the last column ends on the right one */
-.masthead .mast-letter {
-  padding-left: 0;
-}
-
-.masthead .mast-col:last-child {
-  padding-right: 0;
-}
-
-.masthead h1 {
-  margin-top: 0.7rem;
-}
-
-.masthead .lede {
-  max-width: 34ch;
-  font-size: clamp(1.1rem, 1.15vw, 1.42rem);
-}
-
-.masthead .hero-doors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.6rem;
-  margin: 1.5rem 0 0;
-  font-size: 0.92rem;
-  font-weight: 600;
-}
-
-.mast-take {
-  margin-top: 0.75rem;
-  font-size: clamp(1.15rem, 1.2vw, 1.6rem);
-  line-height: 1.36;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  max-width: 34ch;
-}
-
-/* the sky's sentence and the longest one it will say share a cell, so the box is
-   the final one from the first paint. which room is held depends on the motion
-   setting, which css knows before the script does */
-.sky-take {
-  display: grid;
-}
-
-.sky-take > * {
-  grid-area: 1 / 1;
-}
-
-.sky-take-room {
-  visibility: hidden;
-  pointer-events: none;
-  user-select: none;
-}
-
-.sky-take-room--still {
-  display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sky-take-room--live {
-    display: none;
-  }
-
-  .sky-take-room--still {
-    display: inline;
-  }
-
-  .mast-sky .sky-reading {
-    display: none;
-  }
-}
-
-.mast-live,
-.mast-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  font-weight: 400;
-  color: var(--muted);
-}
-
-/* a grain, not a dot: square, raspberry while the sky is reporting */
-.mast-live::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  background: var(--faint);
-}
-
-.mast-live.is-on::before {
-  background: var(--rasp);
-}
-
-.sky-reading {
-  margin-top: 1.1rem;
-}
-
-.sky-strip {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-/* the strip is live: a reading arrives about three times a second. its grains are
-   new elements, so they fall into the right edge (the same pour as the charts,
-   grain by grain from the floor), and the column before them turns from the
-   raspberry to water where it stands. a few five-pixel squares each time; the
-   rest of the strip steps left without ceremony */
-.sky-strip .chart-grain {
-  animation: grain-pour 220ms cubic-bezier(0.5, 0, 0.85, 0.55) both;
-  animation-delay: calc(var(--d, 0) * 1ms);
-  transition: fill 600ms var(--ease-out);
-}
-
-.sky-strip .chart-grain--water {
-  animation: none;
-}
-
-.sky-numbers {
-  margin-top: 0.45rem;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.mast-note {
-  margin-top: 1rem;
-  font-size: 0.88rem;
-  line-height: 1.55;
-  color: var(--muted);
-  max-width: 40ch;
-}
-
-/* sora under the sky: the portrait beside a label like a tile's name, and whose
-   dog she is and her age in mono the way a tile dates its fact. she is a cutout on
-   the page's own ground, so no frame and no shadow */
-.sora {
-  display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  align-items: center;
-  column-gap: 18px;
-  margin-top: 1.3rem;
-}
-
-.weather-hero .hero-copy .sora-name {
-  width: auto;
-}
-
-.sora-age {
-  margin-top: 0.45rem;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  line-height: 1.6;
-  color: var(--muted);
-}
-
-.sora-pic {
-  display: block;
-  width: 104px;
-  height: 104px;
-  object-fit: contain;
-}
-
-.mast-list {
-  list-style: none;
-  margin: 1rem 0 0;
-  padding: 0;
-  display: grid;
-  border-top: 1px solid var(--hairline);
-}
-
-.mast-index .mast-list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 1.4rem;
-}
-
-.mast-list a {
-  display: grid;
-  grid-template-columns: 6px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  padding: 0.34rem 0;
-  border-bottom: 1px solid var(--hairline);
-  color: var(--ink);
-  font-size: 0.92rem;
-  text-decoration: none;
-  transition: color 160ms var(--ease-out);
-}
-
-.mast-list a span:nth-child(2) {
-  transition: transform 220ms var(--ease-out);
-}
-
-.mast-list a:hover {
-  color: var(--rasp-deep);
-}
-
-.mast-list a:hover span:nth-child(2) {
-  transform: translateX(3px);
-}
-
-/* reach, in grains: lit means you can open it, a ring means a repo to run,
-   a faint ring means it stays at home */
-.dot {
-  display: block;
-  width: 6px;
-  height: 6px;
-}
-
-/* the same grains inside the sentence, so the sentence is the legend */
-.dot--inline {
-  display: inline-block;
-  width: 0.36em;
-  height: 0.36em;
-  vertical-align: 0.14em;
-}
-
-.dot--live {
-  background: var(--rasp);
-}
-
-.dot--source {
-  box-shadow: inset 0 0 0 1.5px var(--rasp);
-}
-
-.dot--private {
-  box-shadow: inset 0 0 0 1.5px var(--faint);
-}
-
-/* ------------------------------------------------------------------ */
 /* the field                                                           */
 /* ------------------------------------------------------------------ */
 
-/* the ground under the sky. it starts as the hero's own flat page colour, so the
-   seam under the masthead is invisible, then four lights and a film of grain come
-   up through it. all of it is this one element's backgrounds, scrolling with the
-   page: no fixed attachment, no translucent overlay, nothing that asks a browser
-   without gpu layers to repaint a full-screen layer while you scroll */
+/* the ground under the board: the page's own ground and its grain, one element's
+   backgrounds scrolling with the page. no fixed attachment, no translucent overlay,
+   nothing that asks a browser without gpu layers to repaint a full-screen layer
+   while you scroll. a change of ground eases here alone (see the @property block in
+   styles.css); the blocks take the new tuning at once */
 .field {
-  /* the field's own copies of the look, so a change of look eases here without
-     restyling the page under it (see the @property block in styles.css) */
   --field-ground: var(--bg);
-  --field-light-1: var(--field-1);
-  --field-light-2: var(--field-2);
-  --field-light-3: var(--field-3);
-  --field-light-4: var(--field-4);
-  transition:
-    --field-ground 250ms var(--ease-out),
-    --field-light-1 650ms var(--ease-out),
-    --field-light-2 650ms var(--ease-out),
-    --field-light-3 650ms var(--ease-out),
-    --field-light-4 650ms var(--ease-out);
+  transition: --field-ground 250ms var(--ease-out);
   background:
-    linear-gradient(to bottom, var(--field-ground) 0, color-mix(in oklch, var(--field-ground) 0%, transparent) 420px),
     var(--grain) 0 0 / 192px 192px repeat,
-    radial-gradient(70vw 60vw at -6% 14%, var(--field-light-1), transparent 70%),
-    radial-gradient(80vw 64vw at 106% 32%, var(--field-light-2), transparent 70%),
-    radial-gradient(70vw 60vw at -4% 62%, var(--field-light-3), transparent 70%),
-    radial-gradient(84vw 64vw at 104% 88%, var(--field-light-4), transparent 70%),
     var(--field-ground);
-}
-
-.board {
-  padding-inline: var(--pad);
-}
-
-/* from a tablet up, the board's text starts and ends on the masthead's lines, so
-   the letter, every shelf and every tile hang off one edge. the masthead stands
-   clear of the falls by their shaft and a hand's width; the sim publishes the
-   shaft as --hero-shaft, and until it does this is the same guess the hero makes
-   (in vw, since --pad also resolves inside tiles). the board's text sits at --pad
-   plus --col, so --pad gives up the difference. a phone keeps its own, wider
-   edge: there the screenshots need the width more than the page needs the line */
-@media (min-width: 900px) {
-  .field {
-    --pad: calc(
-      var(--hero-shaft, max(36px, min(15vw - 30px, 11vw + 6px))) + clamp(10px, 1.2vw, 28px) - var(--col)
-    );
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -427,16 +186,12 @@
   scroll-margin-top: 0.5rem;
 }
 
-.shelf + .shelf {
-  border-top: 1px solid var(--hairline);
-}
-
 .shelf-head {
   display: grid;
   grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
   column-gap: var(--col);
   align-items: end;
-  padding: clamp(30px, 4vh, 56px) var(--col) clamp(20px, 2.6vh, 36px);
+  padding: clamp(44px, 7vh, 96px) var(--edge) clamp(22px, 3vh, 40px);
 }
 
 .shelf-head .board-label {
@@ -460,13 +215,10 @@
   color: var(--muted);
 }
 
+/* blocks butt against each other: no gaps, no rules between rows, the colours do it */
 .board-row {
   display: grid;
-  border-top: 1px solid var(--hairline);
-}
-
-.board-row > * + * {
-  border-left: 1px solid var(--hairline);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* ------------------------------------------------------------------ */
@@ -478,6 +230,7 @@
   min-width: 0;
   align-content: start;
   scroll-margin-top: 0.5rem;
+  padding-inline: var(--pad);
 }
 
 .tile > * {
@@ -524,7 +277,7 @@
 .tile-line {
   margin-top: 0.85rem;
   font-size: clamp(1.4rem, 1.5vw, 2.1rem);
-  font-weight: 600;
+  font-weight: 650;
   line-height: 1.17;
   letter-spacing: -0.025em;
   max-width: 28ch;
@@ -535,7 +288,8 @@
   font-size: 0.96rem;
   line-height: 1.62;
   color: var(--ink-2);
-  max-width: 58ch;
+  max-width: 62ch;
+  text-wrap: pretty;
 }
 
 .tile-fact > p {
@@ -551,7 +305,7 @@
 
 .tile-use {
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: 650;
   color: var(--rasp-deep);
 }
 
@@ -575,18 +329,98 @@
   font-weight: 650;
 }
 
+/* links inside a block take its accent; the page's link rules use --rasp-deep too,
+   so this only pins the underline to the same colour */
+.tile a {
+  color: var(--rasp-deep);
+  text-decoration-color: color-mix(in oklch, var(--rasp-deep) 55%, transparent);
+}
+
+.tile a:hover {
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------ */
+/* what is a picture and what is live                                  */
+/* ------------------------------------------------------------------ */
+
+/* a screenshot says it is a picture and the day it was taken; a toy says it is a
+   miniature, a live window says live, each in the mono small print before its words */
+.shot-stamp,
+.mini-stamp {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.mini-stamp {
+  display: inline-block;
+  margin-right: 0.2em;
+  padding: 0.05rem 0.4rem;
+  font-weight: 500;
+  background: color-mix(in oklch, var(--ink) 12%, transparent);
+}
+
+/* live is the one stamp in the pen's colour */
+.tile-window .mini-stamp {
+  color: var(--on-pen);
+  background: var(--rasp);
+}
+
+/* ------------------------------------------------------------------ */
+/* screenshots: a seat and a press                                     */
+/* ------------------------------------------------------------------ */
+
+/* every screen on the board sits on a hard shadow in its block's deeper shade, the
+   red pen's offset. the screen is a button (it opens the viewer), so a press pushes
+   it into the shadow; the shadow itself never moves or animates, only the frame's
+   transform does, for the press alone */
+.tile .shot-seat {
+  display: block;
+  position: relative;
+  margin: 0 8px 8px 0;
+}
+
+.tile .shot-seat::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translate(8px, 8px);
+  background: var(--shadow);
+}
+
+.tile .shot-frame {
+  border-radius: 0;
+  box-shadow: 0 0 0 1px var(--hairline);
+  transition: transform 90ms var(--ease-out);
+}
+
+.tile .shot-frame:active {
+  transform: translate(7px, 7px);
+}
+
+.tile .shot figcaption {
+  margin-top: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  line-height: 1.7;
+}
+
 /* ------------------------------------------------------------------ */
 /* tile layouts                                                        */
 /* ------------------------------------------------------------------ */
 
-/* a phone's tile is one column: the line, then the screen right after it, then the
-   words, the toy and the fact. the story and main stacks dissolve into it so the
-   pieces can interleave; wider screens place them per variant below */
+/* a phone's tile is one column: the line, then the screen right after it, the before
+   and after, the words, the toy or window, and the fact. the story and main stacks
+   dissolve into it so the pieces can interleave; wider screens place them below */
 .tile {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
     'head'
     'shot'
+    'progress'
     'detail'
     'toy'
     'fact'
@@ -613,49 +447,112 @@
 
 .tile-head { grid-area: head; }
 .tile-shot { grid-area: shot; }
+.tile-progress { grid-area: progress; }
 .tile-detail { grid-area: detail; }
-.tile-toy { grid-area: toy; }
+.tile-play { grid-area: toy; }
 .tile-fact { grid-area: fact; }
 .tile-meta { grid-area: meta; }
 .tile-spec { grid-area: spec; }
 .tile-phones { grid-area: phones; }
-
-/* the frame of every screen on the board, and its mono caption */
-.tile .shot-frame {
-  border-radius: 10px;
-}
-
-.tile .shot figcaption {
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  line-height: 1.7;
-}
 
 /* the fact sits under its own hairline, so a number never reads as part of the story */
 .tile-fact {
   border-top: 1px solid var(--hairline);
 }
 
-/* nákup's phones keep a phone's corners, and never draw past their own 390 css px */
+/* a live window standing in for the picture (powder lab's sand) */
+.tile-shot.tile-window .mini-stage {
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------------ */
+/* then and now                                                        */
+/* ------------------------------------------------------------------ */
+
+/* two shots side by side under the main one, each labelled with its day: the same
+   board in the same light look, months apart. small on purpose; both open the viewer */
+.tile-progress {
+  margin-top: 1.4rem;
+}
+
+.progress-head {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.progress-pair {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 1.4vw, 26px);
+  align-items: start;
+}
+
+.tile .progress-pair .shot-seat {
+  margin: 0 5px 5px 0;
+}
+
+.tile .progress-pair .shot-seat::before {
+  transform: translate(5px, 5px);
+}
+
+.tile .progress-pair .shot-frame:active {
+  transform: translate(4px, 4px);
+}
+
+.progress-label {
+  margin-top: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--muted);
+}
+
+.progress-label b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------ */
+/* nákup: three phones and a list, tight                                */
+/* ------------------------------------------------------------------ */
+
+/* the phones keep a phone's corners and never draw past 250 css px: a phone's
+   screen reads at that size, and anything bigger only made the tile tall */
 .tile-phones {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 330px));
-  gap: clamp(14px, 1.2vw, 28px);
+  grid-template-columns: repeat(3, minmax(0, 250px));
+  gap: clamp(12px, 1vw, 22px);
   align-items: start;
 }
 
 .tile-phone .shot-frame {
-  border-radius: 22px;
+  border-radius: 20px;
+}
+
+@supports (corner-shape: squircle) {
+  .tile-phone .shot-frame {
+    border-radius: 34px;
+    corner-shape: squircle;
+  }
 }
 
 /* a phone's screen is busy edge to edge: its greeting and avatar along the top, the
    input bar along the bottom. so its enlarge chip steps out of the screen and sits
-   under the phone's bottom right corner, beside the caption, which keeps clear of
-   it. the frame clips, so the chip hangs off the figure instead: it keeps its place
-   in the flow, right under the screen, and only its right edge is set */
+   under the phone's bottom right corner, beside the caption */
+.tile .tile-phone .shot-seat {
+  margin: 0;
+}
+
+.tile .tile-phone .shot-seat::before {
+  display: none;
+}
+
 .tile-phone {
   position: relative;
 }
@@ -672,23 +569,12 @@
 }
 
 .tile-phone figcaption {
-  max-width: calc(28ch + 5.4rem);
-  padding-right: 5.4rem;
+  padding-right: 4.6rem;
 }
 
-.tile--nakup > .tile-toy {
-  max-width: 460px;
-}
-
-/* the pair rows stack until a wide screen has room for both side by side */
-.board-row--two {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.board-row--two > * + * {
-  border-left: 0;
-  border-top: 1px solid var(--hairline);
-}
+/* ------------------------------------------------------------------ */
+/* the smaller rooms                                                   */
+/* ------------------------------------------------------------------ */
 
 .room-list {
   list-style: none;
@@ -717,12 +603,6 @@
   font-size: 0.88rem;
   line-height: 1.55;
   color: var(--ink-2);
-}
-
-.room-list p.tile-when {
-  margin-top: 0.4rem;
-  font-size: 0.64rem;
-  color: var(--muted);
 }
 
 .room-archive {
@@ -797,14 +677,13 @@
   fill: color-mix(in oklch, var(--rasp) 50%, transparent);
 }
 
-/* the other sand: the word up top is raspberry and amber, so is the dial */
+/* the other sand: the pen's pink and amber, like the sand's word */
 .chart-grain--alt {
   fill: var(--amber);
 }
 
-/* the lake's own blue, the one colour on the board that is not the sand's */
 .chart-grain--water {
-  fill: oklch(0.62 0.13 250 / 0.8);
+  fill: oklch(0.72 0.12 245 / 0.85);
 }
 
 .chart-grain--out {
@@ -817,7 +696,7 @@
 }
 
 .chart-plate {
-  fill: color-mix(in oklch, var(--ink) 4%, transparent);
+  fill: color-mix(in oklch, var(--ink) 6%, transparent);
 }
 
 .chart-axis {
@@ -918,7 +797,7 @@
   font-weight: 400;
   padding: 0.05em 0.3em;
   border-radius: 4px;
-  background: color-mix(in oklch, var(--ink) 7%, transparent);
+  background: color-mix(in oklch, var(--ink) 10%, transparent);
 }
 
 /* ------------------------------------------------------------------ */
@@ -929,12 +808,11 @@
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr);
   margin-inline: var(--pad);
-  border-top: 1px solid var(--hairline);
   scroll-margin-top: 0.5rem;
 }
 
 .signoff-col {
-  padding: clamp(40px, 6vh, 88px) var(--col) clamp(48px, 7vh, 96px);
+  padding: clamp(48px, 7vh, 96px) var(--col) clamp(48px, 7vh, 96px);
   min-width: 0;
 }
 
@@ -1000,30 +878,59 @@
 /* ------------------------------------------------------------------ */
 
 @media (min-width: 900px) {
-  /* a tile with a toy: the story beside a stack of the screen and the toy under it.
-     the two stacks don't share rows, so the toy fills the space a long story leaves
-     under a short screen */
-  .tile--toy {
+  /* a tile with a toy or a window: the line and the story beside the screen (and
+     the before and after under it), then the notes beside the toy. rows, not two
+     loose stacks, so a long screen and a short story never leave a column empty */
+  :is(.tile--wide, .tile--full).tile--toy {
     grid-template-columns: minmax(300px, 1fr) minmax(0, 2.15fr);
-    grid-template-areas: none;
-    align-items: start;
+    grid-template-areas:
+      'head shot'
+      'detail shot'
+      'detail progress'
+      'notes toy';
+    grid-template-rows: auto 1fr auto auto;
   }
 
-  .tile--toy .tile-story,
-  .tile--toy .tile-main {
-    display: block;
-    min-width: 0;
-    padding: var(--top) var(--col) var(--bottom);
+  :is(.tile--wide, .tile--full).tile--toy :is(.tile-head, .tile-detail, .tile-shot, .tile-progress, .tile-play) {
+    margin: 0;
+    padding-inline: var(--col);
   }
 
-  .tile--toy .tile-main {
-    align-self: stretch;
+  :is(.tile--wide, .tile--full).tile--toy .tile-head {
+    padding-top: var(--top);
+  }
+
+  :is(.tile--wide, .tile--full).tile--toy .tile-detail {
+    padding-top: 1.1rem;
+    padding-bottom: var(--top);
+  }
+
+  :is(.tile--wide, .tile--full).tile--toy .tile-shot {
+    padding-top: var(--top);
+  }
+
+  :is(.tile--wide, .tile--full).tile--toy .tile-progress {
+    padding-top: 1.2rem;
+  }
+
+  :is(.tile--wide, .tile--full).tile--toy :is(.tile-shot, .tile-progress, .tile-play) {
     border-left: 1px solid var(--hairline);
   }
 
-  .tile--toy .tile-detail,
-  .tile--toy .tile-meta {
-    margin-top: 1.1rem;
+  :is(.tile--wide, .tile--full).tile--toy .tile-play {
+    padding-block: var(--top) var(--bottom);
+  }
+
+  :is(.tile--wide, .tile--full).tile--toy .tile-notes {
+    grid-area: notes;
+    display: block;
+    min-width: 0;
+    padding: var(--top) var(--col) var(--bottom);
+    border-top: 1px solid var(--hairline);
+  }
+
+  :is(.tile--wide, .tile--full).tile--toy .tile-play {
+    border-top: 1px solid var(--hairline);
   }
 
   .tile--toy .tile-fact {
@@ -1035,25 +942,21 @@
     margin-top: 0.8rem;
   }
 
-  .tile--toy .tile-toy {
-    margin-top: var(--top);
-  }
-
-  /* a tile without one is a spread: the name and the line, the screen across the
-     board, then a strip of three hairline columns under it, the way home base
-     splits its today. nothing beside the screen to run short, so nothing leaves a
-     hole. (t3, the one plain heavyweight, goes back to story-beside-screen at 1840) */
+  /* a half, or the plain heavyweight below 1200px: the name and the line, the screen
+     across the tile, its window under it, then the words beside the notes */
   :is(.tile--half, .tile--plain) {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.9fr);
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     grid-template-areas:
-      'head head head'
-      'shot shot shot'
-      'detail fact spec'
-      'detail fact meta';
-    grid-template-rows: auto auto auto 1fr;
+      'head head'
+      'shot shot'
+      'toy toy'
+      'detail fact'
+      'detail meta'
+      'detail spec';
+    grid-template-rows: auto auto auto auto auto 1fr;
   }
 
-  :is(.tile--half, .tile--plain) :is(.tile-head, .tile-detail, .tile-shot, .tile-meta, .tile-fact, .tile-spec) {
+  :is(.tile--half, .tile--plain) :is(.tile-head, .tile-detail, .tile-shot, .tile-play, .tile-meta, .tile-fact, .tile-spec) {
     padding-inline: var(--col);
   }
 
@@ -1062,7 +965,11 @@
   }
 
   :is(.tile--half, .tile--plain) .tile-shot {
-    padding-block: 1.3rem 1.6rem;
+    padding-block: 1.3rem 1.4rem;
+  }
+
+  :is(.tile--half, .tile--plain) .tile-play {
+    padding-bottom: 1.6rem;
   }
 
   :is(.tile--half, .tile--plain) .tile-detail {
@@ -1074,21 +981,26 @@
     border-left: 1px solid var(--hairline);
   }
 
-  :is(.tile--half, .tile--plain) .tile-fact {
-    padding-bottom: var(--bottom);
-  }
-
   :is(.tile--half, .tile--plain) .tile-meta {
-    padding-top: 0.9rem;
+    padding-top: 1rem;
+  }
+
+  :is(.tile--half, .tile--plain) .tile-spec {
+    padding-top: 0.4rem;
     padding-bottom: var(--bottom);
   }
 
-  /* nákup: the line across, the three phones under it, then the words beside the toy */
+  /* a half whose window is its picture: the window leads, nothing under it */
+  .tile--half .tile-shot.tile-window {
+    padding-block: 1.3rem 1.6rem;
+  }
+
+  /* nákup: the line across, the three phones beside the toy, the words under the phones */
   .tile--nakup {
-    grid-template-columns: minmax(300px, 1fr) minmax(0, 1.25fr);
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
     grid-template-areas:
       'head head'
-      'phones phones'
+      'phones toy'
       'detail toy'
       'meta toy'
       'spec toy';
@@ -1104,26 +1016,27 @@
   }
 
   .tile--nakup .tile-phones {
-    grid-template-columns: repeat(3, minmax(0, 300px));
-    padding-block: 1.6rem 2rem;
+    padding-block: 1.4rem 1.2rem;
   }
 
   .tile--nakup .tile-meta {
-    padding-top: 1.1rem;
+    padding-top: 0.9rem;
   }
 
   .tile--nakup .tile-spec {
-    padding-top: 0.6rem;
+    padding-top: 0.4rem;
     padding-bottom: var(--bottom);
   }
 
-  .tile--nakup > .tile-toy {
-    padding-bottom: var(--bottom);
+  .tile--nakup > .tile-play {
+    padding-block: 1.4rem var(--bottom);
+    border-left: 1px solid var(--hairline);
   }
 
+  /* as many columns as there are rooms, up to three, so two rooms fill the row */
   .room-list {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
     column-gap: var(--col);
   }
 
@@ -1132,53 +1045,105 @@
   }
 
   .tile--list {
-    padding: var(--top) var(--col) var(--bottom);
+    padding: var(--top) var(--edge) var(--bottom);
+  }
+
+  .tile--list .room-list {
+    margin-top: 0.4rem;
   }
 }
 
-/* a laptop wide enough for three phones and the toy in one row: the phones and the
-   list you can play with side by side, so neither leaves the right of the row
-   empty, then the words under the phones and the small print under the toy */
-@media (min-width: 1200px) and (max-width: 1839px) {
-  /* the masthead's index as two rows of six */
-  .masthead .mast-index .mast-list {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+/* ------------------------------------------------------------------ */
+/* from 1200px: pairs side by side, the plain one beside its story     */
+/* ------------------------------------------------------------------ */
+
+@media (min-width: 1200px) {
+  .board-row--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* a pair runs edge to edge too: the outer edges keep the board's edge, the seam
+     between the two blocks is just the two colours meeting */
+  .board-row--two > .tile:first-child {
+    padding-right: 0;
+  }
+
+  .board-row--two > .tile:last-child {
+    padding-left: 0;
+  }
+
+  /* t3, with no toy, keeps the story beside a screen it is about as tall as */
+  .tile--plain {
+    grid-template-columns: minmax(360px, 0.9fr) minmax(0, 2.4fr);
+    grid-template-areas: none;
+    grid-template-rows: none;
+    align-items: start;
+  }
+
+  .tile--plain .tile-story,
+  .tile--plain .tile-main {
+    display: block;
+    min-width: 0;
+    padding: var(--top) var(--col) var(--bottom);
+  }
+
+  .tile--plain :is(.tile-head, .tile-detail, .tile-shot, .tile-meta, .tile-fact, .tile-spec) {
+    padding-inline: 0;
+  }
+
+  .tile--plain .tile-main {
+    align-self: stretch;
+  }
+
+  .tile--plain .tile-shot {
+    padding: 0;
+  }
+
+  .tile--plain .tile-detail,
+  .tile--plain .tile-meta {
+    margin-top: 1.1rem;
+    padding: 0;
+  }
+
+  .tile--plain .tile-fact {
+    margin-top: 1.8rem;
+    padding: 1.2rem 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .tile--plain .tile-spec {
+    margin-top: 0.8rem;
+    padding: 0;
+    border-left: 0;
+  }
+
+  .tile--plain .tile-meta {
+    border-left: 0;
+  }
+
+  /* nákup's evening in one row: the words, three phones, the list to play with */
   .tile--nakup {
-    grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
+    grid-template-columns: minmax(280px, 1fr) auto minmax(340px, 400px);
     grid-template-areas:
-      'head head'
-      'phones toy'
-      'detail meta'
-      'detail spec';
+      'head phones toy'
+      'detail phones toy'
+      'meta phones toy'
+      'spec phones toy';
     grid-template-rows: auto auto auto 1fr;
   }
 
   .tile--nakup .tile-phones {
-    grid-template-columns: repeat(3, minmax(0, 300px));
-    padding-block: 1.6rem 2rem;
-    border-bottom: 1px solid var(--hairline);
-  }
-
-  .tile--nakup > .tile-toy {
-    max-width: none;
-    padding-block: 1.6rem 2rem;
-    border-left: 1px solid var(--hairline);
-  }
-
-  .tile--nakup :is(.tile-meta, .tile-spec) {
-    border-left: 1px solid var(--hairline);
-  }
-
-  .tile--nakup .tile-meta {
-    padding-top: 1.1rem;
-    border-top: 1px solid var(--hairline);
+    grid-template-columns: repeat(3, minmax(0, 190px));
+    padding-block: var(--top) var(--bottom);
   }
 
   .tile--nakup .tile-detail {
     padding-top: 1.1rem;
-    padding-bottom: var(--bottom);
+  }
+
+  .tile--nakup > .tile-play {
+    padding-top: var(--top);
   }
 }
 
@@ -1202,10 +1167,19 @@
     grid-template-rows: auto 1fr auto;
   }
 
+  /* beadside also has its then and now: they take the first quarter of the second
+     row, stacked, beside a narrower toy */
+  .tile--wide.tile--toy.tile--progress {
+    grid-template-areas:
+      'head shot shot shot'
+      'detail shot shot shot'
+      'progress toy toy notes';
+  }
+
   /* tally's capture is 2560px of layout, so its screen spans the whole row: the line
      and the story run across the top, then the toy and the notes share the row under
      the screen the way beadside's do */
-  .tile--full {
+  .tile--full.tile--toy {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.85fr) minmax(0, 0.9fr) minmax(0, 0.9fr);
     grid-template-areas:
       'head head detail detail'
@@ -1214,203 +1188,102 @@
     grid-template-rows: auto auto auto;
   }
 
-  :is(.tile--wide.tile--toy, .tile--full) {
-    align-items: stretch;
-  }
-
-  :is(.tile--wide.tile--toy, .tile--full) :is(.tile-story, .tile-main) {
-    display: contents;
-  }
-
-  :is(.tile--wide.tile--toy, .tile--full) :is(.tile-head, .tile-detail, .tile-shot, .tile-toy) {
-    margin: 0;
-    min-width: 0;
-    padding-inline: var(--col);
-  }
-
-  :is(.tile--wide.tile--toy, .tile--full) .tile-head {
-    padding-top: var(--top);
-  }
-
   .tile--wide.tile--toy .tile-detail {
     padding-top: 1.1rem;
     padding-bottom: var(--bottom);
   }
 
-  .tile--full .tile-detail {
+  .tile--full.tile--toy .tile-detail {
     padding-top: var(--top);
     padding-bottom: 1.2rem;
   }
 
   .tile--wide.tile--toy .tile-shot {
     padding-block: var(--top) var(--bottom);
-    border-left: 1px solid var(--hairline);
   }
 
-  .tile--full .tile-shot {
+  .tile--full.tile--toy .tile-shot {
     padding-block: 1.4rem var(--bottom);
+    border-left: 0;
   }
 
-  :is(.tile--wide.tile--toy, .tile--full) .tile-toy {
+  .tile--full.tile--toy .tile-play {
+    border-left: 0;
+  }
+
+  .tile--progress .tile-progress {
+    border-left: 0;
+  }
+
+  :is(.tile--wide, .tile--full).tile--toy :is(.tile-play, .tile-progress) {
     padding-block: var(--top) var(--bottom);
     border-top: 1px solid var(--hairline);
   }
 
-  /* the notes read top down beside the toy: how i use it and the links, the fact
-     under its own hairline, then the stack and the dates */
-  :is(.tile--wide.tile--toy, .tile--full) .tile-notes {
-    grid-area: notes;
-    display: block;
-    min-width: 0;
-    padding: var(--top) var(--col) var(--bottom);
-    border-top: 1px solid var(--hairline);
-    border-left: 1px solid var(--hairline);
-  }
-
-  :is(.tile--wide.tile--toy, .tile--full) .tile-meta {
-    margin-top: 0;
-  }
-
-  :is(.tile--wide.tile--toy, .tile--full) .tile-fact {
-    margin-top: 1.8rem;
-    padding-top: 1.2rem;
-  }
-
-  :is(.tile--wide.tile--toy, .tile--full) .tile-spec {
-    margin-top: 0.8rem;
-  }
-
-  /* t3, with no toy, keeps the story beside a screen it is about as tall as */
-  .tile--plain {
-    grid-template-columns: minmax(380px, 0.9fr) minmax(0, 2.65fr);
-    grid-template-areas: none;
-    grid-template-rows: none;
-    align-items: start;
-  }
-
-  .tile--plain .tile-story,
-  .tile--plain .tile-main {
-    display: block;
-    min-width: 0;
-    padding: var(--top) var(--col) var(--bottom);
-  }
-
-  .tile--plain :is(.tile-head, .tile-detail, .tile-shot, .tile-meta, .tile-fact, .tile-spec) {
-    padding-inline: 0;
-  }
-
-  .tile--plain .tile-main {
-    align-self: stretch;
-    border-left: 1px solid var(--hairline);
-  }
-
-  .tile--plain .tile-shot {
-    padding: 0;
-  }
-
-  .tile--plain .tile-detail,
-  .tile--plain .tile-meta {
-    margin-top: 1.1rem;
-  }
-
-  .tile--plain .tile-fact {
-    margin-top: 1.8rem;
-    padding: 1.2rem 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--hairline);
-  }
-
-  .tile--plain .tile-spec {
-    margin-top: 0.8rem;
-    padding: 0;
+  .tile--wide.tile--toy:not(.tile--progress) .tile-play {
     border-left: 0;
   }
 
-  .tile--plain .tile-meta {
-    padding: 0;
-    border-left: 0;
+  .tile--progress .progress-pair {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .tile--plain .tile-detail {
-    padding: 0;
-  }
-
-  .board-row--two {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .board-row--two > * + * {
+  /* the notes read top down beside the toy, on its right now: how i use it and the
+     links, the fact under its own hairline, then the stack and the dates */
+  :is(.tile--wide, .tile--full).tile--toy .tile-notes {
     border-left: 1px solid var(--hairline);
-    border-top: 0;
   }
 
-  /* nákup's evening in one row: the words, three phones, the list to play with */
-  .tile--nakup {
-    grid-template-columns: minmax(340px, 0.85fr) minmax(0, 2.15fr) minmax(400px, 1fr);
+  /* the halves get the room for three columns of words under the screen */
+  .tile--half {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.9fr);
     grid-template-areas:
-      'head phones toy'
-      'detail phones toy'
-      'meta phones toy'
-      'spec phones toy';
-    grid-template-rows: auto auto auto 1fr;
+      'head head head'
+      'shot shot shot'
+      'toy toy toy'
+      'detail fact spec'
+      'detail fact meta';
+    grid-template-rows: auto auto auto auto 1fr;
+  }
+
+  .tile--half .tile-fact {
+    padding-bottom: var(--bottom);
+  }
+
+  .tile--half .tile-spec {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .tile--half .tile-meta {
+    padding-top: 0.9rem;
+    padding-bottom: var(--bottom);
+  }
+
+  .tile--plain {
+    grid-template-columns: minmax(400px, 0.9fr) minmax(0, 2.65fr);
+  }
+
+  .tile--nakup {
+    grid-template-columns: minmax(340px, 1fr) auto minmax(400px, 1fr);
   }
 
   .tile--nakup .tile-phones {
-    grid-template-columns: repeat(3, minmax(0, 360px));
-    padding-block: var(--top) var(--bottom);
+    grid-template-columns: repeat(3, minmax(0, 250px));
     border-inline: 1px solid var(--hairline);
+    padding-inline: var(--col);
   }
 
-  .tile--nakup .tile-detail {
-    padding-top: 1.1rem;
-  }
-
-  .tile--nakup > .tile-toy {
-    padding-top: var(--top);
+  .tile--nakup > .tile-play {
+    border-left: 0;
   }
 }
 
 /* ------------------------------------------------------------------ */
-/* the masthead as the width changes                                   */
+/* the sign-off as the width changes                                   */
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 1839px) {
-  .weather-hero .hero-copy.masthead {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  }
-
-  .masthead .mast-sky {
-    padding-right: 0;
-  }
-
-  .masthead .mast-col.mast-index {
-    grid-column: 1 / -1;
-    border-left: 0;
-    padding-inline: 0;
-    margin-top: clamp(18px, 2.4vh, 28px);
-  }
-
-  /* on a laptop the index runs under the letter and the sky: its legend on one line
-     and the twelve names in a grid of hairline cells under it, the same list as
-     the wide screen's column laid on its side, so the first shelf's headline still
-     lands within a screen and a half */
-  .mast-index .mast-take {
-    max-width: none;
-    margin-top: 0.55rem;
-    font-size: 1rem;
-  }
-
-  .mast-index .mast-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin-top: 0.7rem;
-  }
-
-  .mast-index .mast-list a {
-    gap: 10px;
-    padding: 0.32rem 0;
-    font-size: 0.9rem;
-  }
-
   .signoff {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   }
@@ -1424,74 +1297,21 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* small screens: one column, and the board starts in the second screen */
+/* small screens: one column                                           */
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 899px) {
   .fusion {
     --col: 0px;
-    --pad: 1.25rem;
+    --edge: 1.25rem;
     --top: 2rem;
     --bottom: 2.25rem;
-  }
-
-  .weather-hero .hero-copy.masthead {
-    grid-template-columns: minmax(0, 1fr);
-    width: calc(100% - 2 * (var(--shaft, var(--shaft-guess)) + 0.5rem));
-  }
-
-  .masthead .mast-col + .mast-col {
-    border-left: 0;
-    border-top: 1px solid var(--hairline);
-    margin-top: 1.4rem;
-    padding-top: 1.1rem;
-  }
-
-  /* the index is a table of contents for a page you can see the whole of on a wide
-     screen; on a phone it is two screens of links before the first project, so it
-     goes, and the doors in the letter do its job */
-  .masthead .mast-index {
-    display: none;
-  }
-
-  /* the sky shrinks to one line and sora: the strip, the numbers, the note and her
-     own line are a wide screen's luxury */
-  .mast-sky {
-    display: grid;
-    grid-template-columns: 64px minmax(0, 1fr);
-    align-items: center;
-    column-gap: 16px;
-  }
-
-  .mast-sky > .mast-label,
-  .mast-sky .sky-reading,
-  .mast-sky .mast-note,
-  .mast-sky .sora-words {
-    display: none;
-  }
-
-  .mast-sky .sora {
-    display: block;
-    grid-row: 1;
-    grid-column: 1;
-    margin: 0;
-  }
-
-  .mast-sky .sora-pic {
-    width: 64px;
-    height: 64px;
-  }
-
-  .mast-sky .mast-take {
-    grid-row: 1;
-    grid-column: 2;
-    margin: 0;
-    font-size: 0.98rem;
   }
 
   .shelf-head {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 0.9rem;
+    padding-top: 3rem;
   }
 
   .tile-head {
@@ -1502,7 +1322,11 @@
     padding-block: 1.2rem;
   }
 
-  .tile-toy {
+  .tile-progress {
+    margin: 0 0 1.4rem;
+  }
+
+  .tile-play {
     padding-bottom: 1.6rem;
   }
 
@@ -1524,21 +1348,17 @@
 
   /* the three phones become a strip you swipe, each one still big enough to read */
   .tile-phones {
-    grid-template-columns: repeat(3, 240px);
+    grid-template-columns: repeat(3, 220px);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     padding-block: 1.2rem;
-    margin-inline: calc(var(--pad) * -1);
-    padding-inline: var(--pad);
-    scroll-padding-inline: var(--pad);
+    margin-inline: calc(var(--edge) * -1);
+    padding-inline: var(--edge);
+    scroll-padding-inline: var(--edge);
   }
 
   .tile-phones > li {
     scroll-snap-align: start;
-  }
-
-  .tile--nakup > .tile-toy {
-    padding-bottom: 1.6rem;
   }
 
   .tile--list {
@@ -1556,13 +1376,5 @@
 
   .signoff-col {
     padding-block: 2.2rem;
-  }
-}
-
-/* the material pill hangs off the band's foot on a phone (see .sand-dock), so the
-   masthead starts below where it can reach */
-@media (max-width: 720px) {
-  .weather-hero .hero-copy.masthead {
-    padding-top: 3.4rem;
   }
 }

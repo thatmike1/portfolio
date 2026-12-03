@@ -10,13 +10,19 @@
   min-width: 0;
 }
 
+/* the seat the frame sits in; the board gives it a hard shadow to be pressed into */
+.shot-seat {
+  display: block;
+}
+
 .shot-frame {
   display: block;
   position: relative;
   overflow: hidden;
   border-radius: 0.4rem;
   background: var(--shot-placeholder) center / cover no-repeat, var(--shot-color, var(--surface));
-  /* the frame stays put on the page; the shadow seats it on white and in the dark looks */
+  /* the frame stays put on the page; the shadow seats it on a light ground, and a
+     deeper one on a dark ground or inside a dark block (data-tone) */
   box-shadow:
     0 0 0 1px var(--hairline),
     0 14px 36px -18px oklch(0.18 0.015 357 / 0.28);
@@ -24,7 +30,7 @@
   text-decoration: none;
 }
 
-:root:is([data-theme='dark'], [data-theme='dusk']) .shot-frame {
+:is(:root[data-theme='dark'], [data-tone='dark']) .shot-frame {
   box-shadow:
     0 0 0 1px var(--hairline),
     0 14px 40px -18px oklch(0 0 0 / 0.6);

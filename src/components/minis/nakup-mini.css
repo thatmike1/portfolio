@@ -129,7 +129,7 @@
     0 18px 40px -18px rgb(23 32 59 / 0.28);
 }
 
-:root:is([data-theme='dark'], [data-theme='dusk']) .nk-sheet {
+:is(:root[data-theme='dark'], [data-tone='dark']) .nk-sheet {
   box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6);
 }
 

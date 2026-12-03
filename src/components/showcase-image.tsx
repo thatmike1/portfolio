@@ -22,6 +22,8 @@ type Props = {
     showCaption?: boolean;
     /** the enlarge chip's words, where the default would not fit beside the caption */
     hint?: string;
+    /** a word before the caption saying what this is, like "picture · 4 dec 2026" */
+    stamp?: string;
     className?: string;
 };
 
@@ -39,6 +41,7 @@ export function ShowcaseImage({
     priority = false,
     showCaption = true,
     hint,
+    stamp,
     className,
 }: Props) {
     const openShot = useLightbox();
@@ -53,39 +56,48 @@ export function ShowcaseImage({
 
     return (
         <figure className={className ? `shot ${className}` : "shot"}>
-            <a
-                href={image.src}
-                className="shot-frame"
-                style={frameStyle}
-                onClick={(event) => {
-                    if (
-                        !openShot ||
-                        event.metaKey ||
-                        event.ctrlKey ||
-                        event.shiftKey ||
-                        event.altKey
-                    )
-                        return;
-                    event.preventDefault();
-                    openShot(shots, index, event.currentTarget.querySelector("img"));
-                }}
-            >
-                <img
-                    src={image.src}
-                    srcSet={image.srcSet}
-                    sizes={sizes}
-                    width={image.width}
-                    height={image.height}
-                    alt={shot.alt}
-                    loading={priority ? "eager" : "lazy"}
-                    fetchPriority={priority ? "high" : undefined}
-                    decoding="async"
-                />
-                <span className="shot-hint">
-                    {hint ?? (shots.length > 1 ? `enlarge · ${shots.length} shots` : "enlarge")}
-                </span>
-            </a>
-            {showCaption && shot.caption ? <figcaption>{shot.caption}</figcaption> : null}
+            {/* the seat is the hard shadow the frame sits on; a press pushes the frame into it */}
+            <span className="shot-seat">
+                <a
+                    href={image.src}
+                    className="shot-frame"
+                    style={frameStyle}
+                    onClick={(event) => {
+                        if (
+                            !openShot ||
+                            event.metaKey ||
+                            event.ctrlKey ||
+                            event.shiftKey ||
+                            event.altKey
+                        )
+                            return;
+                        event.preventDefault();
+                        openShot(shots, index, event.currentTarget.querySelector("img"));
+                    }}
+                >
+                    <img
+                        src={image.src}
+                        srcSet={image.srcSet}
+                        sizes={sizes}
+                        width={image.width}
+                        height={image.height}
+                        alt={shot.alt}
+                        loading={priority ? "eager" : "lazy"}
+                        fetchPriority={priority ? "high" : undefined}
+                        decoding="async"
+                    />
+                    <span className="shot-hint">
+                        {hint ?? (shots.length > 1 ? `enlarge · ${shots.length} shots` : "enlarge")}
+                    </span>
+                </a>
+            </span>
+            {showCaption && (shot.caption || stamp) ? (
+                <figcaption>
+                    {stamp ? <span className="shot-stamp">{stamp}</span> : null}
+                    {stamp && shot.caption ? " " : null}
+                    {shot.caption}
+                </figcaption>
+            ) : null}
         </figure>
     );
 }

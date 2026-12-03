@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Board, BOARD_INDEX, shelfRows } from "./board";
+import { Board, shelfRows } from "./board";
 import { PROJECTS } from "../lib/showcase";
 import { FACTS } from "../lib/facts";
 import { ageOn, nextSky, rainingAfter, SkyColumn, skyBandAfter } from "./sky-report";
@@ -60,14 +60,16 @@ describe("the board", () => {
         expect(rowIds("the-choosers")).toEqual(["model-map", "font-tinder+diskzokej"]);
         expect(rowIds("different-itches")).toEqual([
             "nakup",
-            "breakbeat+good-cookie",
-            "rooms(powder-lab,ssscribe,reader,on-task,cc-bench,aw-watcher-git)",
+            "canisee+breakbeat",
+            "good-cookie+powder-lab",
+            "rooms(ssscribe,reader,on-task,cc-bench,aw-watcher-git)",
         ]);
     });
 
     it("gives every tile the size its entry asks for", () => {
         const page = html();
         const CLASS = { wide: "tile--wide", full: "tile--full", half: "tile--half", phones: "tile--nakup" };
+        // the class list may wrap onto attributes in any order; read it off the article
         for (const project of SHOWN) {
             const size = project.place!.size;
             if (size === "room" || size === "archive") continue;
@@ -91,14 +93,39 @@ describe("the board", () => {
         }
     });
 
-    it("has a target on the page for every entry in the masthead's index, in page order", () => {
+    it("makes every project tile a dark block the minis can key their dark look off", () => {
         const page = html();
-        const positions = BOARD_INDEX.map((entry) => page.indexOf(`id="${entry.id}"`));
-        expect(positions.every((p) => p > -1)).toBe(true);
-        expect([...positions].sort((a, b) => a - b)).toEqual(positions);
-        // the folded archive is not in the masthead's index; everything else shown is, once
-        const indexed = SHOWN.filter((p) => p.place!.size !== "archive").map((p) => p.id);
-        expect(BOARD_INDEX.map((e) => e.id).sort()).toEqual(indexed.sort());
+        for (const project of SHOWN.filter((p) => !["room", "archive"].includes(p.place!.size))) {
+            expect(page, project.id).toMatch(new RegExp(`id="${project.id}"[^>]*data-tone="dark"`));
+        }
+    });
+
+    it("says what is a picture and what is live", () => {
+        const page = html();
+        // every leading screenshot says it is a picture, and the day it was taken
+        expect(page).toContain('<span class="shot-stamp">picture · 4 dec 2026</span>');
+        expect(page).toContain('<span class="shot-stamp">picture · 2 oct 2026</span>');
+        // each of the four live windows is stamped live, each toy a miniature
+        expect(page.match(/<span class="mini-stamp">live<\/span>/g)).toHaveLength(4);
+        expect(page.match(/<span class="mini-stamp">miniature<\/span>/g)).toHaveLength(3);
+    });
+
+    it("shows powder lab's live sand where its picture would be", () => {
+        const tile = html().match(/<article[^>]*id="powder-lab"[\s\S]*?<\/article>/)?.[0] ?? "";
+        expect(tile).toContain("tile-shot tile-window");
+        expect(tile).not.toContain("<img");
+    });
+
+    it("leads the model map with the shot the list names, since the live window draws the chart", () => {
+        const tile = html().match(/<article[^>]*id="model-map"[\s\S]*?<\/article>/)?.[0] ?? "";
+        expect(tile).toContain("every-row table");
+        expect(tile).not.toContain("score-against-cost chart: intelligence");
+    });
+
+    it("puts beadside's before and after side by side, each under its day", () => {
+        const tile = html().match(/<article[^>]*id="beadside"[\s\S]*?<\/article>/)?.[0] ?? "";
+        expect(tile).toContain("the same board, 2 oct 2026 and 4 dec 2026");
+        expect(tile).toMatch(/<b>before<\/b> · 2 oct 2026[\s\S]*<b>now<\/b> · 4 dec 2026/);
     });
 
     it("carries each project's hue on its tile, for the colour blocking", () => {

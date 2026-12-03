@@ -1,12 +1,14 @@
 import { lazy } from "react";
 import type { ComponentType, CSSProperties, LazyExoticComponent, ReactNode } from "react";
 import { useArrival } from "../lib/arrival";
-import { FACTS } from "../lib/facts";
+import { day, FACTS } from "../lib/facts";
 import { asRoom, asTile, SHELVES, shownOn } from "../lib/showcase";
-import type { Line, Project, Reach, Shelf as ShelfData, ShelfItem, ShowcaseProject } from "../lib/showcase";
+import type { DatedShot, Line, Project, Reach, Shelf as ShelfData, ShelfItem, ShowcaseProject } from "../lib/showcase";
 import { LazyMini } from "./minis/lazy-mini";
 import { CommitPiles, DiffGrains, FontMaps, GrooveGrains, RadioDial } from "./pixel-charts";
 import { ShowcaseImage } from "./showcase-image";
+import { WINDOWS } from "./windows";
+import type { LiveWindow } from "./windows";
 import "./board.css";
 
 /**
@@ -49,7 +51,11 @@ type Toy = {
     caption: ReactNode;
 };
 
-/** each toy is its own chunk, fetched only when the reader gets near it */
+/**
+ * each toy is its own chunk, fetched only when the reader gets near it. a toy is a
+ * miniature on invented data; the model map's miniature reads live data, so it is
+ * one of the live windows below instead
+ */
 const TOYS: Record<string, Toy> = {
     beadside: {
         toy: lazy(() => import("./minis/beadside-mini")),
@@ -73,17 +79,6 @@ const TOYS: Record<string, Toy> = {
             </>
         ),
     },
-    "model-map": {
-        toy: lazy(() => import("./minis/model-map-mini")),
-        label: "a working miniature of the model map's frontier chart",
-        minHeight: "31rem",
-        caption: (
-            <>
-                <b>try it:</b> point at a dot and the same model's other efforts light up. the
-                map's own public data.
-            </>
-        ),
-    },
     nakup: {
         toy: lazy(() => import("./minis/nakup-mini")),
         label: "a working miniature of nákup, with tomáš and bára's invented list",
@@ -99,11 +94,15 @@ const TOYS: Record<string, Toy> = {
 };
 
 /**
- * the small live windows into the real apps, keyed by project id like the toys. a
- * project whose entry says `window: "live"` gets its window here, under its picture,
- * once one is registered; until then the picture stands alone
+ * the small live windows into the real apps (src/components/windows), keyed by
+ * project id like the toys. a project whose entry says `window: "live"` gets its
+ * window under its picture, or in its picture's place when it has none
  */
-const WINDOWS: Record<string, Toy> = {};
+const liveWindow = (project: Project): LiveWindow | undefined =>
+    project.window === "live" ? (WINDOWS as Record<string, LiveWindow | undefined>)[project.id] : undefined;
+
+/** what a screenshot is and when it was taken, said before its caption */
+const pictureStamp = (shot: DatedShot) => `picture · ${day(shot.taken)}`;
 
 const REACH: Record<Reach, string> = {
     live: "open it",
@@ -112,10 +111,10 @@ const REACH: Record<Reach, string> = {
 };
 
 /**
- * the lit phrase of a sentence headline. it lights up the first time its line
- * scrolls into view (the highlighter stroke sweeps through at noon, the words take
- * the raspberry after dark); a line already on screen when the page lands is lit
- * from the start, and so is every line for a reader who asked for less motion
+ * the lit phrase of a sentence headline. the pen underlines it the first time its
+ * line scrolls into view, once; a line already on screen when the page lands is
+ * underlined from the start, and so is every line for a reader who asked for less
+ * motion
  */
 export function Lit({ children }: { children: ReactNode }) {
     const [ref, arrival] = useArrival<HTMLElement>(0.9);
@@ -161,15 +160,17 @@ function Links({ project }: { project: ShowcaseProject }) {
 /**
  * what each tile's screenshot takes on screen, for its srcset. a wide tile's shot is
  * about 2.65 of 3.55 shares of the board from 1840px and 2.15 of 3.15 on a laptop; a
- * full spread runs the board's width; a half tile is half of it on a wide screen and
- * spreads across the board on a laptop
+ * full spread runs the board's width; a half tile is half of it from 1200px and
+ * spreads across the board below that
  */
 const SIZES = {
     wide: "(min-width: 1840px) 70vw, (min-width: 900px) 64vw, calc(100vw - 2.5rem)",
     full: "(min-width: 1840px) 94vw, (min-width: 900px) 64vw, calc(100vw - 2.5rem)",
-    half: "(min-width: 1840px) 46vw, (min-width: 900px) 94vw, calc(100vw - 2.5rem)",
-    /** a heavyweight without a toy: beside its story from 1840px, spread across a laptop */
-    plain: "(min-width: 1840px) 70vw, (min-width: 900px) 94vw, calc(100vw - 2.5rem)",
+    half: "(min-width: 1200px) 46vw, (min-width: 900px) 94vw, calc(100vw - 2.5rem)",
+    /** a heavyweight without a toy: beside its story from 1200px, spread across below that */
+    plain: "(min-width: 1840px) 72vw, (min-width: 1200px) 66vw, (min-width: 900px) 94vw, calc(100vw - 2.5rem)",
+    /** the then and now pair: two shots side by side under the main one */
+    progress: "(min-width: 1840px) 22vw, (min-width: 900px) 30vw, 46vw",
 } as const;
 
 type Variant = "wide" | "full" | "half";
@@ -177,12 +178,64 @@ type Variant = "wide" | "full" | "half";
 /** the project's hue, for the colour blocking board.css paints */
 const hued = (project: Project) => ({ "--tile-hue": project.hue }) as CSSProperties;
 
+/** a toy or a live window, mounted near the viewport behind a slot of its height */
+function Play({ play, live, className }: { play: Toy; live: boolean; className: string }) {
+    return (
+        <LazyMini
+            className={`${className} ${live ? "tile-window" : "tile-toy"}`}
+            toy={play.toy}
+            label={play.label}
+            minHeight={play.minHeight}
+            stamp={live ? "live" : "miniature"}
+            caption={play.caption}
+        />
+    );
+}
+
 /**
- * one project on the board: its name and its story in a sentence, the real screen as
- * big as the width allows, the toy where there is one, and one true fact with its
- * date. a project's other screens wait in the viewer. the story and the screen are two
- * stacks; board.css places them per width, and on a phone both dissolve into one
- * column ordered so the screen comes right after the line
+ * then and now: two of the project's shots side by side, each under the day it was
+ * taken, so the progress reads on the page; both open the viewer at their own shot
+ */
+function Progress({ project }: { project: ShowcaseProject }) {
+    const { progress, shots } = project;
+    if (!progress) return null;
+    const pair = [
+        { word: "before", index: progress.before },
+        { word: "now", index: progress.after },
+    ];
+    return (
+        <section className="tile-progress" aria-label={`${project.name}, before and after`}>
+            <p className="progress-head">
+                {`the same board, ${day(shots[progress.before].taken)} and ${day(shots[progress.after].taken)}`}
+            </p>
+            <ol className="progress-pair">
+                {pair.map(({ word, index }) => (
+                    <li key={word}>
+                        <ShowcaseImage
+                            shots={shots}
+                            index={index}
+                            sizes={SIZES.progress}
+                            showCaption={false}
+                            hint="enlarge"
+                        />
+                        <p className="progress-label">
+                            <b>{word}</b>
+                            {` · ${day(shots[index].taken)}`}
+                        </p>
+                    </li>
+                ))}
+            </ol>
+        </section>
+    );
+}
+
+/**
+ * one project on the board, a block in its own colour: its name and its story in a
+ * sentence, the real screen as big as the width allows, the toy or the live window
+ * where there is one, and one true fact with its date. a project's other screens wait
+ * in the viewer. the story and the screen are two stacks; board.css places them per
+ * width, and on a phone both dissolve into one column ordered so the screen comes
+ * right after the line
  */
 function Tile({
     project,
@@ -195,12 +248,25 @@ function Tile({
 }) {
     const chart = CHARTS[project.id];
     const toy = TOYS[project.id];
-    const live = project.window === "live" ? WINDOWS[project.id] : undefined;
+    const live = liveWindow(project);
+    // the shot that leads here (the list can pick another than the first); a project
+    // without a picture shows its live window where the picture would be
+    const leadIndex = project.place?.shot ?? 0;
+    const lead = project.shots[leadIndex];
+    const play = toy ?? live;
+    const plays = Boolean(play) && Boolean(lead);
+    const classes = [
+        "tile",
+        `tile--${variant}`,
+        plays ? "tile--toy" : variant === "wide" ? "tile--plain" : "",
+        project.progress ? "tile--progress" : "",
+    ].filter(Boolean);
     return (
         <article
-            className={`tile tile--${variant}${toy ? " tile--toy" : variant === "wide" ? " tile--plain" : ""}`}
+            className={classes.join(" ")}
             id={project.id}
             aria-labelledby={`name-${project.id}`}
+            data-tone="dark"
             style={hued(project)}
         >
             <div className="tile-story">
@@ -218,10 +284,12 @@ function Tile({
                         <p className="tile-use">{project.use}</p>
                         <Links project={project} />
                     </div>
-                    <div className="tile-fact">
-                        {chart}
-                        {project.fact ? <p>{project.fact}</p> : null}
-                    </div>
+                    {chart || project.fact ? (
+                        <div className="tile-fact">
+                            {chart}
+                            {project.fact ? <p>{project.fact}</p> : null}
+                        </div>
+                    ) : null}
                     <div className="tile-spec">
                         <p className="tile-stack">{project.stack}</p>
                         <p className="tile-when">{project.when}</p>
@@ -229,30 +297,20 @@ function Tile({
                 </div>
             </div>
             <div className="tile-main">
-                <ShowcaseImage
-                    className="tile-shot"
-                    shots={project.shots}
-                    sizes={variant === "wide" && !toy ? SIZES.plain : SIZES[variant]}
-                    priority={priority}
-                />
-                {live ? (
-                    <LazyMini
-                        className="tile-window"
-                        toy={live.toy}
-                        label={live.label}
-                        minHeight={live.minHeight}
-                        caption={live.caption}
+                {lead ? (
+                    <ShowcaseImage
+                        className="tile-shot"
+                        shots={project.shots}
+                        index={leadIndex}
+                        sizes={variant === "wide" && !plays ? SIZES.plain : SIZES[variant]}
+                        priority={priority}
+                        stamp={pictureStamp(lead)}
                     />
+                ) : live ? (
+                    <Play play={live} live className="tile-shot" />
                 ) : null}
-                {toy ? (
-                    <LazyMini
-                        className="tile-toy"
-                        toy={toy.toy}
-                        label={toy.label}
-                        minHeight={toy.minHeight}
-                        caption={toy.caption}
-                    />
-                ) : null}
+                <Progress project={project} />
+                {plays && play ? <Play play={play} live={!toy} className="tile-play" /> : null}
             </div>
         </article>
     );
@@ -270,6 +328,7 @@ function PhonesTile({ project }: { project: ShowcaseProject }) {
             className="tile tile--nakup"
             id={project.id}
             aria-labelledby={`name-${project.id}`}
+            data-tone="dark"
             style={hued(project)}
         >
             <header className="tile-head">
@@ -286,21 +345,14 @@ function PhonesTile({ project }: { project: ShowcaseProject }) {
                             shots={project.shots}
                             index={index}
                             hint="enlarge"
-                            sizes="(min-width: 1840px) 360px, (min-width: 900px) 300px, 240px"
+                            stamp={index === 0 ? pictureStamp(shot) : undefined}
+                            sizes="(min-width: 1840px) 250px, (min-width: 900px) 210px, 220px"
                         />
                     </li>
                 ))}
             </ol>
             <p className="tile-detail">{project.detail}</p>
-            {toy ? (
-                <LazyMini
-                    className="tile-toy"
-                    toy={toy.toy}
-                    label={toy.label}
-                    minHeight={toy.minHeight}
-                    caption={toy.caption}
-                />
-            ) : null}
+            {toy ? <Play play={toy} live={false} className="tile-play" /> : null}
             <div className="tile-meta">
                 <p className="tile-use">{project.use}</p>
             </div>
@@ -326,10 +378,18 @@ function Room({ item }: { item: ShelfItem }) {
     );
 }
 
+/** the hue of the smaller rooms' block: a quiet warm grey, so the rooms read as the shelf's end */
+const ROOMS_HUE = 70;
+
 /** the smaller things, then the archive folded away under them */
 function Rooms({ rooms, archive }: { rooms: ShelfItem[]; archive: ShelfItem[] }) {
     return (
-        <section className="tile tile--list" aria-labelledby="smaller-label">
+        <section
+            className="tile tile--list"
+            aria-labelledby="smaller-label"
+            data-tone="dark"
+            style={{ "--tile-hue": ROOMS_HUE } as CSSProperties}
+        >
             <h3 className="tile-name" id="smaller-label">
                 <span>smaller rooms</span>
             </h3>
@@ -462,7 +522,10 @@ function rowKey(row: Row): string {
     }
 }
 
-/** the board: the shelves of hairline columns under the sky, each laid out from the list */
+/**
+ * the board: the shelves, each a header on the page's ground and then its projects
+ * as colour blocks laid out from the list, edge to edge
+ */
 export function Board() {
     return (
         <div className="board" id="things-i-made">
@@ -472,18 +535,3 @@ export function Board() {
         </div>
     );
 }
-
-/** every project on the board in page order, with how a visitor can reach it, for the masthead; the folded archive stays out */
-export const BOARD_INDEX: Array<{ id: string; name: string; reach: Reach }> = SHELVES.flatMap((shelf) =>
-    shelfRows(shelf.id).flatMap((row): Array<{ id: string; name: string; reach: Reach }> => {
-        switch (row.kind) {
-            case "tile":
-            case "phones":
-                return [row.project];
-            case "halves":
-                return row.projects;
-            case "rooms":
-                return row.rooms;
-        }
-    }),
-).map(({ id, name, reach }) => ({ id, name, reach }));
