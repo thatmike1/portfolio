@@ -719,7 +719,10 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
             spot.replaceChildren();
         questions.replaceChildren();
         layer.replaceChildren();
-        for (const cap of caps) setCap(cap, false);
+        for (const cap of caps) {
+            setCap(cap, false);
+            if (!cap.className) cap.removeAttribute("class");
+        }
         comma.classList.remove("is-out");
         delete comma.dataset.ink;
         probably.classList.remove("is-kept");
@@ -727,7 +730,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         else sora.dataset.shown = soraWasShown;
         sora.classList.remove("is-arriving");
         for (const [node, html] of before) node.innerHTML = html;
-        meterFill.style.transform = "";
+        meterFill.removeAttribute("style");
         root.classList.remove("is-limited", "is-live");
     };
 }
