@@ -150,9 +150,10 @@ export function RedPen() {
                 </div>
                 <div className="rp-slot rp-slot-c" data-rp="below" aria-hidden="true" />
                 <p className="rp-doors">
-                    <a href="#things-i-made">walk the board ↓</a>
-                    <a href="/hire">hiring? the short version →</a>
-                    <a href="#say-hi">say hi ↓</a>
+                    <a className="rp-cta" href="/hire">
+                        <span>hiring? the short version →</span>
+                    </a>
+                    <a href="mailto:misa.psencik@gmail.com">say hi: misa.psencik@gmail.com</a>
                 </p>
                 <p className="rp-hint">
                     <i aria-hidden="true" />
