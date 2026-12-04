@@ -144,10 +144,17 @@ export function parseMapPage(html: string): MapData | null {
     return checkMap({ refreshed: P.generated, version: P.version, points });
 }
 
+/** a real calendar day written yyyy-mm-dd: the 99th of the 99th month is not one */
+export function isDay(s: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const d = new Date(`${s}T00:00:00Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+
 /** the shape check the window runs on what the relay sends back */
 export function checkMap(raw: unknown): MapData | null {
     if (!isObj(raw) || !Array.isArray(raw.points)) return null;
-    const refreshed = typeof raw.refreshed === "string" && /^\d{4}-\d{2}-\d{2}/.test(raw.refreshed) ? raw.refreshed.slice(0, 10) : null;
+    const refreshed = typeof raw.refreshed === "string" && isDay(raw.refreshed.slice(0, 10)) ? raw.refreshed.slice(0, 10) : null;
     const version = finite(raw.version) ? raw.version : null;
     if (!refreshed || version === null) return null;
     const points: MapPoint[] = [];

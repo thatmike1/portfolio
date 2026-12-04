@@ -89,8 +89,20 @@ export function RedPen() {
     const root = useRef<HTMLElement>(null);
     useEffect(() => {
         if (!root.current) return;
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        return startScene(root.current, LINES, reduce);
+        const el = root.current;
+        const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let stop = startScene(el, LINES, motion.matches);
+        // the setting can change while the page is open: stop the scene, which puts the
+        // screen back as it was rendered, and start the other kind
+        const onChange = () => {
+            stop();
+            stop = startScene(el, LINES, motion.matches);
+        };
+        motion.addEventListener("change", onChange);
+        return () => {
+            motion.removeEventListener("change", onChange);
+            stop();
+        };
     }, []);
     return (
         <header className="rp" id="top" ref={root}>
@@ -161,6 +173,10 @@ export function RedPen() {
                     <p className="rp-m-take" data-rp="wait-take">
                         nothing is waiting on me. rare.
                     </p>
+                    {/* drafts strike on a click; this is the same pen for a keyboard, shown when it is reached */}
+                    <button type="button" className="rp-strike" data-rp="strike">
+                        strike the oldest draft
+                    </button>
                     <div className="rp-questions" data-rp="questions" />
                     <p className="rp-m-foot">
                         that queue is what i built <a href="#beadside">beadside ↓</a> for
@@ -172,7 +188,7 @@ export function RedPen() {
                         <i />
                         <b data-rp="ruled-count">0</b>
                     </p>
-                    <ul className="rp-ruled" data-rp="ruled">
+                    <ul className="rp-ruled" data-rp="ruled" tabIndex={-1}>
                         <li className="rp-ruled-empty">nothing yet. give them a second.</li>
                     </ul>
                 </section>

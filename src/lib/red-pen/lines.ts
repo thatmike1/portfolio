@@ -228,7 +228,6 @@ export const LINES: ReadonlyArray<Line> = [
     { kind: "question", on: false, by: "neon", ask: "capitalise your own name at least?", answers: ["no", "still no"], mine: 1, short: "capitalise my name?" },
     { kind: "question", on: false, by: "neon", ask: "give sora a cute line about the weather?", answers: ["no", "just the dog"], mine: 1, short: "a line for sora?" },
     { kind: "question", on: false, by: "neon", ask: "the cc-bench test was inconclusive. cut that line?", answers: ["no", "keep the honest part"], mine: 1, short: "cut the inconclusive test?" },
-    { kind: "question", on: false, by: "neon", ask: "say “over 2.5 years” for the remote contract?", answers: ["no", "two and a half"], mine: 1, short: "“over 2.5 years”?" },
     { kind: "question", on: false, by: "neon", ask: "make people sign up to try the apps?", answers: ["no", "just let them open it"], mine: 1, short: "a sign-up wall?" },
     { kind: "question", on: false, by: "neon", ask: "add a pulsing green “available” dot?", answers: ["no", "nothing blinks"], mine: 1, short: "a pulsing dot?" },
     { kind: "question", on: false, by: "neon", ask: "let the five-hour meter stop us mid-word?", answers: ["yes", "especially mid-word"], mine: 1, short: "stop them mid-word?" },

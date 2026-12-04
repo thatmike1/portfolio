@@ -116,6 +116,9 @@ describe("model map relay", () => {
         expect(map.refreshed).toBe("2026-12-01");
         expect(checkMap(JSON.parse(JSON.stringify(map)))).toEqual(map);
         expect(checkMap({ ...map, points: "x" })).toBeNull();
+        // a date that has the right shape and is not a day is not "live" data
+        expect(checkMap({ ...map, refreshed: "2026-99-99" })).toBeNull();
+        expect(checkMap({ ...map, refreshed: "2026-02-30" })).toBeNull();
     });
 });
 

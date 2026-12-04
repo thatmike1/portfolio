@@ -31,7 +31,8 @@ import { spawn as spawnFish, swim } from "../lib/fish";
 import type { Fish } from "../lib/fish";
 import { LICK, REACH as TONGUE, hop, spawn as spawnFrog } from "../lib/frog";
 import type { Frog } from "../lib/frog";
-import { applyTheme, readTheme, THEMES } from "../lib/theme";
+import { applyTheme, readTheme, storedTheme, THEMES } from "../lib/theme";
+import { groundById, readGround } from "../lib/grounds";
 import type { Theme } from "../lib/theme";
 import { hash2, mix3, smooth } from "../lib/pixel";
 import type { Page, RGB } from "../lib/pixel";
@@ -530,8 +531,11 @@ export function WeatherHero({
             "oklch(0.5 0.027 357)",
             "oklch(0.33 0.019 357)",
         ].map((css) => resolve(swatchCtx, css));
-        // the inline head script set this before first paint
-        const initial = readTheme();
+        // the full-width page keeps its own look between visits; a window starts on the
+        // page's light or dark, which the inline head script set before first paint
+        const kept = windowed ? null : storedTheme();
+        if (kept) document.documentElement.dataset.theme = kept;
+        const initial = kept ?? readTheme();
         themeRef.current = initial;
         setTheme(initial);
 
@@ -2427,6 +2431,8 @@ export function WeatherHero({
         }
 
         return () => {
+            // leaving the full-width page hands the root back to the ground it is on
+            if (!windowed) document.documentElement.dataset.theme = groundById(readGround()).scheme;
             running = false;
             cancelAnimationFrame(raf);
             ro.disconnect();

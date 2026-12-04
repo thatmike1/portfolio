@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GROUNDS } from "../../lib/grounds";
+import { applyGround, GROUNDS } from "../../lib/grounds";
 import { inPlay } from "../../lib/red-pen/deck";
 import { LINES } from "../../lib/red-pen/lines";
 import { GroundSwitcher, RedPen } from "./red-pen";
@@ -148,6 +148,104 @@ describe("the act", () => {
         await vi.advanceTimersByTimeAsync(5_000);
         expect(root.outerHTML === before).toBe(true);
         host.remove();
+    });
+});
+
+describe("what the review of 4 dec 2026 found", () => {
+    const stage = () => {
+        const host = document.createElement("div");
+        host.innerHTML = renderToString(createElement(RedPen));
+        document.body.appendChild(host);
+        return { host, root: host.querySelector(".rp") as HTMLElement };
+    };
+    const groundQuestion = LINES.filter((l) => l.kind === "question" && l.answers === "grounds").map((l) => ({ ...l, on: true }));
+
+    it("mike's answer about the ground never undoes a pick the visitor just made", async () => {
+        motion(false);
+        vi.useFakeTimers();
+        const { host, root } = stage();
+        const stop = startScene(root, groundQuestion, false);
+        // wait for the question to be asked, then pick night in the switcher while mike walks over
+        for (let i = 0; i < 300 && !root.querySelector(".rp-chip"); i++) await vi.advanceTimersByTimeAsync(100);
+        expect(root.querySelector(".rp-chip")).not.toBeNull();
+        const night = [...root.querySelectorAll<HTMLElement>(".rp-grounds button")].find((b) => b.textContent === "night");
+        expect(night).toBeDefined();
+        applyGround("night");
+        const stored = vi.spyOn(localStorage, "setItem");
+        for (let i = 0; i < 300 && part(root, "ruled-count").textContent === "0"; i++) await vi.advanceTimersByTimeAsync(100);
+        expect(part(root, "ruled").querySelector("em")?.textContent).toBe("night.");
+        expect(document.documentElement.dataset.ground).toBe("night");
+        expect(stored).not.toHaveBeenCalled();
+        stop();
+        host.remove();
+    });
+
+    it("leaves a question alone while a keyboard is on it, and lands focus on the list once it is answered", async () => {
+        motion(false);
+        vi.useFakeTimers();
+        const { host, root } = stage();
+        const stop = startScene(root, groundQuestion, false);
+        for (let i = 0; i < 300 && !root.querySelector(".rp-chip"); i++) await vi.advanceTimersByTimeAsync(100);
+        const chip = root.querySelector<HTMLButtonElement>(".rp-chip");
+        chip?.focus();
+        expect(document.activeElement).toBe(chip);
+        await vi.advanceTimersByTimeAsync(20_000);
+        // mike has had all the time he needs (he answers the question when it is asked
+        // again), and this one is still on the screen and still the visitor's
+        expect(chip?.isConnected).toBe(true);
+        expect(chip?.classList.contains("is-pressed") || chip?.classList.contains("is-passed")).toBe(false);
+        expect(document.activeElement).toBe(chip);
+        chip?.click();
+        expect(chip?.disabled).toBe(false);
+        await vi.advanceTimersByTimeAsync(2_000);
+        expect(chip?.isConnected).toBe(false);
+        expect(part(root, "ruled").querySelector(".rp-you")).not.toBeNull();
+        expect(document.activeElement).toBe(part(root, "ruled"));
+        stop();
+        host.remove();
+    });
+
+    it("gives a keyboard the pen: the strike button strikes the oldest draft", async () => {
+        motion(false);
+        vi.useFakeTimers();
+        const { host, root } = stage();
+        const oneDraft = LINES.filter((l) => l.kind === "draft" && l.where === "above" && !l.act).slice(0, 1).map((l) => ({ ...l, on: true }));
+        const stop = startScene(root, oneDraft, false);
+        // the draft is typed in about three seconds, and mike takes a moment to walk over
+        for (let i = 0; i < 100 && part(root, "wait-count").textContent === "0"; i++) await vi.advanceTimersByTimeAsync(50);
+        expect(part(root, "wait-count").textContent).toBe("1");
+        part(root, "strike").click();
+        await vi.advanceTimersByTimeAsync(1_500);
+        expect(part(root, "ruled").querySelector(".rp-you")?.textContent).toBe("you");
+        stop();
+        host.remove();
+    });
+
+    it("swaps the act for the still proof when reduced motion is switched on mid-visit", async () => {
+        let reduced = false;
+        let heard: (() => void) | undefined;
+        vi.stubGlobal("matchMedia", (query: string) => ({
+            get matches() {
+                return reduced;
+            },
+            media: query,
+            addEventListener: (_: string, fn: () => void) => void (heard = fn),
+            removeEventListener: () => {},
+        }));
+        vi.useFakeTimers();
+        const { container } = render(createElement(RedPen));
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(8_000);
+        });
+        expect(container.querySelectorAll(".rp-caret").length).toBeGreaterThan(0);
+        reduced = true;
+        await act(async () => {
+            heard?.();
+            await vi.advanceTimersByTimeAsync(1_000);
+        });
+        expect(container.querySelectorAll(".rp-caret")).toHaveLength(0);
+        expect(container.querySelectorAll(".rp-draft.is-struck")).toHaveLength(3);
+        expect(part(container, "strike").hidden).toBe(true);
     });
 });
 

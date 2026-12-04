@@ -285,6 +285,20 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         clearTimeout(resizeTimer);
     });
 
+    // the pen for a keyboard: the button in the margin strikes the draft that has been up longest
+    const strike = part("strike");
+    const onStrike = () => {
+        // any draft on the screen, one still being typed included: the same reach a click has
+        const oldest = [...pieces].find((p) => !p.over && p.line.kind === "draft");
+        if (oldest) quiet(rule(oldest, "you"));
+    };
+    strike.addEventListener("click", onStrike);
+    cleanups.push(() => {
+        strike.removeEventListener("click", onStrike);
+        strike.hidden = false;
+        if (strike.getAttribute("hidden") !== null) strike.removeAttribute("hidden");
+    });
+
     /* ───── the room's state ───── */
 
     const deck = createDeck(lines);
@@ -419,7 +433,8 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
     }
     function keepProbably() {
         probably.classList.add("is-kept");
-        later(() => probably.classList.remove("is-kept"), 2600);
+        // on the scene's own clock, so it does not run out behind a hidden tab
+        quiet(sleep(2600).then(() => probably.classList.remove("is-kept")));
     }
 
     /* ───── a draft's life ───── */
@@ -535,6 +550,8 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
             piece.chips.push(chip);
         });
     }
+    /** a visitor's keyboard is on this question, so it is theirs to answer */
+    const holdsFocus = (piece: Piece): boolean => Boolean(piece.box?.contains(document.activeElement));
     const mineOf = (piece: Piece): number => {
         const line = piece.line as QuestionLine;
         if (line.mine !== "current") return line.mine;
@@ -546,16 +563,24 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         piece.over = true;
         renderWaiting();
         piece.chips.forEach((chip, k) => {
-            chip.disabled = true;
+            // the button somebody is standing on stays a button: disabling it would
+            // drop a keyboard's focus onto nothing. piece.over already stops a second press
+            if (chip === document.activeElement) chip.setAttribute("aria-disabled", "true");
+            else chip.disabled = true;
             chip.classList.add(k === index ? "is-pressed" : "is-passed");
         });
         if (line.then === "dog") showSora();
         if (line.then === "probably") keepProbably();
-        if (line.then === "ground" && GROUNDS[index]) applyGround(GROUNDS[index].id);
+        // my own answer is "the one it is on", so only a visitor's answer changes the
+        // ground: a pick they made in the switcher a moment ago is never written over
+        if (line.then === "ground" && by === "you" && GROUNDS[index]) applyGround(GROUNDS[index].id);
         try {
             await sleep(900);
-            piece.box?.remove();
+            const held = holdsFocus(piece);
             addRuled([el("span", "rp-asked", line.short), " ", el("em", undefined, `${piece.answers[index]}.`)], by);
+            // the question leaves; a keyboard that was on it lands on the list that now has its ruling
+            if (held) ruledList.focus({ preventScroll: true });
+            piece.box?.remove();
         } finally {
             openQuestions -= 1;
             pieces.delete(piece);
@@ -646,7 +671,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         };
         let idle = 0;
         for (;;) {
-            const piece = waiting.find((p) => !p.over);
+            const piece = waiting.find((p) => !p.over && !holdsFocus(p));
             if (!piece) {
                 idle += 150;
                 if (idle === 1800) quiet(travel(mike, home));
@@ -655,7 +680,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
             }
             idle = 0;
             if (piece.line.kind === "question") {
-                const pick = mineOf(piece);
+                let pick = mineOf(piece);
                 const chip = piece.chips[pick];
                 if (!chip) {
                     await sleep(150);
@@ -664,7 +689,13 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
                 mike.el.classList.add("is-below");
                 await travel(mike, endOf(chip));
                 await sleep(520);
-                if (!piece.over) {
+                // the ground may have been changed while i walked over: answer with the one it is on now
+                const now = mineOf(piece);
+                if (!piece.over && now !== pick && piece.chips[now]) {
+                    pick = now;
+                    await travel(mike, endOf(piece.chips[now]));
+                }
+                if (!piece.over && !holdsFocus(piece)) {
                     const said = say(`${piece.answers[pick]}.`, 1000);
                     await answer(piece, pick, "mike");
                     await said;
@@ -724,6 +755,8 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
             waiting.push(piece);
         });
         renderWaiting();
+        // every draft in the still proof is already struck
+        strike.hidden = true;
         text.meterTake.textContent = "the meter is stopped, like everything else up here: you asked for less motion.";
         hint.textContent =
             "the agents up here are scripted, and holding still: you asked for less motion. the rulings are mine. you can answer for me.";

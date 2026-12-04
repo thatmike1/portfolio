@@ -15,11 +15,23 @@ describe("the lines file", () => {
         expect(problems(LINES)).toEqual([]);
     });
 
-    it("ships the prototype's lines and neon's ten, and keeps the rest of neon's switched off", () => {
+    it("plays lines from the prototype and from neon, and keeps a pile switched off", () => {
+        // no counts here: which lines are on is mike's to change, one switch at a time
         const on = inPlay(LINES);
-        expect(on.filter((l) => l.by === "neon")).toHaveLength(10);
-        expect(on.filter((l) => l.by === "proto")).toHaveLength(17);
-        expect(LINES.filter((l) => l.by === "neon" && !l.on)).toHaveLength(52);
+        expect(on.some((l) => l.by === "neon")).toBe(true);
+        expect(on.some((l) => l.by === "proto")).toBe(true);
+        expect(LINES.some((l) => !l.on)).toBe(true);
+    });
+
+    it("can have any switched-off line switched on without anything going wrong", () => {
+        for (const line of LINES.filter((l) => !l.on)) {
+            const flipped = LINES.map((l) => (l === line ? { ...l, on: true } : l));
+            // an act plays once; a second copy of one is the only thing a switch can get wrong,
+            // and problems() is what says so
+            const wrong = problems(flipped).filter((p) => !p.includes("it can play once"));
+            expect(wrong, line.kind === "draft" ? line.draft : line.ask).toEqual([]);
+            expect(inPlay(flipped)).toHaveLength(inPlay(LINES).length + 1);
+        }
     });
 
     it("plays mike's favourite: sora is the dog, and the font", () => {
