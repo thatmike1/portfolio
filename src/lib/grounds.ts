@@ -31,9 +31,15 @@ export const GROUNDS = [
     { id: "marigold", model: "Codex", label: "marigold", scheme: "light", note: "a golden orange print sheet with espresso ink and a wine-raspberry strike" },
     { id: "absinthe", model: "Codex", label: "absinthe", scheme: "light", note: "a sharp yellow-green with black olive ink and a distinctly pink pen" },
     { id: "pool-enamel", model: "Codex", label: "pool enamel", scheme: "light", note: "an almost electric swimming-pool blue with blue-black ink and a mulberry strike" },
-    { id: "carbon-copy", model: "Codex", label: "carbon copy", scheme: "dark", note: "a warm soft-black carbon sheet with silver-white ink and an electric pink strike" },
-    { id: "aubergine", model: "Codex", label: "aubergine", scheme: "dark", note: "deep violet printer’s ink with eggshell type and an almost neon raspberry mark" },
+    { id: "carbon-copy", model: "Codex", label: "carbon copy", scheme: "dark", note: "a blue-grey graphite sheet with warm white ink and an electric pink strike" },
+    { id: "aubergine", model: "Codex", label: "aubergine", scheme: "dark", note: "black-plum printer’s ink with eggshell type and an almost neon raspberry mark" },
     { id: "kiln", model: "Codex", label: "kiln", scheme: "dark", note: "deep iron-red clay with pale chalk type and a cool pink mark that stays separate from the ground" },
+    { id: "iris", model: "Gemini Neon", label: "iris", scheme: "dark", note: "royal dioxazine violet with warm ivory ink" },
+    { id: "prussian", model: "Gemini Neon", label: "prussian", scheme: "dark", note: "steel prussian slate-blue with the tone of risograph ink" },
+    { id: "espresso", model: "Gemini Neon", label: "espresso", scheme: "dark", note: "roasted walnut with parchment ink and burnished copper chip shadows" },
+    { id: "obsidian", model: "Gemini Neon", label: "obsidian", scheme: "dark", note: "gallery-black vinyl with bone-white type and electric violet chip shadows" },
+    { id: "kraft", model: "Gemini Neon", label: "kraft", scheme: "light", note: "raw unbleached cardstock with deep espresso ink and an editorial berry pen" },
+    { id: "zinc", model: "Gemini Neon", label: "zinc", scheme: "light", note: "cool architectural mineral stock with bold royal dioxazine-violet ink" },
 ] as const satisfies ReadonlyArray<Ground>;
 
 export type GroundId = (typeof GROUNDS)[number]["id"];

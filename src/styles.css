@@ -380,24 +380,24 @@
 
 :root[data-ground='carbon-copy'] {
   color-scheme: dark;
-  --bg: oklch(.187 .012 46);
-  --surface: oklch(.235 .015 46);
+  --bg: oklch(.314 .014 252);
+  --surface: oklch(.357 .016 252);
   --ink: oklch(.967 .014 92);
   --ink-2: oklch(.897 .02 72);
   --muted: oklch(.745 .022 65);
   --faint: color-mix(in oklch, var(--ink) 35%, var(--bg));
-  --rasp: oklch(.711 .229 351);
+  --rasp: oklch(.725 .229 351);
   --rasp-deep: oklch(.827 .14 351);
   --amber: oklch(.83 .157 77);
   --mark: transparent;
   --lit: var(--rasp-deep);
   --accent: oklch(.828 .045 69);
   --hairline: color-mix(in oklch, var(--ink) 18%, transparent);
-  --footer-bg: oklch(.14 .01 48);
+  --footer-bg: oklch(.214 .024 252);
   --footer-ink: oklch(.949 .019 81);
   --footer-link-hover: oklch(.827 .14 351);
-  --rule: oklch(.355 .02 49);
-  --shadow: oklch(.365 .02 54);
+  --rule: oklch(.462 .026 252);
+  --shadow: oklch(.231 .019 252);
   --on-pen: oklch(.186 .043 349);
   --a1: oklch(.885 .144 91);
   --a2: oklch(.847 .093 187);
@@ -413,8 +413,8 @@
 
 :root[data-ground='aubergine'] {
   color-scheme: dark;
-  --bg: oklch(.344 .141 303);
-  --surface: oklch(.377 .13 303);
+  --bg: oklch(.277 .124 321);
+  --surface: oklch(.319 .116 321);
   --ink: oklch(.979 .017 95);
   --ink-2: oklch(.935 .022 85);
   --muted: oklch(.808 .047 316);
@@ -426,11 +426,11 @@
   --lit: var(--rasp-deep);
   --accent: oklch(.849 .079 307);
   --hairline: color-mix(in oklch, var(--ink) 18%, transparent);
-  --footer-bg: oklch(.231 .102 303);
+  --footer-bg: oklch(.184 .082 319);
   --footer-ink: oklch(.966 .018 92);
   --footer-link-hover: oklch(.849 .134 351);
-  --rule: oklch(.475 .123 300);
-  --shadow: oklch(.237 .101 306);
+  --rule: oklch(.422 .103 318);
+  --shadow: oklch(.176 .077 321);
   --on-pen: oklch(.198 .063 327);
   --a1: oklch(.898 .128 95);
   --a2: oklch(.868 .111 166);
@@ -475,6 +475,216 @@
   --field-3: transparent;
   --field-4: transparent;
   --grain: url('/grain-dark.png');
+}
+
+/* iris: mid-dark royal dioxazine violet with warm ivory ink — cobalt's graphic
+   swagger in the purple family mike likes, without the ai-default blue */
+:root[data-ground='iris'] {
+  color-scheme: dark;
+  --bg: oklch(0.35 0.16 293);
+  --surface: oklch(0.4 0.155 293);
+  --ink: oklch(0.968 0.02 95);
+  --ink-2: oklch(0.905 0.032 292);
+  --muted: oklch(0.825 0.052 292);
+  --faint: color-mix(in oklch, var(--ink) 38%, var(--bg));
+  --rasp: oklch(0.71 0.2 356);
+  --rasp-deep: oklch(0.84 0.095 356);
+  --amber: oklch(0.86 0.125 82);
+  --mark: transparent;
+  --lit: var(--rasp-deep);
+  --accent: oklch(0.85 0.08 292);
+  --hairline: color-mix(in oklch, var(--ink) 18%, transparent);
+  --footer-bg: oklch(0.23 0.115 293);
+  --footer-ink: oklch(0.968 0.02 95);
+  --footer-link-hover: oklch(0.84 0.095 356);
+  --rule: oklch(0.5 0.125 293);
+  --shadow: oklch(0.22 0.11 293);
+  --on-pen: oklch(0.19 0.06 310);
+  --a1: oklch(0.91 0.155 112);
+  --a2: oklch(0.88 0.105 186);
+  --a3: oklch(0.88 0.072 232);
+  --a4: oklch(0.88 0.105 76);
+  --on-agent: oklch(0.23 0.08 293);
+  --field-1: transparent;
+  --field-2: transparent;
+  --field-3: transparent;
+  --field-4: transparent;
+  --grain: url('/grain-dark.png');
+}
+
+/* prussian: mid-dark steel prussian slate-blue — calmer print-shop risograph ink,
+   cleanly off both electric cobalt and bottle green */
+:root[data-ground='prussian'] {
+  color-scheme: dark;
+  --bg: oklch(0.345 0.072 242);
+  --surface: oklch(0.395 0.075 242);
+  --ink: oklch(0.968 0.02 92);
+  --ink-2: oklch(0.905 0.026 238);
+  --muted: oklch(0.82 0.042 238);
+  --faint: color-mix(in oklch, var(--ink) 38%, var(--bg));
+  --rasp: oklch(0.71 0.2 356);
+  --rasp-deep: oklch(0.84 0.095 356);
+  --amber: oklch(0.86 0.125 82);
+  --mark: transparent;
+  --lit: var(--rasp-deep);
+  --accent: oklch(0.85 0.075 225);
+  --hairline: color-mix(in oklch, var(--ink) 17%, transparent);
+  --footer-bg: oklch(0.225 0.052 242);
+  --footer-ink: oklch(0.968 0.02 92);
+  --footer-link-hover: oklch(0.84 0.095 356);
+  --rule: oklch(0.49 0.072 242);
+  --shadow: oklch(0.21 0.052 242);
+  --on-pen: oklch(0.19 0.06 340);
+  --a1: oklch(0.91 0.145 96);
+  --a2: oklch(0.88 0.105 168);
+  --a3: oklch(0.87 0.08 304);
+  --a4: oklch(0.87 0.075 60);
+  --on-agent: oklch(0.22 0.055 242);
+  --field-1: transparent;
+  --field-2: transparent;
+  --field-3: transparent;
+  --field-4: transparent;
+  --grain: url('/grain-dark.png');
+}
+
+/* espresso: deep dark roasted walnut with parchment ink and burnished copper chip
+   shadows — warm, tactile nocturnal foil to night */
+:root[data-ground='espresso'] {
+  color-scheme: dark;
+  --bg: oklch(0.205 0.034 52);
+  --surface: oklch(0.255 0.038 52);
+  --ink: oklch(0.955 0.024 88);
+  --ink-2: oklch(0.875 0.032 76);
+  --muted: oklch(0.755 0.04 66);
+  --faint: color-mix(in oklch, var(--ink) 34%, var(--bg));
+  --rasp: oklch(0.7 0.205 356);
+  --rasp-deep: oklch(0.82 0.115 356);
+  --amber: oklch(0.84 0.13 78);
+  --mark: transparent;
+  --lit: var(--rasp-deep);
+  --accent: oklch(0.83 0.105 72);
+  --hairline: color-mix(in oklch, var(--ink) 15%, transparent);
+  --footer-bg: oklch(0.15 0.026 52);
+  --footer-ink: oklch(0.955 0.024 88);
+  --footer-link-hover: oklch(0.82 0.115 356);
+  --rule: oklch(0.35 0.048 54);
+  --shadow: oklch(0.44 0.105 56);
+  --on-pen: oklch(0.19 0.06 340);
+  --a1: oklch(0.9 0.155 112);
+  --a2: oklch(0.87 0.105 198);
+  --a3: oklch(0.85 0.09 304);
+  --a4: oklch(0.87 0.115 76);
+  --on-agent: oklch(0.21 0.045 52);
+  --field-1: transparent;
+  --field-2: transparent;
+  --field-3: transparent;
+  --field-4: transparent;
+  --grain: url('/grain-dark.png');
+}
+
+/* obsidian: pitch gallery-black vinyl sleeve with bone-white type, neon raspberry
+   pen and electric violet chip shadows */
+:root[data-ground='obsidian'] {
+  color-scheme: dark;
+  --bg: oklch(0.145 0.01 290);
+  --surface: oklch(0.2 0.014 290);
+  --ink: oklch(0.975 0.008 95);
+  --ink-2: oklch(0.88 0.014 285);
+  --muted: oklch(0.75 0.02 285);
+  --faint: color-mix(in oklch, var(--ink) 34%, var(--bg));
+  --rasp: oklch(0.69 0.215 356);
+  --rasp-deep: oklch(0.81 0.12 356);
+  --amber: oklch(0.84 0.135 78);
+  --mark: transparent;
+  --lit: var(--rasp-deep);
+  --accent: oklch(0.82 0.095 290);
+  --hairline: color-mix(in oklch, var(--ink) 15%, transparent);
+  --footer-bg: oklch(0.11 0.012 290);
+  --footer-ink: oklch(0.975 0.008 95);
+  --footer-link-hover: oklch(0.81 0.12 356);
+  --rule: oklch(0.31 0.025 290);
+  --shadow: oklch(0.45 0.19 292);
+  --on-pen: oklch(0.16 0.04 340);
+  --a1: oklch(0.91 0.165 118);
+  --a2: oklch(0.87 0.105 202);
+  --a3: oklch(0.85 0.08 300);
+  --a4: oklch(0.86 0.1 68);
+  --on-agent: oklch(0.16 0.03 290);
+  --field-1: transparent;
+  --field-2: transparent;
+  --field-3: transparent;
+  --field-4: transparent;
+  --grain: url('/grain-dark.png');
+}
+
+/* kraft: raw unbleached cardstock — warm mid-light studio board with deep espresso
+   ink and vivid editorial berry pen */
+:root[data-ground='kraft'] {
+  color-scheme: light;
+  --bg: oklch(0.835 0.042 70);
+  --surface: oklch(0.79 0.046 70);
+  --ink: oklch(0.2 0.032 48);
+  --ink-2: oklch(0.28 0.034 50);
+  --muted: oklch(0.38 0.036 56);
+  --faint: color-mix(in oklch, var(--ink) 36%, var(--bg));
+  --rasp: oklch(0.51 0.205 356);
+  --rasp-deep: oklch(0.41 0.165 356);
+  --amber: oklch(0.56 0.125 60);
+  --mark: color-mix(in oklch, var(--rasp) 24%, transparent);
+  --lit: var(--ink);
+  --accent: oklch(0.36 0.115 252);
+  --hairline: color-mix(in oklch, var(--ink) 17%, transparent);
+  --footer-bg: oklch(0.2 0.032 48);
+  --footer-ink: oklch(0.87 0.038 72);
+  --footer-link-hover: oklch(0.82 0.115 356);
+  --rule: oklch(0.68 0.044 68);
+  --shadow: oklch(0.22 0.036 48);
+  --on-pen: oklch(0.975 0.012 75);
+  --a1: oklch(0.39 0.088 162);
+  --a2: oklch(0.38 0.095 246);
+  --a3: oklch(0.38 0.14 306);
+  --a4: oklch(0.41 0.105 64);
+  --on-agent: oklch(0.975 0.012 75);
+  --field-1: transparent;
+  --field-2: transparent;
+  --field-3: transparent;
+  --field-4: transparent;
+  --grain: url('/grain-light.png');
+}
+
+/* zinc: cool architectural mineral stock with bold royal dioxazine-violet ink —
+   inverts paper's warmth into sharp swiss print */
+:root[data-ground='zinc'] {
+  color-scheme: light;
+  --bg: oklch(0.885 0.011 235);
+  --surface: oklch(0.84 0.014 235);
+  --ink: oklch(0.26 0.145 290);
+  --ink-2: oklch(0.32 0.095 290);
+  --muted: oklch(0.43 0.055 275);
+  --faint: color-mix(in oklch, var(--ink) 34%, var(--bg));
+  --rasp: oklch(0.52 0.21 356);
+  --rasp-deep: oklch(0.45 0.185 356);
+  --amber: oklch(0.61 0.13 66);
+  --mark: color-mix(in oklch, var(--rasp) 24%, transparent);
+  --lit: var(--ink);
+  --accent: oklch(0.38 0.14 290);
+  --hairline: color-mix(in oklch, var(--ink) 16%, transparent);
+  --footer-bg: oklch(0.23 0.12 290);
+  --footer-ink: oklch(0.92 0.01 235);
+  --footer-link-hover: oklch(0.84 0.095 356);
+  --rule: oklch(0.74 0.022 250);
+  --shadow: oklch(0.28 0.145 290);
+  --on-pen: oklch(0.985 0.008 95);
+  --a1: oklch(0.44 0.095 82);
+  --a2: oklch(0.43 0.08 186);
+  --a3: oklch(0.41 0.13 255);
+  --a4: oklch(0.45 0.115 58);
+  --on-agent: oklch(0.985 0.008 95);
+  --field-1: transparent;
+  --field-2: transparent;
+  --field-3: transparent;
+  --field-4: transparent;
+  --grain: url('/grain-light.png');
 }
 
 /* ------------------------------------------------------------------ */

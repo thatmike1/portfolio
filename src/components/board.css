@@ -56,15 +56,30 @@
 }
 
 :root[data-ground='carbon-copy'] .board {
-  --tile-l: .34;
+  --tile-l: .20;
 }
 
 :root[data-ground='aubergine'] .board {
-  --tile-l: .23;
+  --tile-l: .34;
 }
 
 :root[data-ground='kiln'] .board {
   --tile-l: .215;
+}
+
+:root[data-ground='iris'] .board,
+:root[data-ground='prussian'] .board {
+  --tile-l: 0.22;
+}
+
+:root[data-ground='espresso'] .board,
+:root[data-ground='obsidian'] .board {
+  --tile-l: 0.325;
+}
+
+:root[data-ground='kraft'] .board,
+:root[data-ground='zinc'] .board {
+  --tile-l: 0.29;
 }
 
 .board [data-tone='dark'] {

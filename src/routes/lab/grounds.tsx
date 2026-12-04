@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { GROUNDS, type GroundId, type LabModel } from "../../lib/grounds";
 import "./-grounds.css";
 
@@ -20,8 +20,20 @@ const shelves = [
     })),
 ].filter(({ grounds }) => grounds.length > 0);
 
+const sampleUrl = (id: GroundId, play = false) => `/lab/sample?ground=${id}&play=${play}`;
+
 function GroundsLab() {
     const [playing, setPlaying] = useState<GroundId | null>(null);
+    const previews = useRef(new Map<GroundId, HTMLIFrameElement>());
+
+    const toggleSample = (id: GroundId) => {
+        // replacing the frame's URL keeps play and hold out of the browser's back history
+        if (playing) previews.current.get(playing)?.contentWindow?.location.replace(sampleUrl(playing));
+        const next = playing === id ? null : id;
+        if (next) previews.current.get(next)?.contentWindow?.location.replace(sampleUrl(next, true));
+        setPlaying(next);
+    };
+
     return (
         <main className="grounds-lab">
             <header className="grounds-lab-header">
@@ -32,15 +44,18 @@ function GroundsLab() {
                 <ul className="grounds-lab-grid" key={model} aria-label={model}>
                     {grounds.map((ground) => {
                         const live = playing === ground.id;
-                        const query = `ground=${ground.id}`;
                         return (
                             <li className="grounds-lab-sample" key={ground.id}>
-                                <a className="grounds-lab-open no-arrow" href={`/?${query}`} aria-label={`Open ${ground.label} in the portfolio`}>
+                                <a className="grounds-lab-open no-arrow" href={`/?ground=${ground.id}`} aria-label={`Open ${ground.label} in the portfolio`}>
                                     <div className="grounds-lab-preview" inert>
                                         <iframe
                                             title={`${ground.label} first screen`}
                                             loading="lazy"
-                                            src={`/lab/sample?${query}&play=${live}`}
+                                            src={sampleUrl(ground.id)}
+                                            ref={(frame) => {
+                                                if (frame) previews.current.set(ground.id, frame);
+                                                else previews.current.delete(ground.id);
+                                            }}
                                         />
                                     </div>
                                     <span className="grounds-lab-name">{ground.label}</span>
@@ -50,7 +65,7 @@ function GroundsLab() {
                                     <button
                                         type="button"
                                         aria-label={live ? `Hold ${ground.label} still` : `Play ${ground.label}`}
-                                        onClick={() => setPlaying(live ? null : ground.id)}
+                                        onClick={() => toggleSample(ground.id)}
                                     >
                                         {live ? "hold still" : "play"}
                                     </button>
