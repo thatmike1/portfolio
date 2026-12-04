@@ -1,5 +1,6 @@
 import { PROJECTS } from "./showcase";
 import type { Project, ProfileSection } from "./showcase";
+import { DAY_JOB } from "./day-job";
 
 /*
  * the github profile readme (github.com/thatmike1), written from the same list as
@@ -29,7 +30,9 @@ const OLDER = "smaller and older, still standing:";
 
 const OUTRO = [
     "#### before this",
-    "two and a half years as a full-stack contractor at atreo digital, a software agency: react, react native and nestjs apps for clients i can't name.",
+    // the day job is said one way everywhere, and this repository is public: the
+    // sentence comes from day-job.ts and no employer is named here
+    `${DAY_JOB}.`,
     "reach me at misa.psencik@gmail.com or through the [portfolio](https://thatmike1.dev).",
 ];
 

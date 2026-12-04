@@ -39,6 +39,6 @@ smaller and older, still standing: [photo lab](https://photos.thatmike1.dev/), [
 
 #### before this
 
-two and a half years as a full-stack contractor at atreo digital, a software agency: react, react native and nestjs apps for clients i can't name.
+react and react native apps for clients, two and a half years on a remote contract.
 
 reach me at misa.psencik@gmail.com or through the [portfolio](https://thatmike1.dev).
