@@ -167,9 +167,11 @@
   color: var(--lede-ink);
 }
 
-/* from here the lede is 24px or more, large text, so a lighter ink still reads */
+/* from here the lede is large text, so a lighter ink still reads. the floor keeps
+   it at 24px where a scrollbar gutter takes a few px off 100vw */
 @media (min-width: 1408px) {
   .rp-lede {
+    font-size: clamp(1.5rem, 1.25vw + 0.4rem, 1.8rem);
     color: var(--lede-ink-large);
   }
 }
