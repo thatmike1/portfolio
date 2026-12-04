@@ -858,6 +858,12 @@
     white-space: normal;
   }
 
+  /* a draft wraps to two lines here; the slot's own line height would space them
+     wider than the draft's and run the second line into my sentence */
+  .rp-slot-in {
+    line-height: 1.2;
+  }
+
   .rp-d-plain {
     font-size: 0.92rem;
     line-height: 1.25;
