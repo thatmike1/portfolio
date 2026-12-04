@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { applyGround, GROUNDS } from "../../lib/grounds";
+import { applyGround, groundChoices, GROUNDS } from "../../lib/grounds";
 import { inPlay } from "../../lib/red-pen/deck";
 import { LINES } from "../../lib/red-pen/lines";
 import { GroundSwitcher, RedPen } from "./red-pen";
@@ -82,7 +82,7 @@ describe("with reduced motion", () => {
         expect(sora.dataset.shown).toBe("true");
 
         const grounds = [...boxes[1].querySelectorAll("button")];
-        expect(grounds.map((b) => b.textContent)).toEqual(GROUNDS.map((g) => g.label));
+        expect(grounds.map((b) => b.textContent)).toEqual(groundChoices("paper").map((g) => g.label));
         await act(async () => {
             fireEvent.click(grounds[1]);
         });
@@ -250,12 +250,13 @@ describe("what the review of 4 dec 2026 found", () => {
 });
 
 describe("the ground switcher", () => {
-    it("offers every ground and presses the one that is on", async () => {
+    it("offers the originals and the current lab candidate, and marks the active choice", async () => {
         motion(false);
+        applyGround("aubergine");
         const { container } = render(createElement(GroundSwitcher));
         const buttons = [...container.querySelectorAll("button")];
-        expect(buttons.map((b) => b.textContent)).toEqual(GROUNDS.map((g) => g.label));
-        expect(buttons.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent)).toEqual(["paper"]);
+        expect(buttons.map((b) => b.textContent)).toEqual(groundChoices("aubergine").map((g) => g.label));
+        expect(buttons.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent)).toEqual(["aubergine"]);
         await act(async () => {
             fireEvent.click(buttons[2]);
         });

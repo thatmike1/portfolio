@@ -940,3 +940,10 @@
     transition: none !important;
   }
 }
+
+.rp[data-still] *,
+.rp[data-still] *::before,
+.rp[data-still] *::after {
+  animation: none !important;
+  transition: none !important;
+}

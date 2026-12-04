@@ -55,6 +55,18 @@
   --tile-l: 0.215;
 }
 
+:root[data-ground='carbon-copy'] .board {
+  --tile-l: .34;
+}
+
+:root[data-ground='aubergine'] .board {
+  --tile-l: .23;
+}
+
+:root[data-ground='kiln'] .board {
+  --tile-l: .215;
+}
+
 .board [data-tone='dark'] {
   color-scheme: dark;
   --bg: oklch(var(--tile-l) var(--tile-c) var(--tile-hue));

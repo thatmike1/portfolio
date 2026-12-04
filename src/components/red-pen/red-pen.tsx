@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { GROUNDS, applyGround, onGround, readGround } from "../../lib/grounds";
+import { DEFAULT_GROUND, applyGround, groundChoices, onGround, readGround } from "../../lib/grounds";
 import type { GroundId } from "../../lib/grounds";
 import { LINES } from "../../lib/red-pen/lines";
 import { soraAge } from "../sky-report";
@@ -56,7 +56,7 @@ export function GroundSwitcher() {
             <span className="rp-grounds-label" aria-hidden="true">
                 ground
             </span>
-            {GROUNDS.map((g) => (
+            {groundChoices(ground ?? DEFAULT_GROUND).map((g) => (
                 <button key={g.id} type="button" aria-pressed={ground === g.id} onClick={() => applyGround(g.id)}>
                     {g.label}
                 </button>
@@ -85,11 +85,12 @@ function SoraSpot() {
  * hydration and owns the marked spots; this component never renders again, so
  * the two do not fight over the same nodes
  */
-export function RedPen() {
+export function RedPen({ still }: { still?: boolean } = {}) {
     const root = useRef<HTMLElement>(null);
     useEffect(() => {
         if (!root.current) return;
         const el = root.current;
+        if (still !== undefined) return startScene(el, LINES, still);
         const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
         let stop = startScene(el, LINES, motion.matches);
         // the setting can change while the page is open: stop the scene, which puts the
@@ -103,9 +104,9 @@ export function RedPen() {
             motion.removeEventListener("change", onChange);
             stop();
         };
-    }, []);
+    }, [still]);
     return (
-        <header className="rp" id="top" ref={root}>
+        <header className="rp" data-still={still || undefined} id="top" ref={root}>
             <div className="rp-bar">
                 <Dateline />
                 <GroundSwitcher />

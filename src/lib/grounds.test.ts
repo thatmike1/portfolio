@@ -131,6 +131,25 @@ describe("picking a ground", () => {
         expect(isGround("plaid")).toBe(false);
     });
 
+    it("opens a lab pick on the home page and in the sample without changing the saved ground", () => {
+        localStorage.setItem(GROUND_KEY, "night");
+        const boot = new Function(GROUND_INIT);
+        try {
+            for (const path of ["/", "/lab/sample"]) {
+                history.replaceState(null, "", `${path}?ground=aubergine`);
+                boot();
+                expect(readGround()).toBe("aubergine");
+                expect(document.documentElement.dataset.theme).toBe("dark");
+                expect(localStorage.getItem(GROUND_KEY)).toBe("night");
+            }
+            history.replaceState(null, "", "/?ground=constructor");
+            boot();
+            expect(readGround()).toBe("night");
+        } finally {
+            history.replaceState(null, "", "/");
+        }
+    });
+
     it("the head script restores a saved ground, and falls back to paper on anything else", () => {
         const boot = () => new Function(GROUND_INIT)();
         localStorage.setItem(GROUND_KEY, "night");

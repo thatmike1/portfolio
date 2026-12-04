@@ -17,8 +17,10 @@ import { Route as LabIndexRouteImport } from './routes/lab/index'
 import { Route as LabDustRouteImport } from './routes/lab/dust'
 import { Route as LabFragileRouteImport } from './routes/lab/fragile'
 import { Route as LabFrostRouteImport } from './routes/lab/frost'
+import { Route as LabGroundsRouteImport } from './routes/lab/grounds'
 import { Route as LabPeelRouteImport } from './routes/lab/peel'
 import { Route as LabRedlineRouteImport } from './routes/lab/redline'
+import { Route as LabSampleRouteImport } from './routes/lab/sample'
 import { Route as LabWeatherRouteImport } from './routes/lab/weather'
 import { Route as LabWindowsRouteImport } from './routes/lab/windows'
 
@@ -62,6 +64,11 @@ const LabFrostRoute = LabFrostRouteImport.update({
   path: '/lab/frost',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LabGroundsRoute = LabGroundsRouteImport.update({
+  id: '/lab/grounds',
+  path: '/lab/grounds',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LabPeelRoute = LabPeelRouteImport.update({
   id: '/lab/peel',
   path: '/lab/peel',
@@ -70,6 +77,11 @@ const LabPeelRoute = LabPeelRouteImport.update({
 const LabRedlineRoute = LabRedlineRouteImport.update({
   id: '/lab/redline',
   path: '/lab/redline',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabSampleRoute = LabSampleRouteImport.update({
+  id: '/lab/sample',
+  path: '/lab/sample',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LabWeatherRoute = LabWeatherRouteImport.update({
@@ -91,8 +103,10 @@ export interface FileRoutesByFullPath {
   '/lab/dust': typeof LabDustRoute
   '/lab/fragile': typeof LabFragileRoute
   '/lab/frost': typeof LabFrostRoute
+  '/lab/grounds': typeof LabGroundsRoute
   '/lab/peel': typeof LabPeelRoute
   '/lab/redline': typeof LabRedlineRoute
+  '/lab/sample': typeof LabSampleRoute
   '/lab/weather': typeof LabWeatherRoute
   '/lab/windows': typeof LabWindowsRoute
   '/lab/': typeof LabIndexRoute
@@ -105,8 +119,10 @@ export interface FileRoutesByTo {
   '/lab/dust': typeof LabDustRoute
   '/lab/fragile': typeof LabFragileRoute
   '/lab/frost': typeof LabFrostRoute
+  '/lab/grounds': typeof LabGroundsRoute
   '/lab/peel': typeof LabPeelRoute
   '/lab/redline': typeof LabRedlineRoute
+  '/lab/sample': typeof LabSampleRoute
   '/lab/weather': typeof LabWeatherRoute
   '/lab/windows': typeof LabWindowsRoute
   '/lab': typeof LabIndexRoute
@@ -120,8 +136,10 @@ export interface FileRoutesById {
   '/lab/dust': typeof LabDustRoute
   '/lab/fragile': typeof LabFragileRoute
   '/lab/frost': typeof LabFrostRoute
+  '/lab/grounds': typeof LabGroundsRoute
   '/lab/peel': typeof LabPeelRoute
   '/lab/redline': typeof LabRedlineRoute
+  '/lab/sample': typeof LabSampleRoute
   '/lab/weather': typeof LabWeatherRoute
   '/lab/windows': typeof LabWindowsRoute
   '/lab/': typeof LabIndexRoute
@@ -136,8 +154,10 @@ export interface FileRouteTypes {
     | '/lab/dust'
     | '/lab/fragile'
     | '/lab/frost'
+    | '/lab/grounds'
     | '/lab/peel'
     | '/lab/redline'
+    | '/lab/sample'
     | '/lab/weather'
     | '/lab/windows'
     | '/lab/'
@@ -150,8 +170,10 @@ export interface FileRouteTypes {
     | '/lab/dust'
     | '/lab/fragile'
     | '/lab/frost'
+    | '/lab/grounds'
     | '/lab/peel'
     | '/lab/redline'
+    | '/lab/sample'
     | '/lab/weather'
     | '/lab/windows'
     | '/lab'
@@ -164,8 +186,10 @@ export interface FileRouteTypes {
     | '/lab/dust'
     | '/lab/fragile'
     | '/lab/frost'
+    | '/lab/grounds'
     | '/lab/peel'
     | '/lab/redline'
+    | '/lab/sample'
     | '/lab/weather'
     | '/lab/windows'
     | '/lab/'
@@ -179,8 +203,10 @@ export interface RootRouteChildren {
   LabDustRoute: typeof LabDustRoute
   LabFragileRoute: typeof LabFragileRoute
   LabFrostRoute: typeof LabFrostRoute
+  LabGroundsRoute: typeof LabGroundsRoute
   LabPeelRoute: typeof LabPeelRoute
   LabRedlineRoute: typeof LabRedlineRoute
+  LabSampleRoute: typeof LabSampleRoute
   LabWeatherRoute: typeof LabWeatherRoute
   LabWindowsRoute: typeof LabWindowsRoute
   LabIndexRoute: typeof LabIndexRoute
@@ -244,6 +270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LabFrostRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lab/grounds': {
+      id: '/lab/grounds'
+      path: '/lab/grounds'
+      fullPath: '/lab/grounds'
+      preLoaderRoute: typeof LabGroundsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lab/peel': {
       id: '/lab/peel'
       path: '/lab/peel'
@@ -256,6 +289,13 @@ declare module '@tanstack/react-router' {
       path: '/lab/redline'
       fullPath: '/lab/redline'
       preLoaderRoute: typeof LabRedlineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lab/sample': {
+      id: '/lab/sample'
+      path: '/lab/sample'
+      fullPath: '/lab/sample'
+      preLoaderRoute: typeof LabSampleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lab/weather': {
@@ -283,8 +323,10 @@ const rootRouteChildren: RootRouteChildren = {
   LabDustRoute: LabDustRoute,
   LabFragileRoute: LabFragileRoute,
   LabFrostRoute: LabFrostRoute,
+  LabGroundsRoute: LabGroundsRoute,
   LabPeelRoute: LabPeelRoute,
   LabRedlineRoute: LabRedlineRoute,
+  LabSampleRoute: LabSampleRoute,
   LabWeatherRoute: LabWeatherRoute,
   LabWindowsRoute: LabWindowsRoute,
   LabIndexRoute: LabIndexRoute,

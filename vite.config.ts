@@ -13,7 +13,8 @@ const config = defineConfig({
     cacheDir: process.env.VITE_CACHE_DIR || "node_modules/.vite",
     // nitro() is what makes the build deployable: it auto-detects the host
     // (vercel in CI, node-server locally) and emits the right output format.
-    plugins: [devtools(), tanstackStart(), nitro(), viteReact()],
+    // one console event stream per sample would exhaust the browser's HTTP/1.1 connections
+    plugins: [devtools({ consolePiping: { enabled: false } }), tanstackStart(), nitro(), viteReact()],
 });
 
 export default config;

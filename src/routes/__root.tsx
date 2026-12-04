@@ -1,11 +1,11 @@
-import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
+import { HeadContent, Scripts, createRootRoute, useRouterState } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 
 import appCss from "../styles.css?url";
 import soraLatin from "@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url";
 import { Analytics } from "../lib/analytics";
-import { GROUND_INIT } from "../lib/grounds";
+import { GROUND_INIT, isGround } from "../lib/grounds";
 
 const TITLE = "mike pšenčík · i make stuff";
 // the text that shows up when someone pastes the link into a chat, so it says what the
@@ -43,6 +43,12 @@ export const Route = createRootRoute({
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+    const groundsLab = useRouterState({
+        select: ({ location }) =>
+            location.pathname === "/lab/grounds" ||
+            location.pathname === "/lab/sample" ||
+            (location.pathname === "/" && isGround(new URLSearchParams(location.searchStr).get("ground"))),
+    });
     return (
         <html lang="en" suppressHydrationWarning>
             <head>
@@ -53,18 +59,27 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             </head>
             <body>
                 {children}
-                <Analytics />
-                <TanStackDevtools
-                    config={{ position: "bottom-right" }}
-                    plugins={[
-                        {
-                            name: "Tanstack Router",
-                            render: <TanStackRouterDevtoolsPanel />,
-                        },
-                    ]}
-                />
+                {!groundsLab && <Analytics />}
+                {!groundsLab && <PortfolioDevtools />}
                 <Scripts />
             </body>
         </html>
+    );
+}
+
+// the devtools plugin removes the panel JSX from production builds
+function PortfolioDevtools() {
+    return (
+        <>
+            <TanStackDevtools
+                config={{ position: "bottom-right" }}
+                plugins={[
+                    {
+                        name: "Tanstack Router",
+                        render: <TanStackRouterDevtoolsPanel />,
+                    },
+                ]}
+            />
+        </>
     );
 }

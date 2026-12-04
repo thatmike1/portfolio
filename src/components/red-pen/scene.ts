@@ -1,4 +1,4 @@
-import { GROUNDS, applyGround, readGround } from "../../lib/grounds";
+import { applyGround, groundChoices, readGround } from "../../lib/grounds";
 import { createDeck, createMeter, quoteOf } from "../../lib/red-pen/deck";
 import { AGENTS } from "../../lib/red-pen/lines";
 import type { DraftLine, Line, QuestionLine, Where } from "../../lib/red-pen/lines";
@@ -44,6 +44,7 @@ type Piece = {
     chips: HTMLButtonElement[];
     opts?: HTMLElement;
     answers: string[];
+    grounds?: ReturnType<typeof groundChoices>;
     unlisten?: () => void;
 };
 
@@ -536,7 +537,12 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         piece.box = box;
         piece.el = typed;
         piece.opts = opts;
-        piece.answers = line.answers === "grounds" ? GROUNDS.map((g) => g.label) : line.answers.slice();
+        if (line.answers === "grounds") {
+            piece.grounds = groundChoices(readGround());
+            piece.answers = piece.grounds.map((g) => g.label);
+        } else {
+            piece.answers = line.answers.slice();
+        }
         piece.rect = endOf(typed);
         return piece;
     }
@@ -555,7 +561,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
     const mineOf = (piece: Piece): number => {
         const line = piece.line as QuestionLine;
         if (line.mine !== "current") return line.mine;
-        return Math.max(0, GROUNDS.findIndex((g) => g.id === readGround()));
+        return Math.max(0, piece.grounds?.findIndex((g) => g.id === readGround()) ?? -1);
     };
     async function answer(piece: Piece, index: number, by: "mike" | "you") {
         if (piece.over || piece.line.kind !== "question") return;
@@ -573,7 +579,8 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         if (line.then === "probably") keepProbably();
         // my own answer is "the one it is on", so only a visitor's answer changes the
         // ground: a pick they made in the switcher a moment ago is never written over
-        if (line.then === "ground" && by === "you" && GROUNDS[index]) applyGround(GROUNDS[index].id);
+        const ground = piece.grounds?.[index];
+        if (line.then === "ground" && by === "you" && ground) applyGround(ground.id);
         try {
             await sleep(900);
             const held = holdsFocus(piece);

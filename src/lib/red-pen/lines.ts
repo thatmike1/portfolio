@@ -72,7 +72,7 @@ export type QuestionLine = {
     by: Source;
     /** what the agent asks in the margin */
     ask: string;
-    /** the answers on the buttons; the special value "grounds" offers every ground of the page */
+    /** the answers on the buttons; the special value "grounds" offers the page’s ground choices */
     answers: ReadonlyArray<string> | "grounds";
     /** which answer i press, counted from 0; "current" for the ground the page is already on */
     mine: number | "current";

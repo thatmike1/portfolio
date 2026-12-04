@@ -9,6 +9,8 @@
  * to drop a ground, delete its line here and its block there; to make another the
  * default, change DEFAULT_GROUND.
  */
+export type LabModel = "Codex" | "Gemini Neon";
+
 export type Ground = {
     id: string;
     /** the word on the switcher and in the agents' question */
@@ -17,6 +19,7 @@ export type Ground = {
     scheme: "light" | "dark";
     /** a note for mike, not shown anywhere */
     note: string;
+    model?: LabModel;
 };
 
 export const GROUNDS = [
@@ -25,11 +28,24 @@ export const GROUNDS = [
     { id: "night", label: "night", scheme: "dark", note: "the dark one" },
     { id: "pad", label: "legal pad", scheme: "light", note: "new on 4 dec 2026: could replace paper" },
     { id: "bottle", label: "bottle", scheme: "dark", note: "new on 4 dec 2026: could replace cobalt" },
+    { id: "marigold", model: "Codex", label: "marigold", scheme: "light", note: "a golden orange print sheet with espresso ink and a wine-raspberry strike" },
+    { id: "absinthe", model: "Codex", label: "absinthe", scheme: "light", note: "a sharp yellow-green with black olive ink and a distinctly pink pen" },
+    { id: "pool-enamel", model: "Codex", label: "pool enamel", scheme: "light", note: "an almost electric swimming-pool blue with blue-black ink and a mulberry strike" },
+    { id: "carbon-copy", model: "Codex", label: "carbon copy", scheme: "dark", note: "a warm soft-black carbon sheet with silver-white ink and an electric pink strike" },
+    { id: "aubergine", model: "Codex", label: "aubergine", scheme: "dark", note: "deep violet printer’s ink with eggshell type and an almost neon raspberry mark" },
+    { id: "kiln", model: "Codex", label: "kiln", scheme: "dark", note: "deep iron-red clay with pale chalk type and a cool pink mark that stays separate from the ground" },
 ] as const satisfies ReadonlyArray<Ground>;
 
 export type GroundId = (typeof GROUNDS)[number]["id"];
 
 export const DEFAULT_GROUND: GroundId = "paper";
+
+/** the portfolio controls show the original choices and the candidate on the page */
+export function groundChoices(id: GroundId): ReadonlyArray<(typeof GROUNDS)[number]> {
+    const originals = GROUNDS.filter((ground) => !("model" in ground));
+    const picked = GROUNDS.find((ground) => ground.id === id && "model" in ground);
+    return picked ? [...originals, picked] : originals;
+}
 
 /** the localStorage key the pick is kept under */
 export const GROUND_KEY = "ground";
@@ -74,9 +90,24 @@ export function applyGround(id: GroundId): void {
 }
 
 /**
- * the script that runs in the head before first paint, so a saved ground never
- * flashes the default first. built from the list, so a new ground needs no edit here
+ * the pre-paint script. a lab link overrides the visible ground for this load
+ * without replacing the saved pick. both values are checked against the list.
  */
-export const GROUND_INIT = `(function(){var s=${JSON.stringify(
-    Object.fromEntries(GROUNDS.map((g) => [g.id, g.scheme])),
-)},g=${JSON.stringify(DEFAULT_GROUND)};try{var v=localStorage.getItem(${JSON.stringify(GROUND_KEY)});if(v&&Object.prototype.hasOwnProperty.call(s,v))g=v}catch(e){}var r=document.documentElement;r.dataset.ground=g;r.dataset.theme=s[g]})()`;
+export const GROUND_INIT = `(function () {
+    var schemes = ${JSON.stringify(Object.fromEntries(GROUNDS.map((ground) => [ground.id, ground.scheme])))};
+    var ground = ${JSON.stringify(DEFAULT_GROUND)};
+    function known(id) {
+        return id && Object.prototype.hasOwnProperty.call(schemes, id);
+    }
+    try {
+        var saved = localStorage.getItem(${JSON.stringify(GROUND_KEY)});
+        if (known(saved)) ground = saved;
+    } catch (e) {}
+    if (location.pathname === "/" || location.pathname === "/lab/sample") {
+        var sample = new URLSearchParams(location.search).get("ground");
+        if (known(sample)) ground = sample;
+    }
+    var root = document.documentElement;
+    root.dataset.ground = ground;
+    root.dataset.theme = schemes[ground];
+})()`;

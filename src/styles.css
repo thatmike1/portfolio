@@ -279,6 +279,204 @@
   --grain: url('/grain-dark.png');
 }
 
+:root[data-ground='marigold'] {
+  color-scheme: light;
+  --bg: oklch(.835 .158 70);
+  --surface: oklch(.805 .145 68);
+  --ink: oklch(.233 .049 42);
+  --ink-2: oklch(.28 .053 43);
+  --muted: oklch(.385 .062 48);
+  --faint: color-mix(in oklch, var(--ink) 35%, var(--bg));
+  --rasp: oklch(.427 .163 349);
+  --rasp-deep: oklch(.386 .154 349);
+  --amber: oklch(.50 .12 63);
+  --mark: color-mix(in oklch, var(--rasp) 24%, transparent);
+  --lit: var(--ink);
+  --accent: oklch(.38 .105 53);
+  --hairline: color-mix(in oklch, var(--ink) 18%, transparent);
+  --footer-bg: oklch(.24 .06 40);
+  --footer-ink: oklch(.935 .055 82);
+  --footer-link-hover: oklch(.837 .137 350);
+  --rule: oklch(.68 .12 64);
+  --shadow: oklch(.29 .068 44);
+  --on-pen: oklch(.98 .017 87);
+  --a1: oklch(.388 .073 178);
+  --a2: oklch(.409 .094 245);
+  --a3: oklch(.397 .123 297);
+  --a4: oklch(.396 .105 25);
+  --on-agent: oklch(.98 .017 87);
+  --field-1: transparent;
+  --field-2: transparent;
+  --field-3: transparent;
+  --field-4: transparent;
+  --grain: url('/grain-light.png');
+}
+
+:root[data-ground='absinthe'] {
+  color-scheme: light;
+  --bg: oklch(.892 .205 123);
+  --surface: oklch(.858 .173 123);
+  --ink: oklch(.235 .045 120);
+  --ink-2: oklch(.31 .045 127);
+  --muted: oklch(.415 .066 124);
+  --faint: color-mix(in oklch, var(--ink) 35%, var(--bg));
+  --rasp: oklch(.48 .205 356);
+  --rasp-deep: oklch(.403 .181 357);
+  --amber: oklch(.57 .131 64);
+  --mark: color-mix(in oklch, var(--rasp) 24%, transparent);
+  --lit: var(--ink);
+  --accent: oklch(.362 .09 144);
+  --hairline: color-mix(in oklch, var(--ink) 18%, transparent);
+  --footer-bg: oklch(.26 .059 127);
+  --footer-ink: oklch(.941 .058 116);
+  --footer-link-hover: oklch(.841 .138 355);
+  --rule: oklch(.725 .13 123);
+  --shadow: oklch(.31 .075 123);
+  --on-pen: oklch(.98 .018 111);
+  --a1: oklch(.425 .091 72);
+  --a2: oklch(.408 .085 223);
+  --a3: oklch(.439 .144 299);
+  --a4: oklch(.425 .133 39);
+  --on-agent: oklch(.98 .018 111);
+  --field-1: transparent;
+  --field-2: transparent;
+  --field-3: transparent;
+  --field-4: transparent;
+  --grain: url('/grain-light.png');
+}
+
+:root[data-ground='pool-enamel'] {
+  color-scheme: light;
+  --bg: oklch(.794 .123 213);
+  --surface: oklch(.768 .111 213);
+  --ink: oklch(.203 .046 235);
+  --ink-2: oklch(.249 .048 235);
+  --muted: oklch(.353 .052 231);
+  --faint: color-mix(in oklch, var(--ink) 35%, var(--bg));
+  --rasp: oklch(.418 .177 350);
+  --rasp-deep: oklch(.365 .155 353);
+  --amber: oklch(.47 .11 77);
+  --mark: color-mix(in oklch, var(--rasp) 24%, transparent);
+  --lit: var(--ink);
+  --accent: oklch(.345 .087 234);
+  --hairline: color-mix(in oklch, var(--ink) 18%, transparent);
+  --footer-bg: oklch(.232 .053 231);
+  --footer-ink: oklch(.942 .042 201);
+  --footer-link-hover: oklch(.841 .132 351);
+  --rule: oklch(.625 .104 218);
+  --shadow: oklch(.255 .065 234);
+  --on-pen: oklch(.981 .009 201);
+  --a1: oklch(.378 .07 72);
+  --a2: oklch(.376 .067 160);
+  --a3: oklch(.388 .14 300);
+  --a4: oklch(.385 .13 32);
+  --on-agent: oklch(.981 .009 201);
+  --field-1: transparent;
+  --field-2: transparent;
+  --field-3: transparent;
+  --field-4: transparent;
+  --grain: url('/grain-light.png');
+}
+
+:root[data-ground='carbon-copy'] {
+  color-scheme: dark;
+  --bg: oklch(.187 .012 46);
+  --surface: oklch(.235 .015 46);
+  --ink: oklch(.967 .014 92);
+  --ink-2: oklch(.897 .02 72);
+  --muted: oklch(.745 .022 65);
+  --faint: color-mix(in oklch, var(--ink) 35%, var(--bg));
+  --rasp: oklch(.711 .229 351);
+  --rasp-deep: oklch(.827 .14 351);
+  --amber: oklch(.83 .157 77);
+  --mark: transparent;
+  --lit: var(--rasp-deep);
+  --accent: oklch(.828 .045 69);
+  --hairline: color-mix(in oklch, var(--ink) 18%, transparent);
+  --footer-bg: oklch(.14 .01 48);
+  --footer-ink: oklch(.949 .019 81);
+  --footer-link-hover: oklch(.827 .14 351);
+  --rule: oklch(.355 .02 49);
+  --shadow: oklch(.365 .02 54);
+  --on-pen: oklch(.186 .043 349);
+  --a1: oklch(.885 .144 91);
+  --a2: oklch(.847 .093 187);
+  --a3: oklch(.837 .122 293);
+  --a4: oklch(.84 .121 52);
+  --on-agent: oklch(.186 .025 62);
+  --field-1: transparent;
+  --field-2: transparent;
+  --field-3: transparent;
+  --field-4: transparent;
+  --grain: url('/grain-dark.png');
+}
+
+:root[data-ground='aubergine'] {
+  color-scheme: dark;
+  --bg: oklch(.344 .141 303);
+  --surface: oklch(.377 .13 303);
+  --ink: oklch(.979 .017 95);
+  --ink-2: oklch(.935 .022 85);
+  --muted: oklch(.808 .047 316);
+  --faint: color-mix(in oklch, var(--ink) 35%, var(--bg));
+  --rasp: oklch(.745 .192 351);
+  --rasp-deep: oklch(.849 .134 351);
+  --amber: oklch(.876 .149 89);
+  --mark: transparent;
+  --lit: var(--rasp-deep);
+  --accent: oklch(.849 .079 307);
+  --hairline: color-mix(in oklch, var(--ink) 18%, transparent);
+  --footer-bg: oklch(.231 .102 303);
+  --footer-ink: oklch(.966 .018 92);
+  --footer-link-hover: oklch(.849 .134 351);
+  --rule: oklch(.475 .123 300);
+  --shadow: oklch(.237 .101 306);
+  --on-pen: oklch(.198 .063 327);
+  --a1: oklch(.898 .128 95);
+  --a2: oklch(.868 .111 166);
+  --a3: oklch(.851 .099 250);
+  --a4: oklch(.853 .111 56);
+  --on-agent: oklch(.206 .047 298);
+  --field-1: transparent;
+  --field-2: transparent;
+  --field-3: transparent;
+  --field-4: transparent;
+  --grain: url('/grain-dark.png');
+}
+
+:root[data-ground='kiln'] {
+  color-scheme: dark;
+  --bg: oklch(.36 .105 40);
+  --surface: oklch(.391 .099 41);
+  --ink: oklch(.966 .026 85);
+  --ink-2: oklch(.913 .035 77);
+  --muted: oklch(.799 .05 61);
+  --faint: color-mix(in oklch, var(--ink) 35%, var(--bg));
+  --rasp: oklch(.75 .193 342);
+  --rasp-deep: oklch(.831 .145 344);
+  --amber: oklch(.855 .14 83);
+  --mark: transparent;
+  --lit: var(--rasp-deep);
+  --accent: oklch(.858 .079 61);
+  --hairline: color-mix(in oklch, var(--ink) 18%, transparent);
+  --footer-bg: oklch(.183 .048 36);
+  --footer-ink: oklch(.949 .028 83);
+  --footer-link-hover: oklch(.831 .145 344);
+  --rule: oklch(.48 .11 43);
+  --shadow: oklch(.235 .065 39);
+  --on-pen: oklch(.191 .062 346);
+  --a1: oklch(.899 .132 95);
+  --a2: oklch(.85 .121 175);
+  --a3: oklch(.837 .108 290);
+  --a4: oklch(.858 .087 56);
+  --on-agent: oklch(.20 .047 42);
+  --field-1: transparent;
+  --field-2: transparent;
+  --field-3: transparent;
+  --field-4: transparent;
+  --grain: url('/grain-dark.png');
+}
+
 /* ------------------------------------------------------------------ */
 /* the look changes as one                                             */
 /* ------------------------------------------------------------------ */
