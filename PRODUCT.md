@@ -29,7 +29,7 @@ Hand-built, playful, stubborn. The voice is his actual GitHub bio: "i do stuff, 
 
 1. **Practice what you preach.** The site itself must be a "cool thing he made": the first screen is a working act, the red pen. Scripted agents type the clichés a portfolio usually opens with onto his own words, his raspberry caret strikes each one with a ruling, and the visitor can take the pen. The margin beside it is his real tools in miniature: a queue of things waiting on him (beadside) and a five-hour meter draining (tally). The falling-sand toy that used to be the hero lives on as powder lab's live example.
 2. **His words, not marketing words.** Copy is lowercase, first-person, concrete. Real numbers, real tricks ("the noita trick"), real admissions.
-3. **One loud color, used with commitment.** Raspberry is the pen: the caret, the strike, the underline, the links. It sits on whichever ground the visitor picks (paper by default, a warm sheet with cobalt ink), and every project below is a block of its own deep colour. Not a safe dev-blue page, not a terminal-dark theme.
+3. **One loud color, used with commitment.** Raspberry is the pen: the caret, the strike, the underline, the links. It sits on whichever ground the visitor picks (paper by default, a warm sheet with an orange headline), and every project below is a block of its own deep colour. Not a safe dev-blue page, not a terminal-dark theme.
 4. **Specifics are the flex.** Every project blurb names one genuinely clever implementation detail instead of three adjectives.
 5. **Honesty included.** Day-job work is NDA-bound, so it's one sentence without names. Abandoned projects say so. Every number on the page is read off the project and dated, and every screenshot and toy runs on invented data.
 

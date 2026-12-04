@@ -165,16 +165,16 @@ describe("what the review of 4 dec 2026 found", () => {
         vi.useFakeTimers();
         const { host, root } = stage();
         const stop = startScene(root, groundQuestion, false);
-        // wait for the question to be asked, then pick night in the switcher while mike walks over
+        // wait for the question to be asked, then pick obsidian in the switcher while mike walks over
         for (let i = 0; i < 300 && !root.querySelector(".rp-chip"); i++) await vi.advanceTimersByTimeAsync(100);
         expect(root.querySelector(".rp-chip")).not.toBeNull();
-        const night = [...root.querySelectorAll<HTMLElement>(".rp-grounds button")].find((b) => b.textContent === "night");
-        expect(night).toBeDefined();
-        applyGround("night");
+        const obsidian = [...root.querySelectorAll<HTMLElement>(".rp-grounds button")].find((b) => b.textContent === "obsidian");
+        expect(obsidian).toBeDefined();
+        applyGround("obsidian");
         const stored = vi.spyOn(localStorage, "setItem");
         for (let i = 0; i < 300 && part(root, "ruled-count").textContent === "0"; i++) await vi.advanceTimersByTimeAsync(100);
-        expect(part(root, "ruled").querySelector("em")?.textContent).toBe("night.");
-        expect(document.documentElement.dataset.ground).toBe("night");
+        expect(part(root, "ruled").querySelector("em")?.textContent).toBe("obsidian.");
+        expect(document.documentElement.dataset.ground).toBe("obsidian");
         expect(stored).not.toHaveBeenCalled();
         stop();
         host.remove();
@@ -259,9 +259,9 @@ describe("the ground switcher", () => {
         await act(async () => {
             fireEvent.click(buttons[2]);
         });
-        expect(document.documentElement.dataset.ground).toBe("night");
+        expect(document.documentElement.dataset.ground).toBe("obsidian");
         expect(document.documentElement.dataset.theme).toBe("dark");
-        expect(localStorage.getItem("ground")).toBe("night");
+        expect(localStorage.getItem("ground")).toBe("obsidian");
         expect(buttons[2].getAttribute("aria-pressed")).toBe("true");
         expect(buttons[0].getAttribute("aria-pressed")).toBe("false");
     });

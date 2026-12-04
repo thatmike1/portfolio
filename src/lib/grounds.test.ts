@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_GROUND, GROUNDS, GROUND_INIT, GROUND_KEY, applyGround, isGround, onGround, readGround } from "./grounds";
+import { DEFAULT_GROUND, GROUNDS, GROUND_INIT, GROUND_KEY, RETIRED, applyGround, isGround, onGround, readGround } from "./grounds";
 
 // vitest runs from the repo root; under jsdom import.meta.url is not a file url
 const css = readFileSync(join(process.cwd(), "src/styles.css"), "utf8");
@@ -39,9 +39,17 @@ const contrast = (x: string, y: string) => {
 };
 
 describe("the grounds", () => {
-    it("defaults to paper, and offers cobalt and night beside it", () => {
+    it("defaults to paper, and offers aubergine and obsidian beside it", () => {
         expect(DEFAULT_GROUND).toBe("paper");
-        expect(GROUNDS.map((g) => g.id).slice(0, 3)).toEqual(["paper", "cobalt", "night"]);
+        expect(GROUNDS.map((g) => g.id)).toEqual(["paper", "aubergine", "obsidian"]);
+    });
+
+    it("sends every retired ground to one that exists, and none of them is still offered", () => {
+        expect(RETIRED).toEqual({ night: "obsidian", cobalt: "aubergine", pad: "paper", bottle: "paper" });
+        for (const [gone, to] of Object.entries(RETIRED)) {
+            expect(isGround(gone), gone).toBe(false);
+            expect(isGround(to), to).toBe(true);
+        }
     });
 
     it("has a block in styles.css for every ground, each defining the same tokens as paper", () => {
@@ -69,6 +77,14 @@ describe("the grounds", () => {
             expect(contrast(t.get("--ink-2") ?? "", bg), `${ground.id} ink-2`).toBeGreaterThanOrEqual(7);
             expect(contrast(t.get("--muted") ?? "", bg), `${ground.id} muted`).toBeGreaterThanOrEqual(4.5);
             expect(contrast(t.get("--rasp-deep") ?? "", bg), `${ground.id} pen text`).toBeGreaterThanOrEqual(4.5);
+            // the lede: 4.5:1 where it is small, 3:1 from 1408px where it is 24px and up.
+            // a ground that writes it in its own ink passes on the ink's 7:1
+            const ink = (name: string) => {
+                const v = t.get(name) ?? "";
+                return v === "var(--ink)" ? (t.get("--ink") ?? "") : v;
+            };
+            expect(contrast(ink("--lede-ink"), bg), `${ground.id} lede`).toBeGreaterThanOrEqual(4.5);
+            expect(contrast(ink("--lede-ink-large"), bg), `${ground.id} large lede`).toBeGreaterThanOrEqual(3);
             // a caret's flag and a pressed answer: the ink that sits on the pen and on each agent's ink
             expect(contrast(t.get("--on-pen") ?? "", t.get("--rasp") ?? ""), `${ground.id} on pen`).toBeGreaterThanOrEqual(4.5);
             for (const a of ["--a1", "--a2", "--a3", "--a4"]) {
@@ -95,22 +111,22 @@ describe("picking a ground", () => {
     });
 
     it("puts the ground and its light-or-dark on the root and remembers it", () => {
-        applyGround("cobalt");
-        expect(document.documentElement.dataset.ground).toBe("cobalt");
+        applyGround("aubergine");
+        expect(document.documentElement.dataset.ground).toBe("aubergine");
         expect(document.documentElement.dataset.theme).toBe("dark");
-        expect(localStorage.getItem(GROUND_KEY)).toBe("cobalt");
-        expect(readGround()).toBe("cobalt");
-        applyGround("pad");
+        expect(localStorage.getItem(GROUND_KEY)).toBe("aubergine");
+        expect(readGround()).toBe("aubergine");
+        applyGround("paper");
         expect(document.documentElement.dataset.theme).toBe("light");
     });
 
     it("tells whoever is listening, until they stop", () => {
         const heard = vi.fn();
         const stop = onGround(heard);
-        applyGround("night");
+        applyGround("obsidian");
         stop();
         applyGround("paper");
-        expect(heard.mock.calls).toEqual([["night"]]);
+        expect(heard.mock.calls).toEqual([["obsidian"]]);
     });
 
     it("still switches when storage is closed", () => {
@@ -120,8 +136,8 @@ describe("picking a ground", () => {
                 throw new Error("denied");
             },
         });
-        applyGround("bottle");
-        expect(readGround()).toBe("bottle");
+        applyGround("obsidian");
+        expect(readGround()).toBe("obsidian");
     });
 
     it("reads paper off a root nobody has set, or one set to nonsense", () => {
@@ -133,9 +149,9 @@ describe("picking a ground", () => {
 
     it("the head script restores a saved ground, and falls back to paper on anything else", () => {
         const boot = () => new Function(GROUND_INIT)();
-        localStorage.setItem(GROUND_KEY, "night");
+        localStorage.setItem(GROUND_KEY, "obsidian");
         boot();
-        expect(document.documentElement.dataset.ground).toBe("night");
+        expect(document.documentElement.dataset.ground).toBe("obsidian");
         expect(document.documentElement.dataset.theme).toBe("dark");
         for (const junk of ["plaid", "constructor", "__proto__", ""]) {
             localStorage.setItem(GROUND_KEY, junk);
@@ -146,5 +162,27 @@ describe("picking a ground", () => {
         localStorage.clear();
         boot();
         expect(document.documentElement.dataset.ground).toBe("paper");
+    });
+
+    it("the head script moves a visitor off a retired ground and saves where they landed", () => {
+        const boot = () => new Function(GROUND_INIT)();
+        for (const [gone, to] of [["night", "obsidian"], ["cobalt", "aubergine"], ["pad", "paper"], ["bottle", "paper"]]) {
+            localStorage.setItem(GROUND_KEY, gone);
+            boot();
+            expect(document.documentElement.dataset.ground, gone).toBe(to);
+            expect(localStorage.getItem(GROUND_KEY), gone).toBe(to);
+        }
+    });
+
+    it("still lands a retired ground on its stand-in when storage refuses the write", () => {
+        vi.stubGlobal("localStorage", {
+            getItem: () => "night",
+            setItem: () => {
+                throw new Error("denied");
+            },
+        });
+        new Function(GROUND_INIT)();
+        expect(document.documentElement.dataset.ground).toBe("obsidian");
+        expect(document.documentElement.dataset.theme).toBe("dark");
     });
 });

@@ -31,28 +31,21 @@
  * (`[data-tone='dark'] .thing`), never the root's theme, since a dark block sits on
  * the light grounds too.
  *
- * contrast, worked out in oklch for all twelve hues on all five grounds (the numbers
- * are in DESIGN.md): ink 10.5:1 or better, prose (ink-2) 8.5:1, muted small print
- * 6.4:1, the accent 7.8:1, the pen's pink 4.5:1. the block's lightness is the one
- * thing tuned per ground, so a block never melts into a dark one: on paper and the
- * pad it is 0.3, on night it is lifted to 0.34, on cobalt and bottle it sinks under
- * the ground (0.24, 0.215)
+ * the block's lightness is the one thing tuned per ground, so a block never melts
+ * into a dark one: 0.3 on paper, lifted on the two dark grounds (0.34 on aubergine,
+ * 0.325 on obsidian, the values the grounds lab tuned them to)
  */
 .board {
   --tile-l: 0.3;
   --tile-c: 0.075;
 }
 
-:root[data-ground='night'] .board {
+:root[data-ground='aubergine'] .board {
   --tile-l: 0.34;
 }
 
-:root[data-ground='cobalt'] .board {
-  --tile-l: 0.24;
-}
-
-:root[data-ground='bottle'] .board {
-  --tile-l: 0.215;
+:root[data-ground='obsidian'] .board {
+  --tile-l: 0.325;
 }
 
 .board [data-tone='dark'] {

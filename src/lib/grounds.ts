@@ -6,8 +6,9 @@
  * this list is the one place a ground is named. its colours are the block of the
  * same name in src/styles.css (`:root[data-ground='…']`), and a test checks that
  * every ground here has a block there and that every block defines the same tokens.
- * to drop a ground, delete its line here and its block there; to make another the
- * default, change DEFAULT_GROUND.
+ * to drop a ground, delete its line here and its block there, and say in RETIRED
+ * where a visitor who had picked it lands; to make another the default, change
+ * DEFAULT_GROUND.
  */
 export type Ground = {
     id: string;
@@ -20,11 +21,9 @@ export type Ground = {
 };
 
 export const GROUNDS = [
-    { id: "paper", label: "paper", scheme: "light", note: "the default: a warm sheet, cobalt ink" },
-    { id: "cobalt", label: "cobalt", scheme: "dark", note: "kept for now; mike wonders whether cobalt has become an ai default" },
-    { id: "night", label: "night", scheme: "dark", note: "the dark one" },
-    { id: "pad", label: "legal pad", scheme: "light", note: "new on 4 dec 2026: could replace paper" },
-    { id: "bottle", label: "bottle", scheme: "dark", note: "new on 4 dec 2026: could replace cobalt" },
+    { id: "paper", label: "paper", scheme: "light", note: "the default: the warm white sheet, an orange headline (mike's pick, 4 dec 2026), navy small print" },
+    { id: "aubergine", label: "aubergine", scheme: "dark", note: "black-plum printer's ink with eggshell type and an almost neon raspberry mark (codex, from the grounds lab)" },
+    { id: "obsidian", label: "obsidian", scheme: "dark", note: "gallery-black with bone-white type and electric violet chip shadows (gemini neon, from the grounds lab)" },
 ] as const satisfies ReadonlyArray<Ground>;
 
 export type GroundId = (typeof GROUNDS)[number]["id"];
@@ -33,6 +32,18 @@ export const DEFAULT_GROUND: GroundId = "paper";
 
 /** the localStorage key the pick is kept under */
 export const GROUND_KEY = "ground";
+
+/**
+ * grounds that were offered once and are gone, and where a visitor who picked one
+ * lands instead: the closest of the three by mood. anything else unknown lands on
+ * the default. the head script reads this, and rewrites the saved pick on the way
+ */
+export const RETIRED: Readonly<Record<string, GroundId>> = {
+    night: "obsidian",
+    cobalt: "aubergine",
+    pad: "paper",
+    bottle: "paper",
+};
 
 export const isGround = (v: unknown): v is GroundId =>
     typeof v === "string" && GROUNDS.some((g) => g.id === v);
@@ -75,8 +86,9 @@ export function applyGround(id: GroundId): void {
 
 /**
  * the script that runs in the head before first paint, so a saved ground never
- * flashes the default first. built from the list, so a new ground needs no edit here
+ * flashes the default first. built from the list, so a new ground needs no edit here.
+ * a retired ground is moved to its stand-in and the stand-in is saved
  */
 export const GROUND_INIT = `(function(){var s=${JSON.stringify(
     Object.fromEntries(GROUNDS.map((g) => [g.id, g.scheme])),
-)},g=${JSON.stringify(DEFAULT_GROUND)};try{var v=localStorage.getItem(${JSON.stringify(GROUND_KEY)});if(v&&Object.prototype.hasOwnProperty.call(s,v))g=v}catch(e){}var r=document.documentElement;r.dataset.ground=g;r.dataset.theme=s[g]})()`;
+)},o=${JSON.stringify(RETIRED)},h=Object.prototype.hasOwnProperty,g=${JSON.stringify(DEFAULT_GROUND)};try{var v=localStorage.getItem(${JSON.stringify(GROUND_KEY)});if(v&&h.call(o,v)){v=o[v];try{localStorage.setItem(${JSON.stringify(GROUND_KEY)},v)}catch(e){}}if(v&&h.call(s,v))g=v}catch(e){}var r=document.documentElement;r.dataset.ground=g;r.dataset.theme=s[g]})()`;
