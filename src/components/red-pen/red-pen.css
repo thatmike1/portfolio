@@ -249,9 +249,54 @@
 .rp-doors {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.8rem;
+  align-items: center;
+  gap: 1rem 1.8rem;
   font-weight: 700;
   font-size: 0.98rem;
+}
+
+/* the door that matters: a pen-filled block on the same hard shadow as the
+   answer chips, and a press moves it into that shadow */
+.rp-doors a.rp-cta {
+  position: relative;
+  display: inline-block;
+  color: var(--on-pen);
+  text-decoration: none;
+  font-size: 1.08rem;
+  margin-right: 4px;
+}
+
+.rp-doors a.rp-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translate(4px, 4px);
+  background: var(--shadow);
+}
+
+.rp-cta span {
+  position: relative;
+  display: block;
+  padding: 0.75rem 1.1rem;
+  background: var(--rasp);
+  transition: transform 0.1s;
+}
+
+.rp-doors a.rp-cta:hover {
+  color: var(--on-pen);
+}
+
+.rp-cta:hover span {
+  transform: translate(-1px, -1px);
+}
+
+.rp-cta:active span {
+  transform: translate(4px, 4px);
+}
+
+.rp-cta:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 6px;
 }
 
 .rp-doors a,

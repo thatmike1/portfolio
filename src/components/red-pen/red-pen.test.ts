@@ -53,7 +53,8 @@ describe("the first screen as rendered", () => {
         expect(lede).toContain("node underneath, and i'd rather own the whole slice");
         expect(lede.trim().endsWith("probably.")).toBe(true);
         const doors = [...container.querySelectorAll(".rp-doors a")].map((a) => a.getAttribute("href"));
-        expect(doors).toEqual(["#things-i-made", "/hire", "#say-hi"]);
+        expect(doors).toEqual(["/hire", "mailto:misa.psencik@gmail.com"]);
+        expect(container.querySelector(".rp-doors .rp-cta")?.getAttribute("href")).toBe("/hire");
     });
 });
 
