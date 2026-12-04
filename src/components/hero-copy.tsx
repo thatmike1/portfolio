@@ -36,9 +36,8 @@ export function HeroCopy() {
             <HeroTitle />
             <p className="lede">
                 i'm mike, a full-stack product engineer in czechia. react and typescript on top,
-                node underneath, and i'd rather own the whole slice than half of it. i do stuff,
-                sometimes it works and sometimes it doesn't, but give me enough time and i'll make
-                it work. <em>probably.</em>
+                node underneath, and i'd rather own the whole slice than half of it. give me enough
+                time and i'll make anything work. <em>probably.</em>
             </p>
             <p className="hero-doors">
                 <a href="#things-i-made">explore the things i made ↓</a>

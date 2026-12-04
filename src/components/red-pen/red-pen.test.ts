@@ -106,7 +106,7 @@ describe("the act", () => {
         // every ruling on the list is one of the shipped lines'
         const rulings = new Set(inPlay(LINES).flatMap((l) => (l.kind === "draft" ? [l.ruling] : l.answers === "grounds" ? GROUNDS.map((g) => `${g.label}.`) : l.answers.map((a) => `${a}.`))));
         for (const em of part(container, "ruled").querySelectorAll("em")) expect(rulings.has(em.textContent ?? "")).toBe(true);
-        expect(container.querySelector(".rp-lede")?.textContent).toContain("give me enough time and i'll make it work.");
+        expect(container.querySelector(".rp-lede")?.textContent).toContain("give me enough time and i'll make anything work.");
     });
 
     it("hands the visitor the pen: a click strikes a draft and the list says who did it", async () => {

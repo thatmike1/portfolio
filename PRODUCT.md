@@ -16,7 +16,7 @@ The public address is `https://thatmike1.dev`, with `/hire` for recruiters. The 
 
 ## Brand Personality
 
-Hand-built, playful, stubborn. The voice is his actual GitHub bio: "i do stuff, sometimes it works and sometimes it doesn't, but give me enough time and i'll make it work. probably haha." All-lowercase copy (matches his commit style and bio), honest to a fault (an abandoned project is labeled abandoned), specifics over adjectives.
+Hand-built, playful, stubborn. The voice matches his GitHub bio: "product engineer. give me enough time and i'll make anything work." Confident, with a wink, never a hedge (the old "sometimes it works and sometimes it doesn't... probably" line was dropped in December 2026 because it read as self-doubt to hiring readers). All-lowercase copy (matches his commit style and bio), honest to a fault (an abandoned project is labeled abandoned), specifics over adjectives.
 
 ## Anti-references
 

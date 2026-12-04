@@ -11,7 +11,7 @@ const TITLE = "mike pšenčík · i make stuff";
 // the text that shows up when someone pastes the link into a chat, so it says what the
 // page actually holds
 const DESCRIPTION =
-    "i'm mike, a full-stack product engineer in czechia. tools i built for working with ai agents, a few public apps, one small product, and a falling-sand toy you can poke. sometimes it works, sometimes it doesn't.";
+    "i'm mike, a full-stack product engineer in czechia. tools i built for working with ai agents, a few public apps, one small product, and a falling-sand toy you can poke. give me enough time and i'll make anything work.";
 
 export const Route = createRootRoute({
     head: () => ({
