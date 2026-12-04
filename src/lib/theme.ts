@@ -18,6 +18,19 @@ export function readTheme(): Theme {
     return isTheme(t) ? t : "light";
 }
 
+/**
+ * the look the full-width sand page was left on. the head script only knows the
+ * grounds now, so that page asks for its own look when it mounts
+ */
+export function storedTheme(): Theme | null {
+    try {
+        const t = localStorage.getItem("theme");
+        return isTheme(t) ? t : null;
+    } catch {
+        return null;
+    }
+}
+
 /** set the theme on the root and remember it for the next visit */
 export function applyTheme(theme: Theme): void {
     document.documentElement.dataset.theme = theme;

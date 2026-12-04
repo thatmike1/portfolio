@@ -15,45 +15,76 @@
   line-gap-override: 0%;
 }
 
+/* the same for the mono: martian mono's advance is 0.7em and the common local
+   monos are 0.6em, so the fallback is scaled to hold every label's width until the
+   real face lands */
+@font-face {
+  font-family: 'Martian Mono Fallback';
+  src: local('Menlo'), local('Liberation Mono'), local('Courier New');
+  size-adjust: 116.7%;
+}
+
 /* ------------------------------------------------------------------ */
 /* tokens                                                              */
 /* ------------------------------------------------------------------ */
 
-:root {
+:root,
+:root[data-ground='paper'] {
   color-scheme: light;
 
-  /* noon. the page is the white under a noon sky: a hair cool, so the field of
-     sky, moss and sand on the board below reads as the same daylight */
-  --bg: oklch(0.993 0.003 230);
-  --surface: oklch(0.955 0.01 230);
-  --ink: oklch(0.2 0.02 250);
-  --ink-2: color-mix(in oklch, var(--ink) 76%, var(--bg));
-  --muted: oklch(0.47 0.025 245);
+  /* paper, the default ground: a warm sheet, orange headline, navy small print and a raspberry pen. the
+     first screen is a page being marked up, so the ground is what it is written on.
+     every ground below defines this same set of tokens, and a test holds them to it */
+  --bg: oklch(0.968 0.02 92);
+  --surface: oklch(0.935 0.026 92);
+  --ink: oklch(0.31 0.17 264);
+  /* the sheet's own words in mike's orange (4 dec 2026). the headline keeps his exact
+     pick, rgb(240 146 0), at 2.2:1: it is display type at 3 to 15rem and the same
+     words are the page title. the lede is his hue taken only as dark as its size
+     needs: 3:1 where it is large text (24px and up, from 1408px wide), 4.5:1 below */
+  --head-ink: rgb(240 146 0);
+  --lede-ink: oklch(0.55 0.16 64);
+  --lede-ink-large: oklch(0.645 0.16 64);
+  --ink-2: oklch(0.36 0.11 264);
+  --muted: oklch(0.47 0.08 262);
   --faint: color-mix(in oklch, var(--ink) 32%, var(--bg));
-  --rasp: oklch(0.55 0.21 357);
-  --rasp-deep: oklch(0.49 0.2 357);
-  --amber: oklch(0.74 0.15 68);
+  --rasp: oklch(0.56 0.21 357);
+  --rasp-deep: oklch(0.5 0.2 357);
+  --amber: oklch(0.7 0.15 68);
   --mark: color-mix(in oklch, var(--rasp) 24%, transparent);
-  /* the lit phrase's own colour: the ink under noon's stroke, the raspberry after dark */
+  /* the lit phrase's own colour: the ink under a light ground's stroke, the pen on a dark one */
   --lit: var(--ink);
   --accent: oklch(0.42 0.15 265);
-  --hairline: color-mix(in oklch, var(--ink) 13%, transparent);
-  --footer-bg: oklch(0.18 0.015 357);
-  --footer-ink: oklch(0.97 0.004 357);
-  --footer-link-hover: oklch(0.78 0.16 357);
+  --hairline: color-mix(in oklch, var(--ink) 14%, transparent);
+  --footer-bg: oklch(0.27 0.15 264);
+  --footer-ink: oklch(0.968 0.02 92);
+  --footer-link-hover: oklch(0.84 0.12 356);
 
-  /* the board's field: four soft lights under a film of grain, home base's mesh
-     held still. noon is moss, sky, sand and a blush of the raspberry. the grain's
-     strength per look is baked into its png, so the field is one element's
-     backgrounds and never a translucent layer of its own */
-  --field-1: oklch(0.93 0.07 155 / 0.6);
-  --field-2: oklch(0.89 0.07 240 / 0.65);
-  --field-3: oklch(0.95 0.07 78 / 0.6);
-  --field-4: oklch(0.93 0.06 357 / 0.38);
+  /* the pen and the room it works in: a rule a shade firmer than the hairline, the
+     hard shadow a button sits on, the ink on a pen-coloured fill, and the four
+     agents' inks with the ink that reads on them */
+  --rule: oklch(0.83 0.04 262);
+  --shadow: oklch(0.37 0.19 264);
+  --on-pen: oklch(0.98 0.01 95);
+  /* the agents' inks sit away from the orange headline (hue 66) and the pen (357):
+     moss and prussian took the places of mustard and rust on 4 dec 2026, when the
+     headline turned orange and both read as a darker orange (gemini neon's pick) */
+  --a1: oklch(0.49 0.125 134);
+  --a2: oklch(0.5 0.1 172);
+  --a3: oklch(0.5 0.17 306);
+  --a4: oklch(0.48 0.105 240);
+  --on-agent: oklch(0.98 0.01 95);
+
+  /* the board's field. the grounds are flat sheets, so its four lights are out and
+     only the grain is left; the grain's strength is baked into its png */
+  --field-1: transparent;
+  --field-2: transparent;
+  --field-3: transparent;
+  --field-4: transparent;
   --grain: url('/grain-light.png');
 
   --font-sans: 'Sora Variable', 'Sora Fallback', system-ui, sans-serif;
-  --font-mono: 'Martian Mono Variable', monospace;
+  --font-mono: 'Martian Mono Variable', 'Martian Mono Fallback', monospace;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -109,6 +140,92 @@
   --field-2: oklch(0.38 0.1 285 / 0.65);
   --field-3: oklch(0.45 0.09 15 / 0.42);
   --field-4: oklch(0.42 0.12 345 / 0.4);
+  --grain: url('/grain-dark.png');
+}
+
+/* ------------------------------------------------------------------ */
+/* grounds                                                             */
+/* ------------------------------------------------------------------ */
+
+/* the page's ground is the visitor's pick, kept in localStorage and put on the
+   root before first paint as data-ground, with data-theme beside it saying only
+   whether the ground is light or dark (src/lib/grounds.ts is the list). paper is
+   the default above. these blocks come after the two old sky themes on purpose:
+   a dark ground lands on the night block first and then overrides every token */
+/* aubergine: black-plum printer's ink with eggshell type and an almost neon
+   raspberry mark. from the grounds lab (codex), picked 4 dec 2026 */
+:root[data-ground='aubergine'] {
+  color-scheme: dark;
+  --bg: oklch(.277 .124 321);
+  --surface: oklch(.319 .116 321);
+  --ink: oklch(.979 .017 95);
+  --head-ink: var(--ink);
+  --lede-ink: var(--ink);
+  --lede-ink-large: var(--ink);
+  --ink-2: oklch(.935 .022 85);
+  --muted: oklch(.808 .047 316);
+  --faint: color-mix(in oklch, var(--ink) 35%, var(--bg));
+  --rasp: oklch(.745 .192 351);
+  --rasp-deep: oklch(.849 .134 351);
+  --amber: oklch(.876 .149 89);
+  --mark: transparent;
+  --lit: var(--rasp-deep);
+  --accent: oklch(.849 .079 307);
+  --hairline: color-mix(in oklch, var(--ink) 18%, transparent);
+  --footer-bg: oklch(.184 .082 319);
+  --footer-ink: oklch(.966 .018 92);
+  --footer-link-hover: oklch(.849 .134 351);
+  --rule: oklch(.422 .103 318);
+  --shadow: oklch(.176 .077 321);
+  --on-pen: oklch(.198 .063 327);
+  --a1: oklch(.898 .128 95);
+  --a2: oklch(.868 .111 166);
+  --a3: oklch(.851 .099 250);
+  --a4: oklch(.853 .111 56);
+  --on-agent: oklch(.206 .047 298);
+  --field-1: transparent;
+  --field-2: transparent;
+  --field-3: transparent;
+  --field-4: transparent;
+  --grain: url('/grain-dark.png');
+}
+
+/* obsidian: pitch gallery-black vinyl sleeve with bone-white type, neon raspberry
+   pen and electric violet chip shadows. from the grounds lab (gemini neon), picked
+   4 dec 2026 */
+:root[data-ground='obsidian'] {
+  color-scheme: dark;
+  --bg: oklch(0.145 0.01 290);
+  --surface: oklch(0.2 0.014 290);
+  --ink: oklch(0.975 0.008 95);
+  --head-ink: var(--ink);
+  --lede-ink: var(--ink);
+  --lede-ink-large: var(--ink);
+  --ink-2: oklch(0.88 0.014 285);
+  --muted: oklch(0.75 0.02 285);
+  --faint: color-mix(in oklch, var(--ink) 34%, var(--bg));
+  --rasp: oklch(0.69 0.215 356);
+  --rasp-deep: oklch(0.81 0.12 356);
+  --amber: oklch(0.84 0.135 78);
+  --mark: transparent;
+  --lit: var(--rasp-deep);
+  --accent: oklch(0.82 0.095 290);
+  --hairline: color-mix(in oklch, var(--ink) 15%, transparent);
+  --footer-bg: oklch(0.11 0.012 290);
+  --footer-ink: oklch(0.975 0.008 95);
+  --footer-link-hover: oklch(0.81 0.12 356);
+  --rule: oklch(0.31 0.025 290);
+  --shadow: oklch(0.45 0.19 292);
+  --on-pen: oklch(0.16 0.04 340);
+  --a1: oklch(0.91 0.165 118);
+  --a2: oklch(0.87 0.105 202);
+  --a3: oklch(0.85 0.08 300);
+  --a4: oklch(0.86 0.1 68);
+  --on-agent: oklch(0.16 0.03 290);
+  --field-1: transparent;
+  --field-2: transparent;
+  --field-3: transparent;
+  --field-4: transparent;
   --grain: url('/grain-dark.png');
 }
 
@@ -211,374 +328,7 @@ a:focus-visible {
   margin-inline: auto;
 }
 
-/* ------------------------------------------------------------------ */
-/* hero: the weather                                                   */
-/* ------------------------------------------------------------------ */
-
-/* one canvas behind both the sky band and the copy block, so the falls off the
-   island can run past the words and off the bottom of the picture. the band is
-   the old hero's height; the copy keeps its own padding and the canvas simply
-   reaches down to cover it. the pointer paints anywhere on the stage that is
-   not text or a button */
-.weather-hero {
-  position: relative;
-  isolation: isolate;
-  touch-action: pan-y;
-  cursor: crosshair;
-  /* the sim writes the exact shaft to --shaft once it has measured the grid, which
-     is after hydration. until then the copy reads this guess, the same sum done
-     in css: a cell is about 6px, the shaft is 11% of the columns plus one on a
-     wide grid and eases to 6 cells on a phone's. the percentages resolve where
-     it is used, against the copy's container, which is the stage's width, so the
-     first paint is already the final box (within a few pixels) */
-  --shaft-guess: max(36px, min(15% - 30px, 11% + 6px));
-}
-
-@supports (width: round(nearest, 10%, 6px)) {
-  .weather-hero {
-    --shaft-guess: max(36px, min(15% - 30px, round(nearest, 11%, 6px) + 6px));
-  }
-}
-
-.weather-canvas {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-
-.weather-band {
-  position: relative;
-  z-index: 1;
-  height: clamp(380px, 62vh, 640px);
-  /* the drawer sizes its chip block off the band's width, see .sand-tools */
-  container-type: inline-size;
-}
-
-/* on a phone 62vh is most of the fold and most of that is empty sky above the
-   island. the word is sized off the grid's width there, not the band's height,
-   so a shorter band costs it nothing and buys back the page under it */
-@media (max-width: 640px) {
-  .weather-band {
-    height: clamp(300px, 45vh, 440px);
-  }
-}
-
-/* the copy sits on the canvas. the container's gutters let the pointer through to
-   the falls beside it, and the words themselves stay real text: selectable, and
-   the heading still catches the hover for its hop */
-.weather-hero .hero-copy {
-  position: relative;
-  z-index: 1;
-  pointer-events: none;
-  /* the falls run down the shafts either side of the copy, and on a phone the
-     container's gutter is narrower than a shaft: 24px against 36px, so the
-     water ran under the words. the sim writes its shaft width to --shaft and
-     the copy keeps that plus a hand's width clear of it on both sides */
-  width: min(100% - max(3rem, 2 * (var(--shaft, var(--shaft-guess)) + 0.5rem)), 68rem);
-}
-
-.weather-hero .hero-copy :is(h1, p) {
-  width: fit-content;
-  max-width: 100%;
-  pointer-events: auto;
-  cursor: auto;
-}
-
-/* the chrome shares one pill style: frosted glass over the sky, so each look
-   tints it and the clouds smear through, with a hairline edge and a thin
-   highlight along the top. mono labels in ink. the pieces place themselves —
-   only the surface is shared */
-.sand-dock,
-.sky-looks,
-.sand-reset,
-.sand-readout {
-  --glass-edge: color-mix(in oklch, var(--ink) 16%, transparent);
-  --glass-shine: oklch(1 0 0 / 0.55);
-  background: color-mix(in oklch, var(--bg) 48%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.5);
-  backdrop-filter: blur(14px) saturate(1.5);
-  border: 1px solid var(--glass-edge);
-  border-radius: 999px;
-  box-shadow:
-    inset 0 1px 0 var(--glass-shine),
-    0 10px 30px -14px color-mix(in oklch, var(--ink) 55%, transparent);
-}
-
-:root:is([data-theme='dark'], [data-theme='dusk'])
-  :is(.sand-dock, .sky-looks, .sand-reset, .sand-readout) {
-  --glass-edge: color-mix(in oklch, var(--ink) 22%, transparent);
-  --glass-shine: oklch(1 0 0 / 0.12);
-}
-
-@supports not (backdrop-filter: blur(1px)) {
-  .sand-dock,
-  .sky-looks,
-  .sand-reset,
-  .sand-readout {
-    background: var(--bg);
-  }
-}
-
-.sky-looks {
-  position: absolute;
-  z-index: 2;
-  top: 1.25rem;
-  right: 1.25rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  padding: 0.375rem;
-  cursor: auto;
-}
-
-/* the nine materials live behind one handle at every width, phone and desktop
-   alike. the dock is the pill itself: one piece of glass that the handle and
-   the chips share, absolutely placed so pulling the bar out never touches the
-   band's height and so never resizes the sim. it grows to fit and stops at
-   the band's gutters; past that the chip row scrolls inside it */
-.sand-dock {
-  position: absolute;
-  z-index: 2;
-  left: 1.25rem;
-  bottom: 1.25rem;
-  max-width: calc(100% - 2.5rem);
-  display: flex;
-  align-items: stretch;
-  /* a capsule while it is one row tall, a rounded slab once the chips wrap:
-     a 999px radius on three rows is a stadium whose ends eat the row ends */
-  border-radius: 20px;
-  cursor: auto;
-}
-
-/* a fold is a track that goes from nothing to its content's width. the label,
-   the swatch and the whole chip row are all folds on the same clock and the
-   same curve, so the pill only ever does one thing: get longer or shorter */
-.sand-fold {
-  display: grid;
-  grid-template-columns: 0fr;
-  min-width: 0;
-  /* the track goes to zero but a child's padding does not, so the fold clips:
-     otherwise the chip row's padding and hairline peek out past the caret */
-  overflow: hidden;
-  transition: grid-template-columns 320ms var(--ease-out);
-}
-
-.sand-fold[data-shown='true'] {
-  grid-template-columns: 1fr;
-}
-
-.sand-fold > * {
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.sand-handle {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  padding: 0.4rem 0.7rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.sand-handle:hover {
-  background: color-mix(in oklch, var(--ink) 8%, transparent);
-}
-
-.sand-handle-face {
-  display: inline-flex;
-  align-items: center;
-  /* the gap to the caret lives inside the fold, so it folds with the face */
-  padding-right: 0.4em;
-}
-
-/* the words carry their own gap from the swatch, so it folds with them */
-.sand-handle-label > span {
-  display: block;
-  padding-left: 0.4em;
-}
-
-/* the caret points the way the bar comes out, and turns back on itself when it
-   is out: the one bit of the handle that says which state you are in */
-.sand-handle-caret {
-  flex: none;
-  width: 0.42em;
-  height: 0.42em;
-  border-top: 1.5px solid currentColor;
-  border-right: 1.5px solid currentColor;
-  opacity: 0.6;
-  transform: rotate(45deg);
-  transition: transform 320ms var(--ease-out);
-}
-
-.sand-dock[data-open='true'] .sand-handle-caret {
-  transform: rotate(-135deg);
-}
-
-/* the chip drawer folds in both axes, so it grows out of the handle's corner */
-.sand-tools-fold {
-  flex: 0 1 auto;
-  grid-template-rows: 0fr;
-  transition:
-    grid-template-columns 320ms var(--ease-out),
-    grid-template-rows 320ms var(--ease-out);
-}
-
-.sand-tools-fold[data-shown='true'] {
-  grid-template-rows: 1fr;
-}
-
-/* the fold's own child stays bare: a child's padding survives a zero track and
-   would hold the pill open by that much, so the padding sits one level down */
-.sand-tools-well {
-  display: block;
-}
-
-/* the chip block is sized once, off the band, not off the fold's track: it is
-   as wide as one line of chips or as wide as the band's gutters allow, and
-   wraps inside that. sizing it off the track would reflow the rows on every
-   frame of the fold; sized this way the fold only reveals it */
-.sand-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  padding: 0.375rem;
-  width: max-content;
-  /* the dock's gutters plus the handle's width, so the pill never overruns */
-  max-width: calc(100cqw - 2.5rem - 2.75rem);
-  white-space: normal;
-  /* the hairline where the drawer leaves the handle */
-  box-shadow: inset 1px 0 0 var(--glass-edge);
-}
-
-.sand-tools .sand-tool {
-  flex: none;
-}
-
-.sand-tool {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  border: 1px solid transparent;
-  background: transparent;
-  border-radius: 999px;
-  padding: 0.3rem 0.7rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--ink);
-  cursor: pointer;
-  transition: background 160ms var(--ease-out);
-}
-
-.sand-tool:hover {
-  background: color-mix(in oklch, var(--ink) 8%, transparent);
-}
-
-.sand-tool[aria-pressed='true'] {
-  background: color-mix(in oklch, var(--ink) 10%, transparent);
-  border-color: color-mix(in oklch, var(--ink) 55%, transparent);
-}
-
-.sand-swatch {
-  width: 0.7em;
-  height: 0.7em;
-  border-radius: 50%;
-}
-
-/* a look button carries a tile of its own sky rather than a dot of it: the sun,
-   the setting sun and the crescent, drawn as whole pixels. it keeps its ground,
-   so it reads on every page theme, and the hairline seats it in the pill */
-.sky-icon {
-  display: block;
-  flex: none;
-  /* 16px over eight cells, so a cell is a whole device pixel at any dpr */
-  width: 16px;
-  height: 16px;
-  box-shadow: 0 0 0 1px color-mix(in oklch, var(--ink) 28%, transparent);
-}
-
-.sand-swatch-erase {
-  border: 1.5px solid var(--muted);
-}
-
-.sand-swatch-bolt {
-  border-radius: 0;
-  background: oklch(0.85 0.17 95);
-  clip-path: polygon(45% 0, 100% 0, 60% 45%, 85% 45%, 30% 100%, 45% 55%, 15% 55%);
-  transform: scale(1.35);
-}
-
-.sand-swatch-snow {
-  background: oklch(0.97 0.01 240);
-  border: 1px solid color-mix(in oklch, var(--ink) 40%, transparent);
-}
-
-.sand-swatch-cloud {
-  background: color-mix(in oklch, var(--ink) 22%, var(--bg));
-  border: 1px solid color-mix(in oklch, var(--ink) 40%, transparent);
-}
-
-.sand-soak {
-  color: var(--muted);
-}
-
-/* reset keeps the far corner to itself: a glyph, no word, opposite the looks */
-.sand-reset {
-  position: absolute;
-  z-index: 2;
-  top: 1.25rem;
-  left: 1.25rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  color: var(--muted);
-  cursor: pointer;
-  transition:
-    color 160ms var(--ease-out),
-    background 160ms var(--ease-out);
-}
-
-.sand-reset:hover {
-  color: var(--ink);
-  background: color-mix(in oklch, var(--bg) 68%, transparent);
-}
-
-/* 20px over 28 cells: tri32s smooth-cell reset glyph */
-.sand-reset-icon {
-  display: block;
-  width: 20px;
-  height: 20px;
-}
-
-/* the lab's own instrumentation. it sits on the island's seam, which is
-   dithered, so it carries its own ground */
-.sand-readout {
-  right: 1.25rem;
-  bottom: 1.25rem;
-  padding: 0.3rem 0.7rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-  position: absolute;
-  z-index: 2;
-}
+/* the falling-sand hero's own rules live beside it, in src/components/weather-hero.css */
 
 .hero-copy {
   padding-block: clamp(3rem, 7vw, 5.5rem) clamp(1.5rem, 4vw, 3rem);

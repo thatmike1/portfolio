@@ -87,14 +87,14 @@
     ]
   },
   "models": {
-    "readOn": "2026-10-02",
-    "version": 4.3,
-    "refreshed": "2026-09-29",
-    "points": 177,
-    "priced": 163,
-    "frontier": 14,
-    "current": 65,
-    "currentFrontier": 14
+    "readOn": "2026-12-04",
+    "version": 5,
+    "refreshed": "2026-12-01",
+    "points": 547,
+    "priced": 143,
+    "frontier": 18,
+    "current": 83,
+    "currentFrontier": 18
   },
   "fonts": {
     "readOn": "2026-10-02",

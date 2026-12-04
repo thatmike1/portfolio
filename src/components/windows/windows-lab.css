@@ -1,0 +1,91 @@
+/* /lab/windows: the four windows in tiles, plain or colour-blocked */
+
+.wl {
+  width: min(100% - 2rem, 76rem);
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+  display: grid;
+  gap: 2rem;
+}
+
+.wl-crumb {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.wl-crumb a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.wl-head h1 {
+  font-size: clamp(2.4rem, 6vw, 4.4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-block: 0.4rem 0.8rem;
+}
+
+.wl-lede {
+  max-width: 60ch;
+  color: var(--ink-2, var(--ink));
+}
+
+.wl-toggle {
+  margin-top: 1rem;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.wl-tile {
+  max-width: 900px;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.wl-name {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 0.8rem;
+}
+
+/* colour-blocked: deep grounds with light ink, the tokens redefined on the tile the
+   way the board's tiles will do it */
+.wl-tile[data-blocked='true'] {
+  --ink: oklch(0.96 0.012 90);
+  --ink-2: color-mix(in oklch, var(--ink) 82%, var(--bg));
+  --muted: oklch(0.83 0.03 250);
+  --faint: color-mix(in oklch, var(--ink) 30%, var(--bg));
+  --rasp: oklch(0.68 0.2 357);
+  --rasp-deep: oklch(0.84 0.12 357);
+  --amber: oklch(0.82 0.13 72);
+  --hairline: color-mix(in oklch, var(--ink) 20%, transparent);
+}
+
+.wl-tile[data-blocked='true'][data-tile='diskzokej'] {
+  --bg: oklch(0.3 0.08 330);
+  --surface: oklch(0.35 0.08 330);
+}
+
+.wl-tile[data-blocked='true'][data-tile='breakbeat'] {
+  --bg: oklch(0.3 0.06 160);
+  --surface: oklch(0.35 0.06 160);
+}
+
+.wl-tile[data-blocked='true'][data-tile='powder-lab'] {
+  --bg: oklch(0.32 0.05 60);
+  --surface: oklch(0.37 0.05 60);
+}
+
+.wl-tile[data-blocked='true'][data-tile='model-map'] {
+  --bg: oklch(0.3 0.1 265);
+  --surface: oklch(0.35 0.1 265);
+}

@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
-import { POINTS, SNAPSHOT_DATE, VENDOR_COLOR, VERSION } from "./model-map-data";
+import { day } from "../../lib/facts";
+import { checkMap } from "../windows/relay";
+import type { MapData } from "../windows/relay";
+import { POINTS, SNAPSHOT_REFRESHED, VENDOR_COLOR, VERSION } from "./model-map-data";
 import "./model-map-mini.css";
 
 /**
@@ -8,6 +11,13 @@ import "./model-map-mini.css";
  * reasoning effort, intelligence against what one benchmark task costs. pointing at a
  * dot lights up the same model's other efforts, which is the whole argument of the
  * map in one gesture: the effort dial moves the cost more than the model choice does.
+ *
+ * the map refreshes itself daily, so the points baked into the site are always a
+ * little behind. when the toy mounts (about a screen before it scrolls in) it asks
+ * the portfolio's own relay, /api/model-map, for today's points and redraws with
+ * them. until that answers, and whenever it cannot, it draws the baked snapshot and
+ * says so. the chart's box depends on its width alone, so live points land without
+ * moving anything.
  */
 
 type Point = {
@@ -20,56 +30,114 @@ type Point = {
     tokens: number;
 };
 
+type Source = { live: boolean; refreshed: string; version: number };
+
 const EFFORT_ORDER = ["off", "low", "medium", "high", "xhigh", "max"];
 
-const DATA: Point[] = POINTS.map(([model, vendor, effort, intel, cost, tokens]) => ({
-    key: `${model}·${effort}`,
-    model,
-    vendor,
-    effort,
-    intel,
-    cost,
-    tokens,
-}));
+const SNAPSHOT: MapData = { refreshed: SNAPSHOT_REFRESHED, version: VERSION, points: POINTS };
 
-const BY_COST = DATA.slice().sort((a, b) => a.cost - b.cost);
-
-/** the best score reachable at or below each cost: nothing in the set beats these on both axes */
-const FRONTIER = (() => {
-    const out: Point[] = [];
+/** everything the chart derives from one set of points */
+function chartOf(points: MapData["points"]) {
+    // two rows can share a short name and effort (the snapshot has two "qwen3.8 max"
+    // without a dial), so a repeat gets a counter to keep every dot's key its own
+    const seen = new Map<string, number>();
+    const data: Point[] = points.map(([model, vendor, effort, intel, cost, tokens]) => ({
+        key: (() => {
+            const base = `${model}·${effort}`;
+            const n = (seen.get(base) ?? 0) + 1;
+            seen.set(base, n);
+            return n > 1 ? `${base}#${n}` : base;
+        })(),
+        model,
+        vendor,
+        effort,
+        intel,
+        cost,
+        tokens,
+    }));
+    const byCost = data.slice().sort((a, b) => a.cost - b.cost);
+    // the best score reachable at or below each cost: nothing in the set beats these on both axes
+    const frontier: Point[] = [];
     let best = -Infinity;
-    for (const p of BY_COST) {
+    for (const p of byCost) {
         if (p.intel > best) {
             best = p.intel;
-            out.push(p);
+            frontier.push(p);
         }
     }
-    return out;
-})();
-const ON_FRONTIER = new Set(FRONTIER.map((p) => p.key));
+    // the axes follow the data: between the snapshot and the first live read the map
+    // moved past a $10 task and a score of 60, and a fixed frame clipped both
+    const costs = data.map((p) => Math.log10(p.cost));
+    const intel = data.map((p) => p.intel);
+    const xLo = Math.min(...costs) - 0.18;
+    const xHi = Math.max(...costs) + 0.18;
+    const yLo = Math.max(0, Math.floor((Math.min(...intel) - 2) / 10) * 10);
+    const yHi = Math.ceil((Math.max(...intel) + 2) / 10) * 10;
+    const xTicks: number[] = [];
+    for (let e = Math.ceil(xLo); e <= Math.floor(xHi); e++) xTicks.push(10 ** e);
+    const yTicks: number[] = [];
+    for (let t = yLo; t <= yHi; t += 10) yTicks.push(t);
+    return {
+        data,
+        byCost,
+        frontier,
+        onFrontier: new Set(frontier.map((p) => p.key)),
+        vendors: [...new Set(data.map((p) => p.vendor))],
+        xLo,
+        xHi,
+        yLo,
+        yHi,
+        xTicks,
+        yTicks,
+    };
+}
 
-const family = (p: Point) =>
-    DATA.filter((q) => q.model === p.model).sort(
-        (a, b) => EFFORT_ORDER.indexOf(a.effort) - EFFORT_ORDER.indexOf(b.effort),
-    );
+/** the dot that starts lit, or stays lit when new points arrive */
+const pickActive = (data: Point[], keep?: string) =>
+    data.find((p) => p.key === keep) ??
+    data.find((p) => p.model === "Claude Opus 5.5" && p.effort === "high") ??
+    data.find((p) => p.vendor === "Anthropic") ??
+    data[0];
 
 const shortName = (model: string) => model.replace(/^Claude /, "");
 const money = (v: number) => (v < 0.1 ? `$${v.toFixed(3)}` : `$${v.toFixed(2)}`);
 const named = (p: Point) => `${shortName(p.model)}${p.effort ? ` ${p.effort}` : ""}`;
+const tickLabel = (t: number) => `$${t < 1 ? +t.toFixed(4) : t.toLocaleString("en")}`;
 
-const X_LO = Math.log10(0.003);
-const X_HI = Math.log10(11);
-const Y_LO = 15;
-const Y_HI = 60;
 const PAD = { l: 34, r: 14, t: 14, b: 26 };
-
-const VENDORS = [...new Set(DATA.map((p) => p.vendor))];
-const START = DATA.find((p) => p.model === "Claude Opus 5.5" && p.effort === "high") ?? DATA[0];
 
 export default function ModelMapMini() {
     const box = useRef<HTMLDivElement>(null);
     const [size, setSize] = useState({ w: 560, h: 340 });
-    const [active, setActive] = useState<Point>(START);
+    const [map, setMap] = useState<MapData>(SNAPSHOT);
+    const [source, setSource] = useState<Source>({
+        live: false,
+        refreshed: SNAPSHOT.refreshed,
+        version: SNAPSHOT.version,
+    });
+    const chart = useMemo(() => chartOf(map.points), [map]);
+    const { data, byCost, frontier, onFrontier, vendors, xLo, xHi, yLo, yHi, xTicks, yTicks } = chart;
+    const [activeKey, setActiveKey] = useState<string | undefined>(undefined);
+    const active = pickActive(data, activeKey);
+    const setActive = (p: Point) => setActiveKey(p.key);
+
+    // today's points from the portfolio's relay; the snapshot stays up until they
+    // answer, and for good if they never do
+    useEffect(() => {
+        const abort = new AbortController();
+        fetch("/api/model-map", { signal: abort.signal })
+            .then((res) => (res.ok ? res.json() : null))
+            .then((json) => {
+                const live = checkMap(json);
+                if (!live || abort.signal.aborted) return;
+                setMap(live);
+                setSource({ live: true, refreshed: live.refreshed, version: live.version });
+            })
+            .catch(() => {
+                // offline or refused: the snapshot is the answer
+            });
+        return () => abort.abort();
+    }, []);
 
     useEffect(() => {
         const node = box.current;
@@ -85,17 +153,20 @@ export default function ModelMapMini() {
     }, []);
 
     const { w, h } = size;
-    const X = (cost: number) =>
-        PAD.l + ((Math.log10(cost) - X_LO) / (X_HI - X_LO)) * (w - PAD.l - PAD.r);
-    const Y = (intel: number) => PAD.t + (1 - (intel - Y_LO) / (Y_HI - Y_LO)) * (h - PAD.t - PAD.b);
+    const X = (cost: number) => PAD.l + ((Math.log10(cost) - xLo) / (xHi - xLo)) * (w - PAD.l - PAD.r);
+    const Y = (intel: number) => PAD.t + (1 - (intel - yLo) / (yHi - yLo)) * (h - PAD.t - PAD.b);
 
-    const frontierPath = FRONTIER.map((p, i) => {
-        const px = X(p.cost).toFixed(1);
-        const py = Y(p.intel).toFixed(1);
-        return i ? `H${px}V${py}` : `M${px},${py}`;
-    }).join("");
+    const frontierPath = frontier
+        .map((p, i) => {
+            const px = X(p.cost).toFixed(1);
+            const py = Y(p.intel).toFixed(1);
+            return i ? `H${px}V${py}` : `M${px},${py}`;
+        })
+        .join("");
 
-    const ladder = family(active);
+    const ladder = data
+        .filter((q) => q.model === active.model)
+        .sort((a, b) => EFFORT_ORDER.indexOf(a.effort) - EFFORT_ORDER.indexOf(b.effort));
     const lo = ladder[0];
     const hi = ladder[ladder.length - 1];
     const ladderPath = ladder
@@ -123,7 +194,7 @@ export default function ModelMapMini() {
         const py = event.clientY - rect.top;
         let best: Point | null = null;
         let bestD = event.pointerType === "touch" ? 44 ** 2 : 30 ** 2;
-        for (const p of DATA) {
+        for (const p of data) {
             const d = (X(p.cost) - px) ** 2 + (Y(p.intel) - py) ** 2;
             if (d < bestD) {
                 bestD = d;
@@ -135,33 +206,30 @@ export default function ModelMapMini() {
 
     const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
         let next: Point | undefined;
-        const i = BY_COST.findIndex((p) => p.key === active.key);
+        const i = byCost.findIndex((p) => p.key === active.key);
         const j = ladder.findIndex((p) => p.key === active.key);
-        if (event.key === "ArrowRight") next = BY_COST[Math.min(BY_COST.length - 1, i + 1)];
-        if (event.key === "ArrowLeft") next = BY_COST[Math.max(0, i - 1)];
+        if (event.key === "ArrowRight") next = byCost[Math.min(byCost.length - 1, i + 1)];
+        if (event.key === "ArrowLeft") next = byCost[Math.max(0, i - 1)];
         if (event.key === "ArrowUp") next = ladder[Math.min(ladder.length - 1, j + 1)];
         if (event.key === "ArrowDown") next = ladder[Math.max(0, j - 1)];
-        if (event.key === "Home") next = BY_COST[0];
-        if (event.key === "End") next = BY_COST[BY_COST.length - 1];
+        if (event.key === "Home") next = byCost[0];
+        if (event.key === "End") next = byCost[byCost.length - 1];
         if (!next) return;
         event.preventDefault();
         setActive(next);
     };
 
-    const beatenBy = ON_FRONTIER.has(active.key)
+    const beatenBy = onFrontier.has(active.key)
         ? null
-        : DATA.filter((p) => p.cost <= active.cost && p.intel > active.intel).sort(
-              (a, b) => b.intel - a.intel || a.cost - b.cost,
-          )[0];
-
-    const xTicks = [0.01, 0.1, 1, 10];
-    const yTicks = [20, 30, 40, 50, 60];
+        : data
+              .filter((p) => p.cost <= active.cost && p.intel > active.intel)
+              .sort((a, b) => b.intel - a.intel || a.cost - b.cost)[0];
 
     return (
         <div className="mm-mini">
             <div className="mm-readout" aria-live="polite">
                 <p className="mm-name">
-                    <span className="mm-dot" style={{ background: VENDOR_COLOR[active.vendor] }} />
+                    <span className="mm-dot" style={{ background: VENDOR_COLOR[active.vendor] ?? "#999" }} />
                     {shortName(active.model)}
                     {active.effort ? <span className="mm-effort">{active.effort}</span> : null}
                 </p>
@@ -212,7 +280,7 @@ export default function ModelMapMini() {
                     <g className="mm-axis">
                         {xTicks.map((t) => (
                             <text key={t} x={X(t)} y={h - PAD.b + 16} textAnchor="middle">
-                                ${t}
+                                {tickLabel(t)}
                             </text>
                         ))}
                         {yTicks.map((t) => (
@@ -223,7 +291,7 @@ export default function ModelMapMini() {
                     </g>
                     <path className="mm-frontier" d={frontierPath} />
                     <g>
-                        {DATA.map((p) => (
+                        {data.map((p) => (
                             <circle
                                 key={p.key}
                                 className={`mm-pt${p.model === active.model ? " is-kin" : ""}`}
@@ -235,11 +303,7 @@ export default function ModelMapMini() {
                         ))}
                     </g>
                     {ladder.length > 1 ? (
-                        <path
-                            className="mm-ladder"
-                            d={ladderPath}
-                            stroke={VENDOR_COLOR[active.vendor]}
-                        />
+                        <path className="mm-ladder" d={ladderPath} stroke={VENDOR_COLOR[active.vendor] ?? "#999"} />
                     ) : null}
                     {labelled.map(({ p, x, y, right }) => (
                         <text
@@ -264,16 +328,19 @@ export default function ModelMapMini() {
             </div>
             <div className="mm-foot">
                 <p className="mm-legend" aria-hidden="true">
-                    {VENDORS.map((v) => (
+                    {vendors.map((v) => (
                         <span key={v}>
-                            <i style={{ background: VENDOR_COLOR[v] }} />
+                            <i style={{ background: VENDOR_COLOR[v] ?? "#999" }} />
                             {v}
                         </span>
                     ))}
                 </p>
                 <p className="mm-source">
-                    x: $ per benchmark task, log · y: intelligence index v{VERSION} · dashed: the frontier ·{" "}
-                    {DATA.length} current operating points, snapshot {SNAPSHOT_DATE}
+                    <span className="mm-live" data-live={source.live}>
+                        {source.live ? `live, refreshed ${day(source.refreshed)}` : `snapshot of ${day(source.refreshed)}`}
+                    </span>{" "}
+                    · x: $ per benchmark task, log · y: intelligence index v{source.version} · dashed: the frontier ·{" "}
+                    {data.length} current operating points
                 </p>
             </div>
         </div>

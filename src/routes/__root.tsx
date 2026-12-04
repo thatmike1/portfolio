@@ -5,15 +5,13 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 import appCss from "../styles.css?url";
 import soraLatin from "@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url";
 import { Analytics } from "../lib/analytics";
+import { GROUND_INIT } from "../lib/grounds";
 
 const TITLE = "mike pšenčík · i make stuff";
 // the text that shows up when someone pastes the link into a chat, so it says what the
 // page actually holds
 const DESCRIPTION =
     "i'm mike, a full-stack product engineer in czechia. tools i built for working with ai agents, a few public apps, one small product, and a falling-sand toy you can poke. sometimes it works, sometimes it doesn't.";
-
-// runs before first paint so the saved theme never flashes the wrong colors
-const THEME_INIT = `(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='dusk'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}})()`;
 
 export const Route = createRootRoute({
     head: () => ({
@@ -38,7 +36,8 @@ export const Route = createRootRoute({
             { rel: "preload", href: soraLatin, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
             { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
         ],
-        scripts: [{ children: THEME_INIT }],
+        // runs before first paint so a saved ground never flashes the default first
+        scripts: [{ children: GROUND_INIT }],
     }),
     shellComponent: RootDocument,
 });
@@ -48,8 +47,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <html lang="en" suppressHydrationWarning>
             <head>
                 {/* two media-scoped theme-colors; HeadContent dedupes by name, so they live here */}
-                <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
-                <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1418" />
+                <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f3e6" />
+                <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#f8f3e6" />
                 <HeadContent />
             </head>
             <body>

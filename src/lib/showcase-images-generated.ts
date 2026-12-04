@@ -3,6 +3,24 @@
 import type { ResponsiveImage } from "./responsive-image";
 
 export const SHOWCASE_IMAGES = {
+    // beadside-dark.png
+    "beadside-dark": {
+        src: "/showcase/beadside-dark-2560.webp",
+        width: 2560,
+        height: 1075,
+        srcSet: "/showcase/beadside-dark-480.webp 480w, /showcase/beadside-dark-800.webp 800w, /showcase/beadside-dark-1200.webp 1200w, /showcase/beadside-dark-1600.webp 1600w, /showcase/beadside-dark-2000.webp 2000w, /showcase/beadside-dark-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACQAwCdASoYAAoAPu1iqk2ppaQiMAgBMB2JZwAAYf+WHB5Oec4AAP7NzrtlHtBOeDSzSUz3qHBZTtFMWMAAAA==",
+        color: "#2c2c2d",
+    },
+    // beadside-light.png
+    "beadside-light": {
+        src: "/showcase/beadside-light-2560.webp",
+        width: 2560,
+        height: 1075,
+        srcSet: "/showcase/beadside-light-480.webp 480w, /showcase/beadside-light-800.webp 800w, /showcase/beadside-light-1200.webp 1200w, /showcase/beadside-light-1600.webp 1600w, /showcase/beadside-light-2000.webp 2000w, /showcase/beadside-light-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADwAgCdASoYAAoAPu1iqU2ppaQjMAgBMB2JZwC/OC0kAAD+72/7cEqde8PhXogZMvmAAA==",
+        color: "#e6e6e2",
+    },
     // beadside-extra-dark-note-1920x1080-2x.png
     "beadside-note": {
         src: "/showcase/beadside-note-2560.webp",
@@ -39,6 +57,24 @@ export const SHOWCASE_IMAGES = {
         placeholder: "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQBACdASoYAA4APu1mqk2ppaQiMAgBMB2JZwC7AB6XIY0/dKAD3JYgAAD+5z7AWCmz6K7o48aB3yM09gBo+MhG5FVrrFJTJrBxH8E+mIh0v2QoAAA=",
         color: "#9e94a3",
     },
+    // canisee-look.png
+    "canisee-look": {
+        src: "/showcase/canisee-look-2560.webp",
+        width: 2560,
+        height: 1440,
+        srcSet: "/showcase/canisee-look-480.webp 480w, /showcase/canisee-look-800.webp 800w, /showcase/canisee-look-1200.webp 1200w, /showcase/canisee-look-1600.webp 1600w, /showcase/canisee-look-2000.webp 2000w, /showcase/canisee-look-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAQBACdASoYAA4ALrV2u12jqampiYC0S2AE6ZQZjASaNkzDSn6Scq3ZAADOEAhI4IXIqWn3KzOfY0VLGZalvuWjuW5//JySEPZZ0sVnnEulYbjAB3th3yEE2DaYwlwlboSzTsekhYAAAA==",
+        color: "#68615c",
+    },
+    // canisee.png
+    canisee: {
+        src: "/showcase/canisee-2560.webp",
+        width: 2560,
+        height: 1440,
+        srcSet: "/showcase/canisee-480.webp 480w, /showcase/canisee-800.webp 800w, /showcase/canisee-1200.webp 1200w, /showcase/canisee-1600.webp 1600w, /showcase/canisee-2000.webp 2000w, /showcase/canisee-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAACwBACdASoYAA4APu1iqk2ppaQiMAgBMB2JbACdMoR3N6SAX1imaQH8P2b8pXSAAP6PKrhJ7BYUs13JpnkutGBtYhed/kQA3TSAPTP6SVsACfdT+lkFXBp8DgJy83nOE4XvN+H+J2U//US2uPU/pv1Fz/dPt0VL9Gt13l/XUH6f8fdZr5+X/KGOBdv/ZjAA",
+        color: "#b6af82",
+    },
     // diskzokej-dial-2560x1440.png
     diskzokej: {
         src: "/showcase/diskzokej-2560.webp",
@@ -57,14 +93,14 @@ export const SHOWCASE_IMAGES = {
         placeholder: "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAwAwCdASoYAA4APu1iqU2ppaQiMAgBMB2JZwDImC0HbhgAAP7wF9Z4m4vfnNwGIqa2r3HkzgAAAA==",
         color: "#f8f7f5",
     },
-    // good-cookie-hero-1920x1080-2x.png
+    // good-cookie.png
     "good-cookie": {
         src: "/showcase/good-cookie-2560.webp",
         width: 2560,
         height: 1440,
         srcSet: "/showcase/good-cookie-480.webp 480w, /showcase/good-cookie-800.webp 800w, /showcase/good-cookie-1200.webp 1200w, /showcase/good-cookie-1600.webp 1600w, /showcase/good-cookie-2000.webp 2000w, /showcase/good-cookie-2560.webp 2560w",
-        placeholder: "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAADQAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JZQCdACHS18cH7JRUj6AA/vAGSK9QODm7aFoBEQy3YdOasv8v9VjvGVbjFjsOlGZ+plllD1guVA7lo9Sa63oOmh3d6XwkvMHgAA==",
-        color: "#cec4b8",
+        placeholder: "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQBACdASoYAA4APu1yrU+pp6QiMAgBMB2JZQCdMoADTdtNrirKmvRwAAD+8AZIr1A2z4zMcgd8iiPeyOyI5EvynXL+guxhoA0bzzqYBQy5MsBBwgPzC6VAq/7g6g3gAAA=",
+        color: "#cfc5b9",
     },
     // models-frontier.png
     "models-frontier": {
@@ -72,8 +108,8 @@ export const SHOWCASE_IMAGES = {
         width: 2560,
         height: 1440,
         srcSet: "/showcase/models-frontier-480.webp 480w, /showcase/models-frontier-800.webp 800w, /showcase/models-frontier-1200.webp 1200w, /showcase/models-frontier-1600.webp 1600w, /showcase/models-frontier-2000.webp 2000w, /showcase/models-frontier-2560.webp 2560w",
-        placeholder: "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADwAgCdASoYAA4APu1iqU2ppaOiMAgBMB2JaQDLLC0kAAD+8AGfVtThy6ephn70n4AAAA==",
-        color: "#1f1b17",
+        placeholder: "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAABwAwCdASoYAA4APu1iqU2ppaQiMAgBMB2JaQDLLC0Lf/hXwAAA/u/lgoHNjsOrKyVCAAAA",
+        color: "#201c18",
     },
     // models.png
     models: {
@@ -81,8 +117,8 @@ export const SHOWCASE_IMAGES = {
         width: 2560,
         height: 1440,
         srcSet: "/showcase/models-480.webp 480w, /showcase/models-800.webp 800w, /showcase/models-1200.webp 1200w, /showcase/models-1600.webp 1600w, /showcase/models-2000.webp 2000w, /showcase/models-2560.webp 2560w",
-        placeholder: "data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAADwAgCdASoYAA4APu1iqk2ppaQiMAgBMB2JaQDGfC0kAAD+7+H6MiF9yBf6ZsAA",
-        color: "#201c19",
+        placeholder: "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAAAwAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JaQDGfC0Hch1QAP7vv5ibJW60H8ODEAA=",
+        color: "#201b18",
     },
     // nakup-2-she-adds-390x844-3x.png
     "nakup-adds": {
@@ -111,23 +147,23 @@ export const SHOWCASE_IMAGES = {
         placeholder: "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAADwBACdASoYADQAPu1wr1GppqQjqAlZMB2JYwDLaAtJ2uUerQ3hCqEgj8bZG9FYwsQA05/WGbrshPHcHQi2ttXvXEuDbnv7QMeXD3OH2DMHx5z6BmsrxXZb0ApaqMsjjyPTZFYljkipqvVWYNmxWKMCvGIolZZRDSjmKBYo3iMqyWAWFT4z1HTiO+Bm5Mxl1i5eUaPrG6IsayY1kBXkOXc0scyy5bCpK8ORekSc5QAAAA==",
         color: "#ede9de",
     },
-    // t3-extra-ctrl-tab-1920x1080-2x.png
+    // t3-switcher.png
     "t3-switcher": {
         src: "/showcase/t3-switcher-2560.webp",
         width: 2560,
         height: 1440,
         srcSet: "/showcase/t3-switcher-480.webp 480w, /showcase/t3-switcher-800.webp 800w, /showcase/t3-switcher-1200.webp 1200w, /showcase/t3-switcher-1600.webp 1600w, /showcase/t3-switcher-2000.webp 2000w, /showcase/t3-switcher-2560.webp 2560w",
-        placeholder: "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAgCdASoYAA4APu1iqk2ppaQiMAgBMB2JZwC/OC0kAAD+8G+NikN4WIu5xH13m79OZDFaiij03QAA",
-        color: "#0d0e18",
+        placeholder: "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAABwAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JaQAAW/FhWkbXAAAA/vA94N+XJm2giBoLFfqGjNSMumJAAAA=",
+        color: "#f5f6f7",
     },
-    // t3-hero-1920x1080-2x.png
+    // t3.png
     t3: {
         src: "/showcase/t3-2560.webp",
         width: 2560,
         height: 1440,
         srcSet: "/showcase/t3-480.webp 480w, /showcase/t3-800.webp 800w, /showcase/t3-1200.webp 1200w, /showcase/t3-1600.webp 1600w, /showcase/t3-2000.webp 2000w, /showcase/t3-2560.webp 2560w",
-        placeholder: "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAwAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JZQAAW/EJ0+CYAP7u3CX0SMyQs19+yQuwwIi3BYIivQkpRkMAAA==",
-        color: "#111018",
+        placeholder: "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAACQAwCdASoYAA4APu1iqU2ppaQiMAgBMB2JZACdACICqWmK8pkAAPxmFVtFR49zj80qm/1qZR3huBAXG6ssTrp9KKS+9eJiFy7HaxCEUU8E3b4N2Z+4B4yLFUmAXd8gAAA=",
+        color: "#deeef5",
     },
     // tally-extra-timeline-2560x1440.png
     "tally-timeline": {

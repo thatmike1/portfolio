@@ -27,15 +27,16 @@ Hand-built, playful, stubborn. The voice is his actual GitHub bio: "i do stuff, 
 
 ## Design Principles
 
-1. **Practice what you preach.** The site itself must be a "cool thing he made": the hero is a working falling-sand toy, an homage to his own powder-lab.
+1. **Practice what you preach.** The site itself must be a "cool thing he made": the first screen is a working act, the red pen. Scripted agents type the clichés a portfolio usually opens with onto his own words, his raspberry caret strikes each one with a ruling, and the visitor can take the pen. The margin beside it is his real tools in miniature: a queue of things waiting on him (beadside) and a five-hour meter draining (tally). The falling-sand toy that used to be the hero lives on as powder lab's live example.
 2. **His words, not marketing words.** Copy is lowercase, first-person, concrete. Real numbers, real tricks ("the noita trick"), real admissions.
-3. **One loud color, used with commitment.** Raspberry on a noon-white page, carried into dusk and night. Not a safe dev-blue, not a terminal-dark theme.
+3. **One loud color, used with commitment.** Raspberry is the pen: the caret, the strike, the underline, the links. It sits on whichever ground the visitor picks (paper by default, a warm sheet with an orange headline), and every project below is a block of its own deep colour. Not a safe dev-blue page, not a terminal-dark theme.
 4. **Specifics are the flex.** Every project blurb names one genuinely clever implementation detail instead of three adjectives.
 5. **Honesty included.** Day-job work is NDA-bound, so it's one sentence without names. Abandoned projects say so. Every number on the page is read off the project and dated, and every screenshot and toy runs on invented data.
 
 ## Accessibility & Inclusion
 
 - WCAG AA contrast minimum everywhere (body ≥4.5:1)
-- The sand toy is decorative: real heading/text content exists in HTML, canvas has an aria-label, all info is readable without JS or pointer
-- Full prefers-reduced-motion alternative: the simulation stays frozen, no autonomous animation
+- The act on the first screen is decorative: the headline, lede and doors are real text in the HTML, the agents' drafts are hidden from assistive tech, and the questions in the margin are real buttons
+- Full prefers-reduced-motion alternative: nothing types or moves; the first screen is a still, marked-up proof whose questions still answer, and the sand never runs by itself
+- No sound ever starts by itself; the one thing that plays (the beat on breakbeat loom's tile) starts on a press and shows its stop the whole time
 - Touch scrolling must not be hijacked by the canvas (touch-action: pan-y)

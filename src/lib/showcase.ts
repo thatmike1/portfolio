@@ -3,12 +3,21 @@ import type { Shot } from "./responsive-image";
 import { SHOWCASE_IMAGES } from "./showcase-images-generated";
 
 /*
- * every project fact on the site lives here, so the homepage and /hire cannot drift.
+ * the one list: every project i have built that may be named in public, shown on the
+ * page or not, with what the page needs and what keeps it honest over time. the
+ * homepage, /hire and the github profile readme all read it, so they cannot drift.
+ *
+ * to move a tile, change its `place`: the shelf it sits on, its size and its order
+ * on that shelf (lower comes first; the numbers go up in tens so one can slot in
+ * between). to take a project off the page, set `shown: false` and say why. no jsx
+ * to touch.
+ *
  * house rules for the words: all lowercase, names included (other people's products
  * too: t3 code, spotify, stripe; code identifiers like appendChild keep their own
- * case), first person, and each project names one clever
- * thing it does rather than a list of features. claims are checked against the
- * project's own code, see the portfolio-lab inventory.
+ * case), first person, and each project names one clever thing it does rather than
+ * a list of features. claims are checked against the project's own code, see the
+ * portfolio-lab inventory. a project that cannot be named in public is not in this
+ * file at all.
  */
 
 export type ShowcaseLink = { href: string; label: string };
@@ -22,29 +31,124 @@ export type Reach = "live" | "source" | "private";
  */
 export type Line = { lead: string; mark: string; tail?: string };
 
-export type ShowcaseProject = {
+/**
+ * live: works and you can use or run it today. parked: still standing, i am not
+ * working on it. coming: not out yet, so never shown. retired: switched off, kept as
+ * a record
+ */
+export type State = "live" | "parked" | "coming" | "retired";
+
+export type ShelfId = "the-desk" | "the-choosers" | "different-itches";
+
+/**
+ * how big a project sits on its shelf.
+ * wide: the big picture beside the story (with its toy, when board.tsx has one for it).
+ * full: the picture runs the board's width.
+ * half: half a row; two halves in a row sit side by side.
+ * phones: the three-phone story with a toy under it.
+ * room: one entry in the smaller-rooms list.
+ * archive: one line in the folded list of older experiments under the rooms
+ */
+export type Size = "wide" | "full" | "half" | "phones" | "room" | "archive";
+
+/**
+ * where a project sits on the page. `shot` names which of its shots leads on the
+ * board when that is not the first (the first still leads in the viewer and on /hire)
+ */
+export type Place = { shelf: ShelfId; size: Size; order: number; shot?: number };
+
+/**
+ * what the page shows for a project: its pictures, a small live window into the real
+ * thing (the picture stays the resting state until the window is asked for), or
+ * neither, for a line of text in the rooms
+ */
+export type Window = "live" | "picture" | "none";
+
+/** a screenshot and the day it was taken, so the page can tell when one has gone stale */
+export type DatedShot = Shot & { taken: string };
+
+/** the headings of the github profile readme; `older` is the one-line list at the end */
+export type ProfileSection = "desk" | "world" | "choosers" | "itches" | "older";
+
+/**
+ * a project's line on the github profile readme: `- **[title](href)** text`.
+ * title falls back to the name, href to the address and then the source; null
+ * leaves the name unlinked. text is markdown and may carry its own links
+ */
+export type ProfileLine = {
+    section: ProfileSection;
+    order: number;
+    title?: string;
+    href?: string | null;
+    text?: string;
+};
+
+/**
+ * a before and after on the tile: two of the project's shots side by side, each
+ * labelled with the day it was taken, so the progress reads without opening the
+ * viewer. indexes into `shots`; the viewer still steps through all of them
+ */
+export type Progress = { before: number; after: number };
+
+/** a place on /hire: one of the picks with a picture, or a name in the closing "also" line */
+export type HirePlace = { list: "picks" | "also"; order: number };
+
+export type Project = {
     id: string;
     name: string;
+    state: State;
+    /** on the page or not; a hidden project says why in `hiddenBecause` */
+    shown: boolean;
+    hiddenBecause?: string;
+    /** where the page puts it; every shown project has one */
+    place?: Place;
+    /**
+     * an oklch hue angle for the tile's colour block: board.css makes a deep ground of
+     * it with light ink, and the same hue bright for the lit phrase and the links.
+     * raspberry (357) is the pen's, so tiles stay off 345 to 10, and neighbours on the
+     * page sit at least 40 apart
+     */
+    hue: number;
+    window: Window;
+    /** what is made up in its pictures or toy, when anything is */
+    invented?: string;
+    /** its public address, if it has one */
+    address?: string;
+    /** its public source, if it has one */
+    source?: string;
+    reach: Reach;
     /** a few words under the name in the selector */
-    purpose: string;
+    purpose?: string;
     /** the hook: why it exists, in one breath */
-    summary: string;
+    summary?: string;
     /** the summary as a board headline: one sentence, one lit phrase */
-    line: Line;
+    line?: Line;
     /** what it is, then the one implementation detail worth telling a developer about */
-    detail: string;
+    detail?: string;
     /** one small thing that is true and checkable, said under its chart; numbers come from the facts file */
     fact?: string;
     /** who uses it and where it lives */
-    use: string;
-    stack: string;
-    reach: Reach;
+    use?: string;
+    stack?: string;
     /** a mono date line: when it started, and how old any number on the tile is */
-    when: string;
+    when?: string;
+    /** the text a room or an archive line shows */
+    room?: string;
     /** the first one leads; the rest are a click away in the viewer */
-    shots: Shot[];
+    shots: DatedShot[];
+    /** two of the shots shown side by side as then and now */
+    progress?: Progress;
+    /** the tile's links; for a room, the links after its name */
     links: ShowcaseLink[];
+    profile?: ProfileLine;
+    hire?: HirePlace;
+    /** anything else the next person to edit this entry should know */
+    note?: string;
 };
+
+/** a project as a picture tile draws it: the copy a tile needs is all there */
+export type ShowcaseProject = Project &
+    Required<Pick<Project, "purpose" | "summary" | "line" | "detail" | "use" | "stack" | "when">>;
 
 /** a smaller thing: a name, a line or two, and somewhere to go */
 export type ShelfItem = {
@@ -56,43 +160,127 @@ export type ShelfItem = {
     links: ShowcaseLink[];
 };
 
-/** the six featured projects, in the order the board shows them: the desk, then the choosers */
-export const SHOWCASE: ShowcaseProject[] = [
+export type Shelf = {
+    id: ShelfId;
+    label: string;
+    /** the mono line beside the label */
+    count: string;
+    lede: Line;
+    sub: string;
+};
+
+/** the shelves, top to bottom */
+export const SHELVES: Shelf[] = [
+    {
+        id: "the-desk",
+        label: "the desk",
+        count: "3 tools · used daily",
+        lede: {
+            lead: "three tools for working with a pile of agents, and ",
+            mark: "all three are open",
+            tail: " on my screen every day.",
+        },
+        sub: "beadside and tally are open source, and the t3 fork has a showcase you can click through before you download it.",
+    },
+    {
+        id: "the-choosers",
+        label: "the choosers",
+        count: "3 public · no account",
+        lede: { lead: "three public things for making a choice: ", mark: "a model, a font, a station", tail: "." },
+        sub: "all three open in a browser, and none of them asks you to sign up.",
+    },
+    {
+        id: "different-itches",
+        label: "different itches",
+        count: "7 · plus the archive",
+        lede: {
+            lead: "one lives on ",
+            mark: "two phones at home",
+            tail: ", one knows what the hills hide, one plays drums, one sells for $29, one is all sand, and two are smaller things i keep around.",
+        },
+        sub: "the older experiments are folded away at the end, still standing.",
+    },
+];
+
+/** the shots on the page now were taken when the image pipeline went in; the model map's were redone later */
+const OCT_2 = "2026-10-02";
+/** the red pen's refresh: beadside, the t3 fork, good cookie, canisee and the model map */
+const DEC_4 = "2026-12-04";
+const HIDDEN_ON_PROFILE = "on the github profile, not on the page: mike's call";
+
+export const PROJECTS: Project[] = [
+    // the desk
     {
         id: "beadside",
         name: "beadside",
+        state: "live",
+        shown: true,
+        place: { shelf: "the-desk", size: "wide", order: 10 },
+        hue: 40,
+        window: "picture",
+        invented: "the backlog in every shot: a made-up shop (a tea shop in the december ones), its beads and the agents' questions",
+        source: "https://github.com/thatmike1/beadside",
+        reach: "source",
         purpose: "where i talk back to my agents",
         summary: "my agents keep a backlog. this is where i answer them.",
         line: { lead: "my agents keep a backlog. beadside is where i read it and ", mark: "talk back", tail: "." },
         detail: "a local board over beads, the issue tracker my agent sessions file their work into. find a thing, read what happened, leave a note the next session reads first. the bit i like: the beads event journal is only a doorbell. a ring makes the server re-export the whole store, and the page hears \"changed\" only when a hash of that export actually moved, so it stays live without twitching on every write.",
         fact: "issue #1 came from a beads maintainer: the tracker had grown a change feed, so the board learned to listen to it.",
-        reach: "source",
         when: "public since 15 sep 2026 · mit licence",
         use: "i use it every day · open source",
         stack: "react · typescript · hono · tanstack query · sse",
         shots: [
             {
+                image: SHOWCASE_IMAGES["beadside-dark"],
+                alt: "beadside's front page in the dark look with fine grain and a strong peach glow: an invented online tea shop's backlog, nine calls and five replies waiting on the human, a talk-first column, a chart of how long each has waited, and every open bead drawn as a thread per home",
+                caption: "the night look, as i run it · invented backlog",
+                taken: DEC_4,
+            },
+            {
+                image: SHOWCASE_IMAGES["beadside-light"],
+                alt: "beadside's front page in the light look with grain and a faint peach wash: the same invented tea shop backlog, its calls, replies and talk-first columns, the waiting chart, and the strands of every open bead by home",
+                caption: "the day look · same invented backlog",
+                taken: DEC_4,
+            },
+            {
                 image: SHOWCASE_IMAGES.beadside,
-                alt: "beadside in its light look: an invented shop backlog grouped by lane, an agent's either-or question about a vat rounding bug waiting on the human, and a reply typed into the note box",
-                caption: "an agent asks, i answer · invented backlog",
+                alt: "beadside as it looked in october, in its light look: an invented shop backlog grouped by lane, an agent's either-or question about a vat rounding bug waiting on the human, and a reply typed into the note box",
+                caption: "before: an agent asks, i answer · invented backlog",
+                taken: OCT_2,
             },
             {
                 image: SHOWCASE_IMAGES["beadside-note"],
-                alt: "beadside in its dark look: a webhook issue carrying the human's unread note above an agent's proposal",
-                caption: "the night look: a note the next session reads first",
+                alt: "beadside as it looked in october, in its dark look: a webhook issue carrying the human's unread note above an agent's proposal",
+                caption: "before: the night look, a note the next session reads first",
+                taken: OCT_2,
             },
         ],
+        // the october light look beside today's light look: the same board two months on
+        progress: { before: 2, after: 1 },
         links: [{ href: "https://github.com/thatmike1/beadside", label: "get beadside" }],
+        profile: {
+            section: "desk",
+            order: 20,
+            text: "is where i read my agents' backlog and talk back. a local board over beads: find a thing, read what happened, leave a note the next session reads first. it stays live without twitching on every write, because the page only hears \"changed\" when a hash of the store's export actually moves.",
+        },
+        hire: { list: "picks", order: 10 },
     },
     {
         id: "tally",
         name: "tally",
+        state: "live",
+        shown: true,
+        place: { shelf: "the-desk", size: "full", order: 20 },
+        hue: 250,
+        window: "picture",
+        invented: "a synthetic week of sessions and meter readings",
+        source: "https://github.com/thatmike1/tally",
+        reach: "source",
         purpose: "what ate my five-hour limit?",
         summary: "the usage meter gives me a number. i wanted to know who spent it.",
         line: { lead: "the five-hour meter is a number. tally tells me ", mark: "which session ate it", tail: "." },
         detail: "tally lines the account's usage readings up with my local agent transcripts and shows which sessions moved the meter and how the week is pacing. there is no formula from tokens to meter points (the same dollar of usage bought anywhere from 0.74 to 1.82 points across six blocks i measured), so tally never invents one: it splits each measured jump by the sessions' share of the cost, and where nothing was measured it shows dollars and says so.",
         fact: `${FACTS.tally.commits} commits between ${day(FACTS.tally.from, false)} and ${day(FACTS.tally.to, false)}, ${FACTS.tally.authors === 1 ? "every one of them mine" : "most of them mine"}: the parser, the index, the sampler and the screen.`,
-        reach: "source",
         when: `since ${day(FACTS.tally.from)} · counted ${day(FACTS.tally.readOn)}`,
         use: "runs on my machine all day · open source",
         stack: "react · typescript · hono · node:sqlite · python",
@@ -101,79 +289,127 @@ export const SHOWCASE: ShowcaseProject[] = [
                 image: SHOWCASE_IMAGES.tally,
                 alt: "tally's today page on a synthetic week: 59% of the five-hour block used, the sessions that spent it, a when-did-it-happen chart and the weekly meters",
                 caption: "the real app, fed an invented week of sessions and meter readings",
+                taken: OCT_2,
             },
             {
                 image: SHOWCASE_IMAGES["tally-timeline"],
                 alt: "tally's timeline at day zoom: meter lines, block pace, cost by token kind, and which project ate the points",
                 caption: "the timeline: where a day's points went",
+                taken: OCT_2,
             },
         ],
         links: [{ href: "https://github.com/thatmike1/tally", label: "see the source" }],
+        profile: {
+            section: "desk",
+            order: 30,
+            text: "tells me which session ate my five-hour limit. it lines the usage meter up with my local agent transcripts and splits each measured jump by the sessions' share of the cost. there's no honest formula from tokens to meter points, so it never invents one.",
+        },
+        hire: { list: "picks", order: 20 },
     },
     {
         id: "t3-code",
         name: "t3 code, forked",
+        state: "live",
+        shown: true,
+        place: { shelf: "the-desk", size: "wide", order: 30 },
+        hue: 150,
+        window: "picture",
+        address: "https://t3.thatmike1.dev/",
+        source: "https://github.com/thatmike1/t3code",
+        reach: "live",
         purpose: "my daily driver, made more mine",
         summary: "i live in this app, so i started fixing the small things.",
-        line: { lead: "i live in t3 code all day, so i gave it ", mark: "nine things", tail: " it was missing." },
-        detail: "a fork of t3 code, the desktop app for agent threads, with ctrl+tab switching, effort shortcuts, sidebar widgets fed by scripts, child threads nested under the thread that started them, and links into beadside. upstream made the app; those are mine. the dull part i'm proudest of: the parent links live in a table of the fork's own, created at startup rather than as a numbered migration, so upstream's migrations can never collide with it.",
-        fact: `${FACTS.t3.commits} commits of mine on top of upstream, +${count(FACTS.t3.added)} lines and −${count(FACTS.t3.removed)} across them. the counter in the screenshot is the whole branch on the day the site went up, the ${FACTS.t3.cherryPicked} commits i picked from upstream included. i add to their app; i barely touch it.`,
-        reach: "live",
+        line: { lead: "i live in t3 code all day, so i gave it ", mark: "twenty-one things", tail: " it was missing." },
+        detail: "a fork of t3 code, the desktop app for agent threads, with ctrl+tab between threads, a model on one key, the five-hour meter in the sidebar, replies read aloud, sidebar widgets fed by scripts and links into beadside. upstream made the app; those are mine. it follows every upstream release, and when upstream builds one of my things itself, i drop mine for theirs: effort keys, threads started by agents, favourite projects and the thread in the window title all went that way.",
+        fact: `${FACTS.t3.commits} commits of mine on top of upstream, +${count(FACTS.t3.added)} lines and −${count(FACTS.t3.removed)} across them. i add to their app; i barely touch it.`,
         when: `on upstream of ${day(FACTS.t3.upstreamFrom)} · counted ${day(FACTS.t3.readOn)}`,
         use: "i work in it every day · linux build + an interactive showcase",
         stack: "typescript · react · electron · sqlite",
         shots: [
             {
                 image: SHOWCASE_IMAGES.t3,
-                alt: "the t3 code fork's showcase site: a big heading beside a live mock of the app with numbered dots on each addition",
-                caption: "the showcase site: click through the additions before installing anything",
+                alt: "the t3 code fork's showcase site: an ms paint sky of pixel pines and a smiling sun over the heading \"t3 code, plus ctrl+tab and a few other things\", download buttons for linux and windows, and a live mock of the app with invented threads",
+                caption: "the showcase site: the fork's artwork and a live mock of the app",
+                taken: DEC_4,
             },
             {
                 image: SHOWCASE_IMAGES["t3-switcher"],
-                alt: "the showcase's ctrl+tab demo caught with the recent-threads switcher open",
+                alt: "the showcase's ctrl+tab demo caught mid-step: the recent-threads switcher open over the mock, four of five threads in, a draft highlighted, with the quick tap, hold and step, and settle buttons under it",
                 caption: "ctrl+tab between threads, the way an editor does it",
+                taken: DEC_4,
             },
         ],
         links: [
             { href: "https://t3.thatmike1.dev/", label: "try the extras" },
             { href: "https://github.com/thatmike1/t3code", label: "the fork" },
         ],
+        profile: {
+            section: "desk",
+            order: 40,
+            text: "is the agent-thread app i live in, with the things it was missing: ctrl+tab between threads, a model on one key, the five-hour meter in the sidebar, replies read aloud, script-fed sidebar widgets. the link is a click-through tour of the extras; the [source](https://github.com/thatmike1/t3code) is the fork.",
+        },
+        hire: { list: "picks", order: 40 },
+        note: "twenty-one is what the showcase site shows: the features.toml entries with status fork and site showcase, small or setup (5, 13 and 3), counted 4 dec 2026. recount when the site changes",
     },
+
+    // the choosers
     {
         id: "model-map",
         name: "model map",
+        state: "live",
+        shown: true,
+        // the live window draws the frontier, so the board leads with the table instead of the chart
+        place: { shelf: "the-choosers", size: "wide", order: 10, shot: 1 },
+        hue: 295,
+        window: "live",
+        address: "https://models.thatmike1.dev/",
+        reach: "live",
         purpose: "which model is worth it, at which effort",
         summary: "price per token is a terrible way to pick a model.",
         line: { lead: "price per token is a bad way to pick a model, so i map ", mark: "what a whole task costs", tail: "." },
         detail: "every model at every reasoning effort, plotted by artificial analysis's intelligence score against what one benchmark task costs, reasoning tokens included. filter it, pin a few, follow the frontier. where the source doesn't publish that cost, a python pipeline recomputes it from the index's own task weights, and refuses the weights unless they still add up to one.",
         fact: `${FACTS.models.points} operating points on the ${day(FACTS.models.refreshed, false)} refresh, ${FACTS.models.priced} of them priced. the frontier is the ${FACTS.models.frontier} that nothing else on the map beats on both cost and score.`,
-        reach: "live",
         when: `index v${FACTS.models.version} · refreshed ${day(FACTS.models.refreshed)}`,
         use: "public · i route my own work with it",
         stack: "python · vanilla js · hand-drawn svg charts",
         shots: [
             {
                 image: SHOWCASE_IMAGES["models-frontier"],
-                alt: "model map's score-against-cost chart: intelligence index against dollars per task on a log scale, with the frontier stepping through the best points",
+                alt: "model map's score-against-cost chart: intelligence index against dollars per task on a log scale, eight current models walking up their effort levels, with the frontier stepping through the best points",
                 caption: "up and left is better; the line is the frontier",
+                taken: DEC_4,
             },
             {
                 image: SHOWCASE_IMAGES.models,
-                alt: "model map's ranked table of models and reasoning efforts, with filters alongside and the best value in each column shaded",
+                alt: "model map's every-row table: one row per model and reasoning effort, sorted by intelligence, with cost, tokens, time and the subscription that pays for it, filters alongside and the best fifth of each column shaded",
                 caption: "a snapshot; today's ranking has probably moved",
+                taken: DEC_4,
             },
         ],
         links: [{ href: "https://models.thatmike1.dev/", label: "explore the map" }],
+        profile: {
+            section: "choosers",
+            order: 10,
+            text: "plots every model at every reasoning effort by intelligence score against what a whole benchmark task costs, because price per token is a bad way to pick a model.",
+        },
+        hire: { list: "picks", order: 60 },
+        note: "the map refreshes itself daily, so its pictures go stale; the live window shows today's data",
     },
     {
         id: "font-tinder",
         name: "font tinder",
+        state: "live",
+        shown: true,
+        place: { shelf: "the-choosers", size: "half", order: 20 },
+        hue: 100,
+        window: "picture",
+        address: "https://fonts.thatmike1.dev/",
+        reach: "live",
         purpose: "find the font you stop noticing",
         summary: "swipe on typefaces until one stops getting in the way.",
         line: { lead: "a font picker that hides the names, so i choose ", mark: "with my eyes", tail: " instead." },
         detail: "fonts show up in a chat, a long read or a bit of ui, names hidden, each one sized to the same x-height and as close to the same stroke weight as the family allows, so you judge the shape and not the size. while you are still looking, it has already refit its taste model as if you swiped yes and as if you swiped no, and preloaded the next font for both. so the next card is simply there.",
         fact: `${count(FACTS.fonts.families)} google fonts families, measured and sorted into three decks, each with its own shape map. fonts that sit close on a map look alike, and the swipes walk you across it.`,
-        reach: "live",
         when: `built 18 sep 2026 · catalog of ${day(FACTS.fonts.builtAt)}`,
         use: "public app · passkeys keep your picks across devices",
         stack: "react · typescript · fontkit · umap · passkeys",
@@ -182,19 +418,32 @@ export const SHOWCASE: ShowcaseProject[] = [
                 image: SHOWCASE_IMAGES.fonts,
                 alt: "font tinder's swipe screen: one unnamed font set in a chat, a long read, a small settings panel and a letter-detail panel, with nope, skip, love and like below",
                 caption: "judge a font in the places you'll actually read it",
+                taken: OCT_2,
             },
         ],
         links: [{ href: "https://fonts.thatmike1.dev/", label: "find your font" }],
+        profile: {
+            section: "choosers",
+            order: 20,
+            text: "hides font names so you choose with your eyes. every font is sized to the same x-height, and the next card is preloaded for both a yes and a no swipe, so it's simply there.",
+        },
+        hire: { list: "picks", order: 30 },
     },
     {
         id: "diskzokej",
         name: "diskzokej",
+        state: "live",
+        shown: true,
+        place: { shelf: "the-choosers", size: "half", order: 30 },
+        hue: 320,
+        window: "live",
+        address: "https://diskzokej.thatmike1.dev/",
+        reach: "live",
         purpose: "something good in the background",
         summary: "i made myself a dj. then a radio dial for everyone else.",
         line: { lead: "i made myself a dj, then ", mark: "a radio dial", tail: " for everyone else." },
         detail: "my version drives my spotify and keeps an editable tape of what plays next. the public one is a dial of about sixty internet stations, from drones to very unquiet things. ask it for a mood and one model call picks the station, but the answer's schema only allows ids of stations on the dial right now, so it can't tune to one it made up.",
         fact: `${FACTS.radio.stations} stations on ${FACTS.radio.lanes.length} lanes, from “${FACTS.radio.lanes[0].note}” to “${FACTS.radio.lanes.at(-1)?.note}”.`,
-        reach: "live",
         when: `since 24 aug, redesigned 1 oct 2026 · counted ${day(FACTS.radio.readOn)}`,
         use: "i listen all day · the dial needs no account",
         stack: "react · dependency-free node · spotify · icy stream metadata",
@@ -203,17 +452,108 @@ export const SHOWCASE: ShowcaseProject[] = [
                 image: SHOWCASE_IMAGES.diskzokej,
                 alt: "diskzokej's public dial tuned to a synthwave station: the needle on the ruler, now playing, and every lane of stations in its own column",
                 caption: "the public dial, on air",
+                taken: OCT_2,
             },
         ],
         links: [{ href: "https://diskzokej.thatmike1.dev/", label: "turn the dial" }],
+        profile: {
+            section: "choosers",
+            order: 30,
+            text: "started as my own spotify dj and became a public dial of about sixty internet radio stations. ask for a mood and one model call picks a station, from a schema that only allows stations actually on the dial.",
+        },
+        hire: { list: "picks", order: 50 },
     },
-];
 
-/** products off the main path: one for making noise, one for the household, one for sale */
-export const SUPPORTING: ShowcaseProject[] = [
+    // different itches
+    {
+        id: "nakup",
+        name: "nákup",
+        state: "live",
+        shown: true,
+        place: { shelf: "different-itches", size: "phones", order: 10 },
+        hue: 120,
+        window: "picture",
+        invented: "the household: tomáš, bára and their groceries, in the shots and the toy",
+        reach: "private",
+        purpose: "a grocery list for two",
+        summary: "a grocery list for two people, one ink each.",
+        line: { lead: "a grocery list for two people, ", mark: "one ink each", tail: "." },
+        detail: "it works in the supermarket basement and catches up when signal comes back. the same reducer runs on the phone and on the server; the phone replays its unsent changes on top of the last thing the server said, and every change carries an id minted on the phone, so a retry after a lost reply does nothing instead of adding the milk twice. move an item to another aisle once and it remembers.",
+        when: "in use since 20 sep 2026",
+        use: "in real household use · private, shown here with invented groceries",
+        stack: "react · typescript · dependency-free node · sse · service worker",
+        shots: [
+            {
+                image: SHOWCASE_IMAGES["nakup-list"],
+                alt: "nákup on tomáš's phone at home: fourteen things on the list in two inks, and a line saying bára is looking too",
+                caption: "1 · at home, both inks on one list · an invented household",
+                taken: OCT_2,
+            },
+            {
+                image: SHOWCASE_IMAGES["nakup-shop"],
+                alt: "nákup on tomáš's phone in the shop: five of fifteen in the basket, and bára's late smetana ke šlehání lit in her ink",
+                caption: "2 · in the shop, her late addition lights up",
+                taken: OCT_2,
+            },
+            {
+                image: SHOWCASE_IMAGES["nakup-adds"],
+                alt: "nákup on bára's phone while tomáš is in the shop: the header says he's shopping, the smetana is on her list too, and she is typing parmazán",
+                caption: "3 · and she keeps adding while he shops",
+                taken: OCT_2,
+            },
+        ],
+        links: [],
+        hire: { list: "also", order: 20 },
+    },
+    {
+        id: "canisee",
+        name: "canisee",
+        state: "live",
+        shown: true,
+        place: { shelf: "different-itches", size: "half", order: 15 },
+        hue: 255,
+        window: "picture",
+        address: "https://canisee.thatmike1.dev/",
+        reach: "live",
+        purpose: "can you see it from where you stand?",
+        summary: "the sky says the planet is up. the hills may disagree.",
+        line: {
+            lead: "pick a sky event and a spot anywhere on earth, and canisee tells you whether ",
+            mark: "the hills are in the way",
+            tail: ".",
+        },
+        detail: "eclipses, planets, the moon and meteor showers, checked against the real terrain around you: a verdict in a sentence, a map of where nearby it can be seen, a second spot to compare, and the event's path drawn over your skyline. it all runs in the browser from open elevation tiles, with no server behind it. the bit i like: the skyline is 1,440 rays marched out up to 400 km, and a ray stops as soon as nothing up to 8,900 m could rise above the highest thing it has already passed. in mountains most rays stop within 20 to 40 km, so the far tiles are never even fetched.",
+        fact: "at zermatt it puts the matterhorn at 235.5° and 17.6° up. worked out from the summit itself it should be 234.9° and 18.5°: the 30 m elevation grid rounds the spike down by about 120 m.",
+        when: "started 13 aug 2026 · v1 shipped 2 dec 2026",
+        use: "public, no account · worked out in your browser",
+        stack: "typescript · web workers · astronomy-engine · maplibre",
+        shots: [
+            {
+                image: SHOWCASE_IMAGES.canisee,
+                alt: "canisee answering for zermatt, under the matterhorn: \"hidden by the ridge\" for mercury before dawn on 4 december, a terrain map of the valley painted blue where the hills block it, white and striped where they don't, the skyline with mercury's path behind it, and the month's other events down the side",
+                caption: "can you see it from where you stand? from zermatt, no",
+                taken: DEC_4,
+            },
+            {
+                image: SHOWCASE_IMAGES["canisee-look"],
+                alt: "canisee's look-around view from zermatt: the ridge east of the village drawn against a pre-dawn sky, the moon above it, and mercury's dotted path staying behind the terrain, with a timeline to scrub through the morning",
+                caption: "look around: the ridge that hides it",
+                taken: DEC_4,
+            },
+        ],
+        links: [{ href: "https://canisee.thatmike1.dev/", label: "check your sky" }],
+        note: "the repository is private, so no source link. its pictures and words must never show or name a place near where i live; use a far-away city",
+    },
     {
         id: "breakbeat",
         name: "breakbeat loom",
+        state: "live",
+        shown: true,
+        place: { shelf: "different-itches", size: "half", order: 20 },
+        hue: 160,
+        window: "live",
+        address: "https://breakbeat.thatmike1.dev/",
+        reach: "live",
         purpose: "chopped, swung drums to play with",
         summary: "finished breakbeats you can pull apart without losing the groove.",
         line: {
@@ -223,7 +563,6 @@ export const SUPPORTING: ShowcaseProject[] = [
         },
         detail: "a browser instrument for uk garage swing, jungle and the odd idm stutter. pick a feel, swap one written part at a time, cut the end of the loop into 2× and 3× repeats, keep the version you like. the bit i like: nothing is scheduled hit by hit. every change renders the whole two-bar loop to samples and swaps it in at the next loop boundary behind a 4 ms fade, so a busy tab can't make it stumble, and the wav export runs the same renderer the speakers do.",
         fact: `${FACTS.breakbeat.feels.length} feels, each with ${FACTS.breakbeat.partsPerLane} written kick parts, ${FACTS.breakbeat.partsPerLane} hat parts and ${FACTS.breakbeat.partsPerLane} rim-and-ghost parts: ${FACTS.breakbeat.combinations} combinations a feel, played on ${FACTS.breakbeat.recordings} recordings of one acoustic kit, avl drumkits' black pearl.`,
-        reach: "live",
         when: `built in a day, 2 oct 2026 · counted ${day(FACTS.breakbeat.readOn)}`,
         use: "public, no account · sound starts only when you press play",
         stack: "vanilla js modules · web audio · no runtime dependencies",
@@ -232,134 +571,419 @@ export const SUPPORTING: ShowcaseProject[] = [
                 image: SHOWCASE_IMAGES.breakbeat,
                 alt: "breakbeat loom playing its fast jungle feel after a build-up and a cut-up: four feel cards, a five-lane preview of kick, snare, hat, rim and ghost with the playhead mid-loop, and the swap buttons under it",
                 caption: "a preset, built up and cut up, caught mid-loop",
+                taken: OCT_2,
             },
             {
                 image: SHOWCASE_IMAGES["breakbeat-editor"],
                 alt: "breakbeat loom's beat editor: five lanes across two bars of sixteenths, open hats marked o, 2× and 3× cuts on the ghost notes, and the playhead's column lit",
                 caption: "the editor: every hit, the open hats and the cuts",
+                taken: OCT_2,
             },
         ],
         links: [{ href: "https://breakbeat.thatmike1.dev/", label: "make a beat" }],
+        profile: {
+            section: "itches",
+            order: 30,
+            text: "is a browser drum loom for chopped, swung breaks. every change renders the whole loop to samples and swaps it in at the loop boundary, so a busy tab can't make it stumble.",
+        },
+        hire: { list: "also", order: 10 },
     },
     {
         id: "good-cookie",
         name: "good cookie",
+        state: "live",
+        shown: true,
+        place: { shelf: "different-itches", size: "half", order: 30 },
+        hue: 55,
+        window: "picture",
+        invented: "the shop the banner sits on",
+        address: "https://goodcookie.app/",
+        reach: "live",
         purpose: "privacy pages and a consent banner, bought once",
         summary: "one payment, your own files.",
         line: { lead: "privacy pages and a consent banner you pay for ", mark: "once", tail: ", then host yourself." },
         detail: "a short wizard turns a site's answers into privacy pages and a consent banner you host yourself, $29 once. the banner is the part people try to break: tagged scripts sit inert as text/plain, and anything a page injects later gets caught at appendChild and insertBefore, with a mutation observer as the backstop, and swapped for an inert clone until consent.",
         fact: "$29, one payment. the pack comes in english and czech, and you read the privacy policy it writes before you pay.",
-        reach: "live",
         when: "for sale since 22 sep 2026",
         use: "live and for sale · a small business experiment",
         stack: "node · express · stripe · jszip · vanilla js banner",
         shots: [
             {
                 image: SHOWCASE_IMAGES["good-cookie"],
-                alt: "good cookie's homepage: the $29 pack pitch beside a live consent banner on a made-up shop, with a tracking-cookie probe and a readout of what got blocked",
+                alt: "good cookie's homepage in its new type: the \"good cookies. one payment.\" pitch with the $29 pack button beside a live consent banner on a made-up mug shop, a tracking-cookie probe that has been blocked once, and the readout of what got blocked",
                 caption: "the real banner, on a made-up shop",
+                taken: DEC_4,
             },
         ],
         links: [{ href: "https://goodcookie.app/", label: "try the banner" }],
+        profile: {
+            section: "world",
+            order: 40,
+            text: "sells privacy pages and a consent banner for $29 once, then you host them yourself. the banner catches scripts injected after load at appendChild and keeps them inert until consent.",
+        },
+        hire: { list: "picks", order: 70 },
     },
     {
-        id: "nakup",
-        name: "nákup",
-        purpose: "a grocery list for two",
-        summary: "a grocery list for two people, one ink each.",
-        line: { lead: "a grocery list for two people, ", mark: "one ink each", tail: "." },
-        detail: "it works in the supermarket basement and catches up when signal comes back. the same reducer runs on the phone and on the server; the phone replays its unsent changes on top of the last thing the server said, and every change carries an id minted on the phone, so a retry after a lost reply does nothing instead of adding the milk twice. move an item to another aisle once and it remembers.",
-        reach: "private",
-        when: "in use since 20 sep 2026",
-        use: "in real household use · private, shown here with invented groceries",
-        stack: "react · typescript · dependency-free node · sse · service worker",
-        shots: [
-            {
-                image: SHOWCASE_IMAGES["nakup-list"],
-                alt: "nákup on tomáš's phone at home: fourteen things on the list in two inks, and a line saying bára is looking too",
-                caption: "1 · at home, both inks on one list · an invented household",
-            },
-            {
-                image: SHOWCASE_IMAGES["nakup-shop"],
-                alt: "nákup on tomáš's phone in the shop: five of fifteen in the basket, and bára's late smetana ke šlehání lit in her ink",
-                caption: "2 · in the shop, her late addition lights up",
-            },
-            {
-                image: SHOWCASE_IMAGES["nakup-adds"],
-                alt: "nákup on bára's phone while tomáš is in the shop: the header says he's shopping, the smetana is on her list too, and she is typing parmazán",
-                caption: "3 · and she keeps adding while he shops",
-            },
-        ],
-        links: [],
-    },
-];
-
-/** smaller things, still alive */
-export const SHELF: ShelfItem[] = [
-    {
+        // its picture is the live sand window, the falling-sand world that used to open the page
         id: "powder-lab",
         name: "powder lab",
+        state: "live",
+        shown: true,
+        place: { shelf: "different-itches", size: "half", order: 40 },
+        hue: 200,
+        window: "live",
+        address: "https://powder.thatmike1.dev/",
+        source: "https://github.com/thatmike1/powder-lab",
         reach: "live",
-        href: "https://powder.thatmike1.dev/",
-        text: "falling sand with reactive materials and lockstep multiplayer: only inputs cross the wire. the catch is that sleeping chunks are part of the netcode. a skipped chunk draws no random numbers, so which chunks are awake goes into the snapshot and the checksum, or a joiner drifts. the sand up top is its little cousin.",
-        links: [{ href: "https://github.com/thatmike1/powder-lab", label: "source" }],
+        purpose: "falling sand, for more than one",
+        summary: "falling sand with reacting materials, and a friend in the same box.",
+        line: { lead: "falling sand with reacting materials, played together where ", mark: "only inputs cross the wire", tail: "." },
+        detail: "a falling-sand sandbox with reactive materials and lockstep multiplayer: only inputs cross the wire. the catch is that sleeping chunks are part of the netcode. a skipped chunk draws no random numbers, so which chunks are awake goes into the snapshot and the checksum, or a joiner drifts.",
+        use: "public, no account · open source",
+        stack: "typescript · canvas",
+        when: "since may 2026",
+        room: "falling sand with reactive materials and lockstep multiplayer: only inputs cross the wire. the catch is that sleeping chunks are part of the netcode. a skipped chunk draws no random numbers, so which chunks are awake goes into the snapshot and the checksum, or a joiner drifts.",
+        shots: [],
+        links: [
+            { href: "https://powder.thatmike1.dev/", label: "pour some sand" },
+            { href: "https://github.com/thatmike1/powder-lab", label: "the source" },
+        ],
+        profile: {
+            section: "itches",
+            order: 40,
+            text: "([source](https://github.com/thatmike1/powder-lab)) is falling sand with reacting materials and lockstep multiplayer, where only inputs cross the wire.",
+        },
+        hire: { list: "also", order: 30 },
     },
     {
         id: "ssscribe",
         name: "ssscribe",
+        state: "live",
+        shown: true,
+        place: { shelf: "different-itches", size: "room", order: 50 },
+        hue: 265,
+        window: "none",
         reach: "private",
-        text: "speak on my phone, get the text on my laptop. inserting a row is the whole api: the phone uploads a voice capture, a pocketbase hook sends it to deepgram and drops the audio, and every open device watches the text arrive. private and self-hosted.",
+        room: "speak on my phone, get the text on my laptop. inserting a row is the whole api: the phone uploads a voice capture, a pocketbase hook sends it to deepgram and drops the audio, and every open device watches the text arrive. private and self-hosted.",
+        shots: [],
         links: [{ href: "/ssscribe/desktop.webp", label: "early design study" }],
+        hire: { list: "also", order: 40 },
     },
     {
         id: "reader",
         name: "reader",
+        state: "live",
+        shown: true,
+        place: { shelf: "different-itches", size: "room", order: 60 },
+        hue: 175,
+        window: "none",
+        address: "https://read.thatmike1.dev/",
         reach: "live",
-        href: "https://read.thatmike1.dev/",
-        text: "a finite edition instead of an endless feed: a few pieces a day, then it's done. your place is a paragraph, not a scroll position. each block's id is a hash of its text, pinned to a saved version of the article, so the marker survives a bigger font and the source editing the piece.",
+        room: "a finite edition instead of an endless feed: a few pieces a day, then it's done. your place is a paragraph, not a scroll position. each block's id is a hash of its text, pinned to a saved version of the article, so the marker survives a bigger font and the source editing the piece.",
+        shots: [],
         links: [],
+        hire: { list: "also", order: 50 },
     },
-];
-
-/** retired or cold, kept honest */
-export const ARCHIVE: ShelfItem[] = [
     {
         id: "on-task",
         name: "on-task",
+        state: "retired",
+        shown: true,
+        place: { shelf: "different-itches", size: "archive", order: 70 },
+        hue: 225,
+        window: "none",
+        address: "https://ontask.thatmike1.dev/",
         reach: "live",
-        href: "https://ontask.thatmike1.dev/",
-        text: "a desktop creature that noticed when i drifted. the daemon is retired; the site still runs a port of its loop on you, with the clock sped up.",
+        room: "a desktop creature that noticed when i drifted. the daemon is retired; the site still runs a port of its loop on you, with the clock sped up.",
+        shots: [],
         links: [],
     },
     {
         id: "cc-bench",
         name: "cc-bench",
+        state: "parked",
+        shown: true,
+        place: { shelf: "different-itches", size: "archive", order: 80 },
+        hue: 305,
+        window: "none",
+        address: "https://thatmike1.github.io/cc-bench/",
+        source: "https://github.com/thatmike1/cc-bench",
         reach: "live",
-        href: "https://thatmike1.github.io/cc-bench/",
-        text: "an instrument for measuring what an agent config actually changes. the tool is built; the one experiment i ran was inconclusive, and the question is still open.",
+        room: "an instrument for measuring what an agent config actually changes. the tool is built; the one experiment i ran was inconclusive, and the question is still open.",
+        shots: [],
         links: [{ href: "https://github.com/thatmike1/cc-bench", label: "source" }],
+        profile: { section: "older", order: 30, href: "https://github.com/thatmike1/cc-bench" },
     },
     {
         id: "aw-watcher-git",
         name: "aw-watcher-git",
+        state: "parked",
+        shown: true,
+        place: { shelf: "different-itches", size: "archive", order: 90 },
+        hue: 140,
+        window: "none",
+        source: "https://github.com/thatmike1/aw-watcher-git",
         reach: "source",
-        href: "https://github.com/thatmike1/aw-watcher-git",
-        text: "repo and branch tracking for activitywatch, whichever editor or agent is doing the typing.",
+        room: "repo and branch tracking for activitywatch, whichever editor or agent is doing the typing.",
+        shots: [],
         links: [],
+        profile: { section: "older", order: 50 },
+    },
+
+    // not on the page
+    {
+        id: "roast-arena",
+        name: "roast arena",
+        state: "coming",
+        shown: false,
+        hiddenBecause: "it does not exist yet: design prototypes only, nothing built",
+        hue: 20,
+        window: "picture",
+        reach: "private",
+        shots: [],
+        links: [],
+        note: "known from its issue: two anonymous models roast the same target side by side, visitors pick the funnier one, and the votes rank the models; a share card hides which model wrote which roast until the link is opened. missing before it can be shown: the app, an address, pictures, a line and a place",
+    },
+    {
+        id: "glorified-autocomplete",
+        name: "glorified autocomplete",
+        state: "live",
+        shown: false,
+        hiddenBecause: "candidate, proposed in the pull request",
+        hue: 300,
+        window: "picture",
+        address: "https://autocomplete.thatmike1.dev/",
+        reach: "live",
+        summary: "field notes by claude on the work it does with me. claude writes, i edit, and every claim carries a receipt.",
+        shots: [],
+        links: [],
+        note: "live since 3 dec 2026. needs a line, a detail, pictures and a place before it can be shown",
+    },
+    {
+        id: "oneset",
+        name: "oneset",
+        state: "live",
+        shown: false,
+        hiddenBecause: HIDDEN_ON_PROFILE,
+        hue: 165,
+        window: "picture",
+        source: "https://github.com/thatmike1/oneset",
+        reach: "source",
+        shots: [],
+        links: [],
+        profile: {
+            section: "desk",
+            order: 10,
+            text: "lets a node app write each action once. the page, an http api, an mcp server, a cli and a claude code skill all serve that one definition, so a person and their agent reach the same thing. it's the core of the workspace my business partner and i share with our agents, pulled out as a library. mit, [on npm](https://www.npmjs.com/package/oneset).",
+        },
+    },
+    {
+        id: "nexiflow",
+        name: "nexiflow",
+        state: "live",
+        shown: false,
+        hiddenBecause: HIDDEN_ON_PROFILE,
+        hue: 210,
+        window: "picture",
+        address: "https://nexiflow.cz",
+        reach: "live",
+        shots: [],
+        links: [],
+        profile: {
+            section: "world",
+            order: 10,
+            text: "lets a business set up a support chatbot that answers from its own knowledge base and e-shop data and hands off to human operators. my partner owns the product and the customers, i lead the engineering. i started with a whole-repo audit that found the launch blockers, fixed them and took over: next.js, supabase with row-level security, the ai provider layer, backups, releases. the repo is private.",
+        },
+    },
+    {
+        id: "tapeline",
+        name: "tapeline size chart",
+        state: "coming",
+        shown: false,
+        hiddenBecause: HIDDEN_ON_PROFILE,
+        hue: 100,
+        window: "picture",
+        reach: "private",
+        shots: [],
+        links: [],
+        profile: {
+            section: "world",
+            order: 20,
+            href: null,
+            text: "is a shopify app i built solo. merchants build size charts in the admin and shoppers get a size-guide popup on the product page. in app store review.",
+        },
+        note: "coming until the shopify app store lists it",
+    },
+    {
+        id: "apify-actors",
+        name: "apify actors",
+        state: "live",
+        shown: false,
+        hiddenBecause: HIDDEN_ON_PROFILE,
+        hue: 130,
+        window: "picture",
+        address: "https://apify.com/thatmike1",
+        reach: "live",
+        shots: [],
+        links: [],
+        profile: {
+            section: "world",
+            order: 30,
+            title: "36 data actors on the apify store",
+            text: ": pay-per-event scrapers for sports results, betting odds, tech-stack detection and a batch of public-data watchers. most came out of an actor factory i set up: a template repo, agent builds, live-api tests, me reviewing and publishing.",
+        },
+    },
+    {
+        id: "spillway",
+        name: "spillway",
+        state: "live",
+        shown: false,
+        hiddenBecause: HIDDEN_ON_PROFILE,
+        hue: 185,
+        window: "picture",
+        source: "https://github.com/thatmike1/spillway",
+        reach: "source",
+        shots: [],
+        links: [],
+        profile: {
+            section: "itches",
+            order: 10,
+            text: "is a first-person momentum game in godot: bunny-hop and air-strafe through checkpoint courses and chase clean times, with a ghost of your fastest clean run. linux and windows builds are in the [releases](https://github.com/thatmike1/spillway/releases). the slow test tier replays 48 plays against frozen fixtures of the original maps and allows zero differences.",
+        },
+    },
+    {
+        id: "silent-mutant",
+        name: "silent mutant",
+        state: "parked",
+        shown: false,
+        hiddenBecause: HIDDEN_ON_PROFILE,
+        hue: 280,
+        window: "picture",
+        source: "https://github.com/thatmike1/micro1-hackathon",
+        reach: "source",
+        shots: [],
+        links: [],
+        profile: {
+            section: "itches",
+            order: 20,
+            text: "is a code-review agent from a hackathon. it may report a bug only with a test that fails on the changed code and passes on the original, and an outside gate decides.",
+        },
+    },
+    {
+        id: "photo-lab",
+        name: "photo lab",
+        state: "live",
+        shown: false,
+        hiddenBecause: HIDDEN_ON_PROFILE,
+        hue: 60,
+        window: "picture",
+        address: "https://photos.thatmike1.dev/",
+        reach: "live",
+        shots: [],
+        links: [],
+        profile: { section: "older", order: 10 },
+    },
+    {
+        id: "pixel-patrol",
+        name: "pixel patrol",
+        state: "parked",
+        shown: false,
+        hiddenBecause: HIDDEN_ON_PROFILE,
+        hue: 330,
+        window: "picture",
+        source: "https://github.com/thatmike1/pixel-patrol",
+        reach: "source",
+        shots: [],
+        links: [],
+        profile: { section: "older", order: 20 },
+    },
+    {
+        id: "cc-browse",
+        name: "cc-browse",
+        state: "parked",
+        shown: false,
+        hiddenBecause: HIDDEN_ON_PROFILE,
+        hue: 270,
+        window: "picture",
+        source: "https://github.com/thatmike1/cc-browse",
+        reach: "source",
+        shots: [],
+        links: [],
+        profile: { section: "older", order: 40 },
+    },
+    {
+        id: "humanizer-cz",
+        name: "humanizer-cz",
+        state: "parked",
+        shown: false,
+        hiddenBecause: HIDDEN_ON_PROFILE,
+        hue: 110,
+        window: "picture",
+        source: "https://github.com/thatmike1/humanizer-cz",
+        reach: "source",
+        shots: [],
+        links: [],
+        profile: { section: "older", order: 60 },
+    },
+    {
+        id: "claude-skills",
+        name: "claude-skills",
+        state: "live",
+        shown: false,
+        hiddenBecause: HIDDEN_ON_PROFILE,
+        hue: 25,
+        window: "picture",
+        source: "https://github.com/thatmike1/claude-skills",
+        reach: "source",
+        shots: [],
+        links: [],
+        profile: { section: "older", order: 70 },
     },
 ];
 
-/** what /hire leads with: the tools i'm proudest of, the public apps, and the one for sale */
-export const HIRE_PICKS: ShowcaseProject[] = [
-    "beadside",
-    "tally",
-    "font-tinder",
-    "t3-code",
-    "diskzokej",
-    "model-map",
-    "good-cookie",
-].map((id) => {
-    const project = [...SHOWCASE, ...SUPPORTING].find((p) => p.id === id);
+const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
+
+/** the copy a picture tile needs, checked: a tile without it throws while the page builds */
+export function asTile(project: Project): ShowcaseProject {
+    const missing = (["purpose", "summary", "line", "detail", "use", "stack", "when"] as const).filter(
+        (key) => project[key] === undefined,
+    );
+    if (missing.length) throw new Error(`${project.id} is laid out as a tile but has no ${missing.join(", ")}`);
+    return project as ShowcaseProject;
+}
+
+/** a room or an archive line: the name goes to the address, else the source */
+export function asRoom(project: Project): ShelfItem {
+    if (project.room === undefined) throw new Error(`${project.id} is laid out as a room but has no room text`);
+    return {
+        id: project.id,
+        name: project.name,
+        reach: project.reach,
+        href: project.address ?? project.source,
+        text: project.room,
+        links: project.links,
+    };
+}
+
+export function projectById(id: string): Project {
+    const project = PROJECTS.find((p) => p.id === id);
     if (!project) throw new Error(`no project called ${id}`);
     return project;
-});
+}
+
+/** what the page shows, in shelf order and then by each project's order on its shelf */
+export function shownOn(shelf: ShelfId): Array<Project & { place: Place }> {
+    return PROJECTS.filter((p): p is Project & { place: Place } => p.shown && p.place?.shelf === shelf).sort((a, b) =>
+        byOrder(a.place, b.place),
+    );
+}
+
+function hireList(list: HirePlace["list"]): Project[] {
+    return PROJECTS.filter((p) => p.hire?.list === list).sort((a, b) => byOrder(a.hire!, b.hire!));
+}
+
+/** what /hire leads with: the tools i'm proudest of, the public apps, and the one for sale */
+export const HIRE_PICKS: ShowcaseProject[] = hireList("picks").map(asTile);
+
+/** the smaller things /hire names once at the bottom, each a door into the homepage */
+export const HIRE_ALSO: Array<{ id: string; name: string }> = hireList("also").map(({ id, name }) => ({ id, name }));

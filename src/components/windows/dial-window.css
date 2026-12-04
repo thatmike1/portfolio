@@ -1,0 +1,213 @@
+/*
+ * the dial window. every colour comes from the tile's tokens, so a colour-blocked
+ * tile restyles it by redefining them. the readout keeps its height whichever
+ * station is under the needle, so the scale never hops.
+ */
+
+.dial-window {
+  display: grid;
+  gap: 1.1rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.dial-readout {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  /* four lines at their tallest, so the scale under it stays put */
+  min-height: 8.6rem;
+}
+
+.dial-lane {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.dial-lane-name {
+  color: var(--rasp-deep);
+  font-weight: 600;
+}
+
+.dial-lane-note {
+  color: var(--muted);
+}
+
+.dial-station {
+  font-weight: 800;
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-transform: lowercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dial-now {
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--ink-2, var(--ink));
+  /* two lines at most: a long title is cut, not wrapped into the scale */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.9em;
+}
+
+.dial-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin-right: 0.3em;
+}
+
+.dial-meta {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  min-height: 1.2em;
+}
+
+/* the scale: one grain per station, lanes alternating raspberry and amber the way
+   the board's dial chart does, the needle a solid bar carried by transform */
+.dial-scale {
+  position: relative;
+  container-type: inline-size;
+  height: 4.2rem;
+  touch-action: pan-y;
+  cursor: ew-resize;
+  border-bottom: 1px solid var(--hairline);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dial-scale:focus-visible {
+  outline: 2px solid var(--rasp-deep);
+  outline-offset: 4px;
+}
+
+.dial-ticks {
+  position: absolute;
+  inset: 0.6rem 0 1.6rem;
+}
+
+.dial-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(2px, 0.55cqw, 5px);
+  translate: -50% 0;
+  background: color-mix(in oklch, var(--rasp) 45%, var(--bg));
+}
+
+.dial-tick.is-alt {
+  background: color-mix(in oklch, var(--amber) 45%, var(--bg));
+}
+
+.dial-tick.is-lane {
+  background: var(--rasp);
+}
+
+.dial-tick.is-alt.is-lane {
+  background: var(--amber);
+}
+
+.dial-needle {
+  position: absolute;
+  top: 0;
+  bottom: 1.2rem;
+  left: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--ink);
+  pointer-events: none;
+  transition: transform 140ms var(--ease-out, ease-out);
+}
+
+/* the knob on top of the needle, so it reads as something to hold */
+.dial-needle::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -4px;
+  width: 11px;
+  height: 7px;
+  background: var(--ink);
+}
+
+.dial-lanes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.2rem;
+}
+
+/* lane names only where they fit: under 40rem the readout names the lane instead */
+.dial-lane-mark {
+  position: absolute;
+  bottom: 0.15rem;
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dial-lane-mark.is-on {
+  color: var(--ink);
+}
+
+@container (min-width: 40rem) {
+  .dial-lane-mark {
+    display: block;
+  }
+}
+
+.dial-status {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+.dial-dot {
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  background: var(--faint);
+}
+
+.dial-dot[data-live='true'] {
+  background: var(--rasp);
+}
+
+@container (min-width: 44rem) {
+  .dial-window {
+    grid-template-columns: minmax(14rem, 22rem) minmax(0, 1fr);
+    column-gap: 2rem;
+    align-items: end;
+  }
+
+  .dial-status {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dial-needle {
+    transition: none;
+  }
+}

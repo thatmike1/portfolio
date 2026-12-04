@@ -12,6 +12,9 @@ export type ModelPoint = [string, string, string, number, number, number];
 
 export const POINTS = SNAPSHOT.points as ModelPoint[];
 
+/** the day the baked points were read off the map, yyyy-mm-dd */
+export const SNAPSHOT_REFRESHED = SNAPSHOT.refreshed;
+
 export const SNAPSHOT_DATE = day(SNAPSHOT.refreshed);
 
 /** the map's own vendor colours, so a dot here is the same colour as on the site */
@@ -25,7 +28,9 @@ export const VENDOR_COLOR: Record<string, string> = {
     Alibaba: "#22c3c3",
     DeepSeek: "#8c8ff5",
     MiniMax: "#f59e0b",
+    // the map draws meta at hue 228, a cool cyan that stays clear of openai's blue
+    Meta: "#3fa6c6",
 };
 
 /** which version of the artificial analysis index the scores come from */
-export const VERSION = SNAPSHOT.version;
+export const VERSION: number = SNAPSHOT.version;

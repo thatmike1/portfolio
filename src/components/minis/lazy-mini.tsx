@@ -12,6 +12,8 @@ type LazyMiniProps = {
     minHeight: string;
     /** the line under the toy: what you can do with it, and what it is not */
     caption: ReactNode;
+    /** one word before the caption saying what this is: a miniature, or live */
+    stamp?: string;
     className?: string;
 };
 
@@ -20,7 +22,7 @@ type LazyMiniProps = {
  * a visitor without javascript get the quiet placeholder; everyone else gets the toy
  * about a screen before it scrolls into view, so it is ready by the time it is seen.
  */
-export function LazyMini({ toy: Toy, label, minHeight, caption, className }: LazyMiniProps) {
+export function LazyMini({ toy: Toy, label, minHeight, caption, stamp, className }: LazyMiniProps) {
     const slot = useRef<HTMLDivElement>(null);
     const [near, setNear] = useState(false);
     // the grain before "try it" drops in once when the caption scrolls into view
@@ -57,7 +59,11 @@ export function LazyMini({ toy: Toy, label, minHeight, caption, className }: Laz
             {/* the instruction comes first: a reader should know it is a toy before touching it */}
             <figcaption className="mini-caption">
                 <span className="toy-mark" ref={mark} data-arrival={markArrival} aria-hidden="true" />
-                <span>{caption}</span>
+                <span>
+                    {stamp ? <span className="mini-stamp">{stamp}</span> : null}
+                    {stamp ? " " : null}
+                    {caption}
+                </span>
             </figcaption>
             <div className="mini-stage" ref={slot} style={{ minHeight }}>
                 {near ? <Suspense fallback={placeholder}>{<Toy />}</Suspense> : placeholder}

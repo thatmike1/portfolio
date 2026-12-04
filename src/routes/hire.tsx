@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DAY_JOB } from "../lib/day-job";
 import { LightboxProvider } from "../components/lightbox";
 import { ShowcaseImage } from "../components/showcase-image";
-import { HIRE_PICKS, SHELF, SUPPORTING } from "../lib/showcase";
+import { HIRE_ALSO, HIRE_PICKS } from "../lib/showcase";
 import "./hire.css";
 
 /** the recruiter route: who, what he built, how to reach him. project facts come from showcase.ts */
@@ -37,7 +37,7 @@ const ACTIONS: Action[] = [
 ];
 
 /** the smaller things, named once at the bottom with a door into the homepage */
-const ALSO = [...SUPPORTING.filter((p) => !HIRE_PICKS.includes(p)), ...SHELF];
+const ALSO = HIRE_ALSO;
 
 /** a thumbnail is about a third of the project column, the whole width once stacked */
 const THUMB_SIZES = "(min-width: 701px) 360px, calc(100vw - 3rem)";

@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as HireRouteImport } from './routes/hire'
+import { Route as ApiDialRouteImport } from './routes/api/dial'
+import { Route as ApiModelMapRouteImport } from './routes/api/model-map'
 import { Route as LabIndexRouteImport } from './routes/lab/index'
 import { Route as LabDustRouteImport } from './routes/lab/dust'
 import { Route as LabFragileRouteImport } from './routes/lab/fragile'
@@ -18,6 +20,7 @@ import { Route as LabFrostRouteImport } from './routes/lab/frost'
 import { Route as LabPeelRouteImport } from './routes/lab/peel'
 import { Route as LabRedlineRouteImport } from './routes/lab/redline'
 import { Route as LabWeatherRouteImport } from './routes/lab/weather'
+import { Route as LabWindowsRouteImport } from './routes/lab/windows'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -27,6 +30,16 @@ const IndexRoute = IndexRouteImport.update({
 const HireRoute = HireRouteImport.update({
   id: '/hire',
   path: '/hire',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDialRoute = ApiDialRouteImport.update({
+  id: '/api/dial',
+  path: '/api/dial',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiModelMapRoute = ApiModelMapRouteImport.update({
+  id: '/api/model-map',
+  path: '/api/model-map',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LabIndexRoute = LabIndexRouteImport.update({
@@ -64,39 +77,53 @@ const LabWeatherRoute = LabWeatherRouteImport.update({
   path: '/lab/weather',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LabWindowsRoute = LabWindowsRouteImport.update({
+  id: '/lab/windows',
+  path: '/lab/windows',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/hire': typeof HireRoute
+  '/api/dial': typeof ApiDialRoute
+  '/api/model-map': typeof ApiModelMapRoute
   '/lab/dust': typeof LabDustRoute
   '/lab/fragile': typeof LabFragileRoute
   '/lab/frost': typeof LabFrostRoute
   '/lab/peel': typeof LabPeelRoute
   '/lab/redline': typeof LabRedlineRoute
   '/lab/weather': typeof LabWeatherRoute
+  '/lab/windows': typeof LabWindowsRoute
   '/lab/': typeof LabIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/hire': typeof HireRoute
+  '/api/dial': typeof ApiDialRoute
+  '/api/model-map': typeof ApiModelMapRoute
   '/lab/dust': typeof LabDustRoute
   '/lab/fragile': typeof LabFragileRoute
   '/lab/frost': typeof LabFrostRoute
   '/lab/peel': typeof LabPeelRoute
   '/lab/redline': typeof LabRedlineRoute
   '/lab/weather': typeof LabWeatherRoute
+  '/lab/windows': typeof LabWindowsRoute
   '/lab': typeof LabIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/hire': typeof HireRoute
+  '/api/dial': typeof ApiDialRoute
+  '/api/model-map': typeof ApiModelMapRoute
   '/lab/dust': typeof LabDustRoute
   '/lab/fragile': typeof LabFragileRoute
   '/lab/frost': typeof LabFrostRoute
   '/lab/peel': typeof LabPeelRoute
   '/lab/redline': typeof LabRedlineRoute
   '/lab/weather': typeof LabWeatherRoute
+  '/lab/windows': typeof LabWindowsRoute
   '/lab/': typeof LabIndexRoute
 }
 export interface FileRouteTypes {
@@ -104,46 +131,58 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/hire'
+    | '/api/dial'
+    | '/api/model-map'
     | '/lab/dust'
     | '/lab/fragile'
     | '/lab/frost'
     | '/lab/peel'
     | '/lab/redline'
     | '/lab/weather'
+    | '/lab/windows'
     | '/lab/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/hire'
+    | '/api/dial'
+    | '/api/model-map'
     | '/lab/dust'
     | '/lab/fragile'
     | '/lab/frost'
     | '/lab/peel'
     | '/lab/redline'
     | '/lab/weather'
+    | '/lab/windows'
     | '/lab'
   id:
     | '__root__'
     | '/'
     | '/hire'
+    | '/api/dial'
+    | '/api/model-map'
     | '/lab/dust'
     | '/lab/fragile'
     | '/lab/frost'
     | '/lab/peel'
     | '/lab/redline'
     | '/lab/weather'
+    | '/lab/windows'
     | '/lab/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   HireRoute: typeof HireRoute
+  ApiDialRoute: typeof ApiDialRoute
+  ApiModelMapRoute: typeof ApiModelMapRoute
   LabDustRoute: typeof LabDustRoute
   LabFragileRoute: typeof LabFragileRoute
   LabFrostRoute: typeof LabFrostRoute
   LabPeelRoute: typeof LabPeelRoute
   LabRedlineRoute: typeof LabRedlineRoute
   LabWeatherRoute: typeof LabWeatherRoute
+  LabWindowsRoute: typeof LabWindowsRoute
   LabIndexRoute: typeof LabIndexRoute
 }
 
@@ -161,6 +200,20 @@ declare module '@tanstack/react-router' {
       path: '/hire'
       fullPath: '/hire'
       preLoaderRoute: typeof HireRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/dial': {
+      id: '/api/dial'
+      path: '/api/dial'
+      fullPath: '/api/dial'
+      preLoaderRoute: typeof ApiDialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/model-map': {
+      id: '/api/model-map'
+      path: '/api/model-map'
+      fullPath: '/api/model-map'
+      preLoaderRoute: typeof ApiModelMapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lab/': {
@@ -212,18 +265,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LabWeatherRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lab/windows': {
+      id: '/lab/windows'
+      path: '/lab/windows'
+      fullPath: '/lab/windows'
+      preLoaderRoute: typeof LabWindowsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   HireRoute: HireRoute,
+  ApiDialRoute: ApiDialRoute,
+  ApiModelMapRoute: ApiModelMapRoute,
   LabDustRoute: LabDustRoute,
   LabFragileRoute: LabFragileRoute,
   LabFrostRoute: LabFrostRoute,
   LabPeelRoute: LabPeelRoute,
   LabRedlineRoute: LabRedlineRoute,
   LabWeatherRoute: LabWeatherRoute,
+  LabWindowsRoute: LabWindowsRoute,
   LabIndexRoute: LabIndexRoute,
 }
 export const routeTree = rootRouteImport

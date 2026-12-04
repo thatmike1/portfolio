@@ -31,11 +31,13 @@ import { spawn as spawnFish, swim } from "../lib/fish";
 import type { Fish } from "../lib/fish";
 import { LICK, REACH as TONGUE, hop, spawn as spawnFrog } from "../lib/frog";
 import type { Frog } from "../lib/frog";
-import { applyTheme, readTheme, THEMES } from "../lib/theme";
+import { applyTheme, readTheme, storedTheme, THEMES } from "../lib/theme";
+import { groundById, readGround } from "../lib/grounds";
 import type { Theme } from "../lib/theme";
 import { hash2, mix3, smooth } from "../lib/pixel";
 import type { Page, RGB } from "../lib/pixel";
 import { BED, dirtShades, pageSink, rasterize } from "../lib/rasterize";
+import "./weather-hero.css";
 import type { LookColors } from "../lib/rasterize";
 
 /**
@@ -349,7 +351,17 @@ export type Hud = { humidity: number; cover: number; drops: number; fell: number
 
 type Props = {
     /** the copy block. it sits on the canvas, under the sky band */
-    children: ReactNode;
+    children?: ReactNode;
+    /**
+     * "hero" is the full-bleed band the front page used to open on. "window" is the
+     * same world in a box of its own (powder lab's live example): no copy, its three
+     * looks kept to itself (picking one never touches the page's theme, and nothing
+     * is written outside the box), its own grounds, and a still picture until the
+     * first press inside it
+     */
+    mode?: "hero" | "window";
+    /** the word stamped in sand; four letters fill the island the way "mike" does */
+    word?: string;
     /** anything the lab wants floated over the sky: its crumb, title and lede */
     overlay?: ReactNode;
     /** the lab's extra chrome: the soak button and the drop count */
@@ -370,7 +382,29 @@ export type Ground = "off" | "rock" | "washed";
 export const DIRT_COLS = 48;
 export const DIRT_ROWS = 28;
 
-export function WeatherHero({ children, overlay, lab = false, ground = "off", onWeather }: Props) {
+/**
+ * the window's own grounds, one per look: the page tokens the three looks had when
+ * they were the page's themes. inside the window the island dissolves into these,
+ * so a look picked in the box never asks the page what colour it is
+ */
+const WINDOW_GROUND: Record<Theme, { bg: string; surface: string }> = {
+    light: { bg: "oklch(0.993 0.003 230)", surface: "oklch(0.955 0.01 230)" },
+    dusk: { bg: "oklch(0.3 0.042 22)", surface: "oklch(0.35 0.045 22)" },
+    dark: { bg: "oklch(0.178 0.018 200)", surface: "oklch(0.22 0.02 200)" },
+};
+
+export function WeatherHero({
+    children,
+    overlay,
+    lab = false,
+    ground = "off",
+    onWeather,
+    mode = "hero",
+    word = "mike",
+}: Props) {
+    const windowed = mode === "window";
+    /** the window starts its loop on the first press inside it; the hero has nothing to wait for */
+    const startRef = useRef<() => void>(() => {});
     const stageRef = useRef<HTMLDivElement>(null);
     const bandRef = useRef<HTMLDivElement>(null);
     const handleRef = useRef<HTMLButtonElement>(null);
@@ -400,7 +434,7 @@ export function WeatherHero({ children, overlay, lab = false, ground = "off", on
 
     useEffect(() => {
         groundRef.current = ground;
-        if (ground === "off") {
+        if (ground === "off" && !windowed) {
             document.documentElement.style.removeProperty("--dirt");
         }
     }, [ground]);
@@ -497,13 +531,21 @@ export function WeatherHero({ children, overlay, lab = false, ground = "off", on
             "oklch(0.5 0.027 357)",
             "oklch(0.33 0.019 357)",
         ].map((css) => resolve(swatchCtx, css));
-        // the inline head script set this before first paint
-        const initial = readTheme();
+        // the full-width page keeps its own look between visits; a window starts on the
+        // page's light or dark, which the inline head script set before first paint
+        const kept = windowed ? null : storedTheme();
+        if (kept) document.documentElement.dataset.theme = kept;
+        const initial = kept ?? readTheme();
         themeRef.current = initial;
         setTheme(initial);
 
         /** the page's own colours, straight from the theme tokens */
         const readPage = (): Page => {
+            if (windowed) {
+                const own = WINDOW_GROUND[themeRef.current];
+                const bg = resolve(swatchCtx, own.bg);
+                return { abyss: bg, ground: [bg, mix3(bg, resolve(swatchCtx, own.surface), 0.3)] };
+            }
             const style = getComputedStyle(document.documentElement);
             const bg = resolve(swatchCtx, style.getPropertyValue("--bg").trim() || "#fff");
             const surface = resolve(swatchCtx, style.getPropertyValue("--surface").trim() || "#eee");
@@ -677,7 +719,7 @@ export function WeatherHero({ children, overlay, lab = false, ground = "off", on
             // connects the gaps between them to the lake, see pressure()
             stampWord(
                 engine,
-                "mike",
+                word,
                 FONT_STACK,
                 {
                     cx: cols / 2,
@@ -762,12 +804,13 @@ export function WeatherHero({ children, overlay, lab = false, ground = "off", on
             if (stage.style.getPropertyValue("--shaft") !== shaftPx) {
                 requestAnimationFrame(() => {
                     stage.style.setProperty("--shaft", shaftPx);
-                    // the page under the hero lines up with the copy, so it gets the same number
-                    document.documentElement.style.setProperty("--hero-shaft", shaftPx);
+                    // the page under the hero lines up with the copy, so it gets the
+                    // same number; a window keeps its numbers to itself
+                    if (!windowed) document.documentElement.style.setProperty("--hero-shaft", shaftPx);
                 });
             }
             // and the ground prototype's tile is sized off a cell
-            document.documentElement.style.setProperty("--cell", `${rect.width / cols}px`);
+            if (!windowed) document.documentElement.style.setProperty("--cell", `${rect.width / cols}px`);
             canvas.width = cols * grain;
             canvas.height = rows * grain;
             src.width = cols;
@@ -1999,6 +2042,18 @@ export function WeatherHero({ children, overlay, lab = false, ground = "off", on
 
         /** off screen the loop stops dead; the observer below restarts it */
         let visible = true;
+        /**
+         * whether the weather runs at all. the hero runs from the start; a window
+         * holds a still picture until the first press inside it, so a page with the
+         * window on it costs nothing until someone reaches in
+         */
+        let started = !windowed && !reduced;
+        /** the frame a still picture shows: the look settled, the deck drawn */
+        const still = () => {
+            easeLook(LOOK_BY[themeRef.current], 1);
+            stepClouds();
+            render();
+        };
         const loop = (now: number) => {
             if (!running || !visible) return;
             // a 120hz display gets two frames per tick, not double-speed weather. a
@@ -2086,6 +2141,7 @@ export function WeatherHero({ children, overlay, lab = false, ground = "off", on
         };
         const down = (e: PointerEvent) => {
             if (e.button !== 0 || chrome(e)) return;
+            startRef.current();
             // a press on the copy is for the text: select it, do not paint over it.
             // anywhere else the press is a brush stroke, and the default it cancels
             // is the browser starting a text selection that the drag would then
@@ -2124,7 +2180,8 @@ export function WeatherHero({ children, overlay, lab = false, ground = "off", on
                 paint(e);
                 return;
             }
-            if (sandAwake || e.pointerType === "touch" || chrome(e)) return;
+            // a window waits for a press, not a passing cursor
+            if (windowed || sandAwake || e.pointerType === "touch" || chrome(e)) return;
             if ((e.target as HTMLElement).closest(".hero-copy")) return;
             wake();
         };
@@ -2146,7 +2203,8 @@ export function WeatherHero({ children, overlay, lab = false, ground = "off", on
 
         const ro = new ResizeObserver(() => {
             build();
-            render();
+            if (started) render();
+            else still();
         });
 
         build();
@@ -2157,11 +2215,13 @@ export function WeatherHero({ children, overlay, lab = false, ground = "off", on
             .then(() => {
                 if (!running) return;
                 terrain();
-                render();
+                if (started) render();
+                else still();
             });
         resetRef.current = () => {
             terrain();
-            render();
+            if (started) render();
+            else still();
         };
         soakRef.current = () => {
             // lift every drop back into the air at once: the sky closes over within
@@ -2174,7 +2234,7 @@ export function WeatherHero({ children, overlay, lab = false, ground = "off", on
             air = 1;
         };
 
-        if (import.meta.env.DEV) {
+        if (import.meta.env.DEV && !windowed) {
             // the lab's acceptance checks read the lake through this, nothing else does
             const half = () => cols / 2 - shaft0;
             (window as Window & { __wx?: unknown }).__wx = {
@@ -2345,7 +2405,7 @@ export function WeatherHero({ children, overlay, lab = false, ground = "off", on
         const io = new IntersectionObserver(([entry]) => {
             const was = visible;
             visible = entry.isIntersecting;
-            if (visible && !was && !reduced) {
+            if (visible && !was && started) {
                 cancelAnimationFrame(raf);
                 clock.reset();
                 raf = requestAnimationFrame(loop);
@@ -2353,16 +2413,26 @@ export function WeatherHero({ children, overlay, lab = false, ground = "off", on
         });
         io.observe(stage);
 
-        if (reduced) {
-            // one settled frame, no cycle: the page still shows a sky, a lake and a shore
-            easeLook(LOOK_BY[themeRef.current], 1);
-            stepClouds();
-            render();
-        } else {
+        startRef.current = () => {
+            if (started || reduced) return;
+            started = true;
+            if (!visible) return;
+            cancelAnimationFrame(raf);
+            clock.reset();
             raf = requestAnimationFrame(loop);
+        };
+
+        if (started) {
+            raf = requestAnimationFrame(loop);
+        } else {
+            // one settled frame, no cycle: a sky, a lake and a shore. under reduced
+            // motion it stays that way; a window waits for its first press
+            still();
         }
 
         return () => {
+            // leaving the full-width page hands the root back to the ground it is on
+            if (!windowed) document.documentElement.dataset.theme = groundById(readGround()).scheme;
             running = false;
             cancelAnimationFrame(raf);
             ro.disconnect();
@@ -2378,7 +2448,10 @@ export function WeatherHero({ children, overlay, lab = false, ground = "off", on
     const pick = (next: Theme, from?: HTMLElement) => {
         themeRef.current = next;
         setTheme(next);
-        applyTheme(next);
+        // a window's look is its own; only the hero's is the page's theme
+        if (!windowed) applyTheme(next);
+        // a pick in a window is a press inside it: the weather wakes to ease over
+        startRef.current();
         retargetRef.current();
         // pour from just under the button, so the grains look like they fell out of it
         const rect = from?.getBoundingClientRect();
@@ -2393,12 +2466,12 @@ export function WeatherHero({ children, overlay, lab = false, ground = "off", on
     const nudging = !awake && !drawer;
 
     return (
-        <div className="weather-hero" ref={stageRef}>
+        <div className={windowed ? "weather-hero is-window" : "weather-hero"} ref={stageRef}>
             <canvas
                 ref={canvasRef}
                 className="weather-canvas"
                 role="img"
-                aria-label="a falling-sand toy: the word mike written in raspberry sand, standing in a lake on an island under a pixel sky that rains"
+                aria-label={`a falling-sand toy: the word ${word} written in raspberry sand, standing in a lake on an island under a pixel sky that rains`}
             />
 
             <div className="weather-band" ref={bandRef}>
