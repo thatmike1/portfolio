@@ -98,7 +98,7 @@ function Hire() {
                         </ul>
 
                         <p className="hire-elsewhere">
-                            <a href="/">the long version, with a sand toy →</a>
+                            <a href="/">the long version, every project and a red pen →</a>
                         </p>
                     </header>
 
@@ -148,7 +148,7 @@ function Hire() {
                                     {index < ALSO.length - 1 ? ", " : "."}
                                 </span>
                             ))}{" "}
-                            the homepage has the rest, and the sand.
+                            the homepage has the rest.
                         </p>
                     </section>
                 </div>

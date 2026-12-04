@@ -14,7 +14,7 @@ import { DAY_JOB } from "./day-job";
 const INTRO = [
     "### michal pšenčík",
     "i'm mike, a product engineer in czechia. typescript and react on top, node underneath, and i'd rather own the whole slice, api to ui, than half of it. agents write most of my code: i pick the problem, scope and direct the work, review it, test it live and own what ships.",
-    "independent since september 2026. i'm the founding engineer of [nexiflow](https://nexiflow.cz), an ai customer-support chatbot saas, and i take contract and hourly project work beside it: remote, cet hours, english or czech. the [portfolio](https://thatmike1.dev) is the long version with a sand toy; [/hire](https://thatmike1.dev/hire) is the short one.",
+    "independent since september 2026. i'm the founding engineer of [nexiflow](https://nexiflow.cz), an ai customer-support chatbot saas, and i take contract and hourly project work beside it: remote, cet hours, english or czech. the [portfolio](https://thatmike1.dev) is the long version, with a red pen; [/hire](https://thatmike1.dev/hire) is the short one.",
 ];
 
 /** the headings in the order the readme shows them, each with its optional line under the heading */
