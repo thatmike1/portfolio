@@ -8,22 +8,36 @@ import "./red-pen.css";
 
 /** today in prague, the way the top of a letter says it */
 function Dateline() {
-    const [now, setNow] = useState<string | null>(null);
+    const [now, setNow] = useState<{ long: string; short: string } | null>(null);
     useEffect(() => {
         const read = () => {
             const d = new Date();
-            const day = d
-                .toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Prague" })
-                .toLowerCase()
-                .replace(",", "");
+            const day = (length: "long" | "short") =>
+                d
+                    .toLocaleDateString("en-GB", { weekday: length, day: "numeric", month: length, timeZone: "Europe/Prague" })
+                    .toLowerCase()
+                    .replace(",", "");
             const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Prague" });
-            setNow(`${day} · ${time} in czechia`);
+            setNow({ long: `${day("long")} · ${time} in czechia`, short: `${day("short")} · ${time} in czechia` });
         };
         read();
         const id = window.setInterval(read, 30_000);
         return () => window.clearInterval(id);
     }, []);
-    return <p className="rp-dateline">{now ?? "in czechia"}</p>;
+    // a phone gets the short date: it is two lines in its column on every day of the
+    // year, so the bar is the same height before and after the date arrives
+    return (
+        <p className="rp-dateline">
+            {now ? (
+                <>
+                    <span className="rp-date-long">{now.long}</span>
+                    <span className="rp-date-short">{now.short}</span>
+                </>
+            ) : (
+                "in czechia"
+            )}
+        </p>
+    );
 }
 
 /**

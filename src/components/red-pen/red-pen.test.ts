@@ -64,7 +64,9 @@ describe("with reduced motion", () => {
         expect(container.querySelectorAll(".rp-draft.is-struck")).toHaveLength(3);
         expect(container.querySelectorAll(".rp-caret")).toHaveLength(0);
         expect(part(container, "ruled").children).toHaveLength(3);
-        expect(part(container, "hint").textContent).toContain("holding still because you asked for less motion");
+        expect(part(container, "hint").textContent).toContain("holding still: you asked for less motion");
+        // the proof goes up after the first paint, so none of it may sit in the sentence
+        expect(part(container, "lede").querySelectorAll(".rp-draft")).toHaveLength(0);
     });
 
     it("still lets the visitor answer: the dog arrives, and the ground changes", async () => {

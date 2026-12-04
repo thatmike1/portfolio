@@ -15,6 +15,15 @@
   line-gap-override: 0%;
 }
 
+/* the same for the mono: martian mono's advance is 0.7em and the common local
+   monos are 0.6em, so the fallback is scaled to hold every label's width until the
+   real face lands */
+@font-face {
+  font-family: 'Martian Mono Fallback';
+  src: local('Menlo'), local('Liberation Mono'), local('Courier New');
+  size-adjust: 116.7%;
+}
+
 /* ------------------------------------------------------------------ */
 /* tokens                                                              */
 /* ------------------------------------------------------------------ */
@@ -65,7 +74,7 @@
   --grain: url('/grain-light.png');
 
   --font-sans: 'Sora Variable', 'Sora Fallback', system-ui, sans-serif;
-  --font-mono: 'Martian Mono Variable', monospace;
+  --font-mono: 'Martian Mono Variable', 'Martian Mono Fallback', monospace;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }

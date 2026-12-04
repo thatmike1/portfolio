@@ -316,17 +316,28 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
     const ledeDrafts = lines.filter(
         (line): line is DraftLine => line.on && line.kind === "draft" && line.where.startsWith("lede"),
     );
+    /*
+     * the stylesheet keeps one empty line under my sentence (a padding), so the box
+     * is right before any script runs. here that line becomes a min-height: the same
+     * box, and a draft that wraps the sentence onto one more line fills it instead of
+     * pushing the page. only a draft that needs more than the one line grows the box
+     */
     function reserveLede() {
-        if (busy.has("lede-start")) return;
+        // the still proof types nothing into the sentence, so it keeps the stylesheet's box
+        if (reduce || busy.has("lede-start")) return;
         lede.style.minHeight = "";
-        let tallest = lede.getBoundingClientRect().height;
+        lede.style.paddingBottom = "";
+        const held = lede.getBoundingClientRect().height;
+        lede.style.paddingBottom = "0";
+        let tallest = held;
         for (const line of ledeDrafts) {
             const probe = el("span", "rp-draft", line.draft);
             spots[line.where].appendChild(probe);
-            tallest = Math.max(tallest, lede.getBoundingClientRect().height);
+            tallest = Math.max(tallest, Math.ceil(lede.getBoundingClientRect().height));
             probe.remove();
         }
-        if (tallest > 0) lede.style.minHeight = `${Math.ceil(tallest)}px`;
+        if (tallest > 0) lede.style.minHeight = `${tallest}px`;
+        else lede.style.paddingBottom = "";
     }
 
     /* the sentences in the margin */
@@ -687,7 +698,9 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         };
         const proofs = [
             drafts.find((d) => d.act === "bars") ?? drafts.find((d) => d.where === "below" && !d.act),
-            drafts.find((d) => d.where === "lede-start" && !d.act),
+            // never one inside the lede: this proof is put up after the first paint, and a
+            // draft in my sentence would push it down a line under the reader's eyes
+            drafts.find((d) => d.where === "under" && !d.act),
             drafts.find((d) => d.where === "above" && !d.act),
         ];
         proofs.forEach((line, k) => {
@@ -713,7 +726,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         renderWaiting();
         text.meterTake.textContent = "the meter is stopped, like everything else up here: you asked for less motion.";
         hint.textContent =
-            "the agents up here are scripted, and they are holding still because you asked for less motion. the rulings are mine. you can still answer for me.";
+            "the agents up here are scripted, and holding still: you asked for less motion. the rulings are mine. you can answer for me.";
     }
 
     function act() {
