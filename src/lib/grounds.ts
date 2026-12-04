@@ -40,6 +40,7 @@ export const GROUNDS = [
     { id: "obsidian", model: "Gemini Neon", label: "obsidian", scheme: "dark", note: "gallery-black vinyl with bone-white type and electric violet chip shadows" },
     { id: "kraft", model: "Gemini Neon", label: "kraft", scheme: "light", note: "raw unbleached cardstock with deep espresso ink and an editorial berry pen" },
     { id: "zinc", model: "Gemini Neon", label: "zinc", scheme: "light", note: "cool architectural mineral stock with bold royal dioxazine-violet ink" },
+    { id: "zinc-blue", model: "Gemini Neon", label: "zinc blue", scheme: "light", note: "zinc with paper’s headline ink" },
 ] as const satisfies ReadonlyArray<Ground>;
 
 export type GroundId = (typeof GROUNDS)[number]["id"];

@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { GROUNDS, type GroundId, type LabModel } from "../../lib/grounds";
+import { GROUNDS, groundById, type GroundId, type LabModel } from "../../lib/grounds";
 import "./-grounds.css";
 
 export const Route = createFileRoute("/lab/grounds")({
@@ -20,7 +20,30 @@ const shelves = [
     })),
 ].filter(({ grounds }) => grounds.length > 0);
 
+const shortlist = [
+    { slot: "light", grounds: ["paper", "zinc", "zinc-blue", "kraft"] },
+    { slot: "coloured dark", grounds: ["carbon-copy", "aubergine", "espresso", "cobalt"] },
+    { slot: "night", grounds: ["obsidian", "night"] },
+] as const satisfies ReadonlyArray<{ slot: string; grounds: ReadonlyArray<GroundId> }>;
+
 const sampleUrl = (id: GroundId, play = false) => `/lab/sample?ground=${id}&play=${play}`;
+
+function GroundPreview({
+    id, label, frameRef,
+}: {
+    id: GroundId;
+    label: string;
+    frameRef?: (frame: HTMLIFrameElement | null) => void;
+}) {
+    return (
+        <a className="grounds-lab-open no-arrow" href={`/?ground=${id}`} aria-label={`Open ${label} in the portfolio`}>
+            <div className="grounds-lab-preview" inert>
+                <iframe title={`${label} first screen`} loading="lazy" src={sampleUrl(id)} ref={frameRef} />
+            </div>
+            <span className="grounds-lab-name">{label}</span>
+        </a>
+    );
+}
 
 function GroundsLab() {
     const [playing, setPlaying] = useState<GroundId | null>(null);
@@ -40,28 +63,35 @@ function GroundsLab() {
                 <h1>grounds lab</h1>
                 <p>Click a sample to open the full portfolio. Play one to see the pen in motion.</p>
             </header>
+            <div className="grounds-lab-shortlist" aria-label="shortlist">
+                {shortlist.map(({ slot, grounds }) => (
+                    <section key={slot} aria-label={slot}>
+                        <h2>{slot}</h2>
+                        <ul>
+                            {grounds.map((id) => (
+                                <li key={id}><GroundPreview id={id} label={groundById(id).label} /></li>
+                            ))}
+                        </ul>
+                    </section>
+                ))}
+            </div>
+            <h2 className="grounds-lab-all-title">all grounds</h2>
             {shelves.map(({ model, grounds }) => (
                 <ul className="grounds-lab-grid" key={model} aria-label={model}>
                     {grounds.map((ground) => {
                         const live = playing === ground.id;
                         return (
                             <li className="grounds-lab-sample" key={ground.id}>
-                                <a className="grounds-lab-open no-arrow" href={`/?ground=${ground.id}`} aria-label={`Open ${ground.label} in the portfolio`}>
-                                    <div className="grounds-lab-preview" inert>
-                                        <iframe
-                                            title={`${ground.label} first screen`}
-                                            loading="lazy"
-                                            src={sampleUrl(ground.id)}
-                                            ref={(frame) => {
-                                                if (frame) previews.current.set(ground.id, frame);
-                                                else previews.current.delete(ground.id);
-                                            }}
-                                        />
-                                    </div>
-                                    <span className="grounds-lab-name">{ground.label}</span>
-                                </a>
+                                <GroundPreview
+                                    id={ground.id}
+                                    label={ground.label}
+                                    frameRef={(frame) => {
+                                        if (frame) previews.current.set(ground.id, frame);
+                                        else previews.current.delete(ground.id);
+                                    }}
+                                />
                                 <div className="grounds-lab-tools">
-                                    <span>{model}</span>
+                                    <span>{ground.id === "zinc-blue" ? "Zinc ink variant" : model}</span>
                                     <button
                                         type="button"
                                         aria-label={live ? `Hold ${ground.label} still` : `Play ${ground.label}`}

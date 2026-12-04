@@ -687,6 +687,39 @@
   --grain: url('/grain-light.png');
 }
 
+:root[data-ground='zinc-blue'] {
+  color-scheme: light;
+  --bg: oklch(0.885 0.011 235);
+  --surface: oklch(0.84 0.014 235);
+  --ink: oklch(0.31 0.17 264);
+  --ink-2: oklch(0.32 0.095 290);
+  --muted: oklch(0.43 0.055 275);
+  --faint: color-mix(in oklch, var(--ink) 34%, var(--bg));
+  --rasp: oklch(0.52 0.21 356);
+  --rasp-deep: oklch(0.45 0.185 356);
+  --amber: oklch(0.61 0.13 66);
+  --mark: color-mix(in oklch, var(--rasp) 24%, transparent);
+  --lit: var(--ink);
+  --accent: oklch(0.38 0.14 290);
+  --hairline: color-mix(in oklch, var(--ink) 16%, transparent);
+  --footer-bg: oklch(0.23 0.12 290);
+  --footer-ink: oklch(0.92 0.01 235);
+  --footer-link-hover: oklch(0.84 0.095 356);
+  --rule: oklch(0.74 0.022 250);
+  --shadow: oklch(0.28 0.145 290);
+  --on-pen: oklch(0.985 0.008 95);
+  --a1: oklch(0.44 0.095 82);
+  --a2: oklch(0.43 0.08 186);
+  --a3: oklch(0.41 0.13 255);
+  --a4: oklch(0.45 0.115 58);
+  --on-agent: oklch(0.985 0.008 95);
+  --field-1: transparent;
+  --field-2: transparent;
+  --field-3: transparent;
+  --field-4: transparent;
+  --grain: url('/grain-light.png');
+}
+
 /* ------------------------------------------------------------------ */
 /* the look changes as one                                             */
 /* ------------------------------------------------------------------ */

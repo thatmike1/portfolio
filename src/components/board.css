@@ -78,7 +78,8 @@
 }
 
 :root[data-ground='kraft'] .board,
-:root[data-ground='zinc'] .board {
+:root[data-ground='zinc'] .board,
+:root[data-ground='zinc-blue'] .board {
   --tile-l: 0.29;
 }
 
