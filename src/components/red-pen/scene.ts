@@ -122,7 +122,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
     const headline = part("headline");
     const stop = part("stop");
     const comma = part("comma");
-    const probably = part("probably");
+    const closer = part("closer");
     const lede = part("lede");
     const sora = part("sora");
     const questions = part("questions");
@@ -431,10 +431,10 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         sora.dataset.shown = "true";
         if (!reduce) sora.classList.add("is-arriving");
     }
-    function keepProbably() {
-        probably.classList.add("is-kept");
+    function keepCloser() {
+        closer.classList.add("is-kept");
         // on the scene's own clock, so it does not run out behind a hidden tab
-        quiet(sleep(2600).then(() => probably.classList.remove("is-kept")));
+        quiet(sleep(2600).then(() => closer.classList.remove("is-kept")));
     }
 
     /* ───── a draft's life ───── */
@@ -570,7 +570,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
             chip.classList.add(k === index ? "is-pressed" : "is-passed");
         });
         if (line.then === "dog") showSora();
-        if (line.then === "probably") keepProbably();
+        if (line.then === "closer") keepCloser();
         // my own answer is "the one it is on", so only a visitor's answer changes the
         // ground: a pick they made in the switcher a moment ago is never written over
         if (line.then === "ground" && by === "you" && GROUNDS[index]) applyGround(GROUNDS[index].id);
@@ -815,7 +815,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         }
         comma.classList.remove("is-out");
         delete comma.dataset.ink;
-        probably.classList.remove("is-kept");
+        closer.classList.remove("is-kept");
         if (soraWasShown === undefined) delete sora.dataset.shown;
         else sora.dataset.shown = soraWasShown;
         sora.classList.remove("is-arriving");

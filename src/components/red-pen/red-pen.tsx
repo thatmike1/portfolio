@@ -142,7 +142,7 @@ export function RedPen() {
                             ,
                         </span>
                         <span data-rp="lede-comma" aria-hidden="true" /> and i'd rather own the whole slice than half of
-                        it. give me enough time and i'll make anything work. <em data-rp="probably">probably.</em>
+                        it. give me enough time and i'll make anything work. <em data-rp="closer">except printers.</em>
                         <span data-rp="lede-end" aria-hidden="true" />
                     </p>
                     <SoraSpot />

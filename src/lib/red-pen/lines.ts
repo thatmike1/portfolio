@@ -37,8 +37,8 @@ import { FACTS } from "../facts";
  * "dash" swaps my comma for an em dash. each can appear once.
  *
  * `then` makes something happen on the page after the ruling: "dog" brings sora
- * in, "ground" changes the page's ground to the answer, "probably" underlines
- * the last word of my lede.
+ * in, "ground" changes the page's ground to the answer, "closer" underlines
+ * the closing words of my lede.
  *
  * `by` says who wrote the line: "proto" is the 3 dec 2026 prototype, "neon" is
  * gemini neon's batch of the same night (scratch/portfolio-refresh/red-pen-lines-neon.md
@@ -78,7 +78,7 @@ export type QuestionLine = {
     mine: number | "current";
     /** the question as the "ruled so far" list repeats it */
     short: string;
-    then?: "dog" | "ground" | "probably";
+    then?: "dog" | "ground" | "closer";
     /** asked again on later passes; without it a question is asked once a visit */
     again?: boolean;
 };
@@ -133,9 +133,9 @@ export const LINES: ReadonlyArray<Line> = [
     { kind: "draft", on: true, by: "proto", where: "above", look: "plain", draft: "Welcome to my portfolio!", ruling: "they know where they are." },
     {
         kind: "question", on: true, by: "proto",
-        ask: "the lede ends on “probably.” cut it?",
-        answers: ["keep it", "keep it"], mine: 0,
-        short: "“probably.”?", then: "probably",
+        ask: "the lede ends on “except printers.” cut it?",
+        answers: ["keep it", "nobody fixes printers"], mine: 1,
+        short: "“except printers.”?", then: "closer",
     },
     { kind: "draft", on: true, by: "neon", where: "below", look: "bubble", draft: "💬 Hi! I'm Mike's AI assistant!", ruling: "that thing doesn't know me." },
     { kind: "draft", on: true, by: "proto", where: "under", look: "quote", draft: "“a true rockstar.” ★★★★★", ruling: "nobody said this." },
