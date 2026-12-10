@@ -206,6 +206,8 @@ export const SHELVES: Shelf[] = [
 const OCT_2 = "2026-10-02";
 /** the red pen's refresh: beadside, the t3 fork, good cookie, canisee and the model map */
 const DEC_4 = "2026-12-04";
+/** the breakbeat loom after its december rounds: one screen, kits, bass and takes */
+const DEC_10 = "2026-12-10";
 const HIDDEN_ON_PROFILE = "on the github profile, not on the page: mike's call";
 
 export const PROJECTS: Project[] = [
@@ -561,22 +563,34 @@ export const PROJECTS: Project[] = [
             mark: "the snare stays put",
             tail: ".",
         },
-        detail: "a browser instrument for uk garage swing, jungle and the odd idm stutter. pick a feel, swap one written part at a time, cut the end of the loop into 2× and 3× repeats, keep the version you like. the bit i like: nothing is scheduled hit by hit. every change renders the whole two-bar loop to samples and swaps it in at the next loop boundary behind a 4 ms fade, so a busy tab can't make it stumble, and the wav export runs the same renderer the speakers do.",
-        fact: `${FACTS.breakbeat.feels.length} feels, each with ${FACTS.breakbeat.partsPerLane} written kick parts, ${FACTS.breakbeat.partsPerLane} hat parts and ${FACTS.breakbeat.partsPerLane} rim-and-ghost parts: ${FACTS.breakbeat.combinations} combinations a feel, played on ${FACTS.breakbeat.recordings} recordings of one acoustic kit, avl drumkits' black pearl.`,
-        when: `built in a day, 2 oct 2026 · counted ${day(FACTS.breakbeat.readOn)}`,
+        detail: "a browser instrument for uk garage swing, jungle and the odd idm stutter. pick a feel, swap one written part at a time, paint hits, drag the bass line into a new shape, hold a key to stutter or dub-echo the loop, record a take. the bit i like: nothing is scheduled hit by hit. every change renders the whole two-bar loop, drums and bass, to samples and swaps it in at the next loop boundary behind a 4 ms fade, so a busy tab can't make it stumble. takes and the wav export run the same renderer the speakers do, and tests hold beats saved on the live site to the exact same samples.",
+        fact: `${FACTS.breakbeat.feels.length} feels, each with ${FACTS.breakbeat.partsPerLane} written kick, hat and rim-and-ghost parts (${FACTS.breakbeat.combinations} combinations a feel) and ${FACTS.breakbeat.bassLines} bass lines, played on ${FACTS.breakbeat.kits.length} recorded kits from avl drumkits, ${FACTS.breakbeat.recordings} recordings in all.`,
+        when: `built in a day, 2 oct 2026, then reworked into one screen with kits, bass and takes in december · counted ${day(FACTS.breakbeat.readOn)}`,
         use: "public, no account · sound starts only when you press play",
         stack: "vanilla js modules · web audio · no runtime dependencies",
         shots: [
             {
                 image: SHOWCASE_IMAGES.breakbeat,
-                alt: "breakbeat loom playing its fast jungle feel after a build-up and a cut-up: four feel cards, a five-lane preview of kick, snare, hat, rim and ghost with the playhead mid-loop, and the swap buttons under it",
-                caption: "a preset, built up and cut up, caught mid-loop",
-                taken: OCT_2,
+                alt: "breakbeat loom playing its fast jungle feel on the fill loop: the four feels in the top bar, five drum lanes and the bass line on one grid with the playing column lit, the fill's bass turn drawn dashed, and dub echo held on the row of hold-to-play keys",
+                caption: "fast jungle on its fill loop, with dub echo held",
+                taken: DEC_10,
             },
             {
-                image: SHOWCASE_IMAGES["breakbeat-editor"],
-                alt: "breakbeat loom's beat editor: five lanes across two bars of sixteenths, open hats marked o, 2× and 3× cuts on the ghost notes, and the playhead's column lit",
-                caption: "the editor: every hit, the open hats and the cuts",
+                image: SHOWCASE_IMAGES["breakbeat-bass"],
+                alt: "the heavy breaks bass list open over the grid: five written lines, each with a small drawing of its shape, and your line, for one drawn by hand on the bass lane",
+                caption: "a feel's bass lines, each drawn as its shape",
+                taken: DEC_10,
+            },
+            {
+                image: SHOWCASE_IMAGES["breakbeat-take"],
+                alt: "recording a take of bouncy garage on the blonde bop kit: the record button counting bar 6 of 16 with its progress line, the edited beat on the grid and its organ bass line",
+                caption: "recording a 16-bar take on the blonde bop kit",
+                taken: DEC_10,
+            },
+            {
+                image: SHOWCASE_IMAGES["breakbeat-october"],
+                alt: "breakbeat loom as it was on its first day: four feel cards, a five-lane preview of the loop with the playhead mid-loop, and big swap buttons under it, with the editor folded away further down the page",
+                caption: "the first day: a page of cards, the editor folded away",
                 taken: OCT_2,
             },
         ],

@@ -191,15 +191,16 @@ async function fonts() {
 const BREAKBEAT_FEEL = 1;
 
 /**
- * the breakbeat loom: its feels, how many written parts each lane family has, and one
- * feel's groove as written. the site serves its own es modules, so this fetches them,
+ * the breakbeat loom: its feels, how many written parts each lane family has, its
+ * recorded kits, its bass lines, and one feel's groove as written. the site serves its own es modules, so this fetches them,
  * imports them from a scratch folder and reads the numbers off the code that plays
  */
 async function breakbeat() {
     const base = "https://breakbeat.thatmike1.dev/src/";
     const dir = await mkdtemp(join(tmpdir(), "breakbeat-facts-"));
     try {
-        const files = ["pattern.js", "groove-parts.js", "playground.js", "recorded-kit.js"];
+        // pattern.js and recorded-kit.js import bass.js and kits.js, so those come too
+        const files = ["pattern.js", "bass.js", "kits.js", "groove-parts.js", "playground.js", "recorded-kit.js"];
         for (const file of files) {
             const res = await fetch(base + file);
             if (!res.ok) throw new Error(`${base + file}: ${res.status}`);
@@ -209,11 +210,12 @@ async function breakbeat() {
         const { PRESETS, STEPS, TRACKS } = await load("pattern.js");
         const { PARTS } = await load("groove-parts.js");
         const { FEELS } = await load("playground.js");
-        // the kit's file list is private to its module, so read it off the source
-        const kitSource = await readFile(join(dir, "recorded-kit.js"), "utf8");
-        const list = kitSource.match(/const FILES = \[([^\]]*)\]/);
-        if (!list) throw new Error("recorded-kit.js: no FILES list");
-        const recordings = [...list[1].matchAll(/"([^"]+)"/g)].length;
+        const { BASS_LINES } = await load("bass.js");
+        const { KITS } = await load("kits.js");
+        const { kitFiles } = await load("recorded-kit.js");
+        // the kits that play recordings (the original synth has no lanes), and their files
+        const recorded = KITS.filter((kit) => kit.lanes);
+        const recordings = recorded.reduce((sum, kit) => sum + kitFiles(kit).length, 0);
         // a feel's combinations are its written kick, hat and rim+ghost parts, crossed
         const combos = PARTS.map((bank) => {
             const seen = new Set();
@@ -229,7 +231,9 @@ async function breakbeat() {
             feels: FEELS.map((feel, i) => ({ name: feel.name.toLowerCase(), bpm: PRESETS[i].bpm })),
             partsPerLane: Math.min(...PARTS.map((bank) => bank.length)),
             combinations: Math.min(...combos),
+            kits: recorded.map((kit) => kit.label.toLowerCase()),
             recordings,
+            bassLines: Math.min(...BASS_LINES.map((lines) => lines.length)),
             steps: STEPS,
             groove: {
                 feel: FEELS[BREAKBEAT_FEEL].name.toLowerCase(),

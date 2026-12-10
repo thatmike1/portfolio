@@ -39,23 +39,41 @@ export const SHOWCASE_IMAGES = {
         placeholder: "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAAAwAwCdASoYAA4APu1iqk4ppaQiMAgBMB2JaQAAidpPhhAAAP7vuNnf3FopURdumWySaf0swAA=",
         color: "#f4f3f0",
     },
-    // breakbeat-extra-editor-1920x1080-2x.png
-    "breakbeat-editor": {
-        src: "/showcase/breakbeat-editor-2560.webp",
+    // breakbeat-bass.png
+    "breakbeat-bass": {
+        src: "/showcase/breakbeat-bass-2560.webp",
         width: 2560,
         height: 1440,
-        srcSet: "/showcase/breakbeat-editor-480.webp 480w, /showcase/breakbeat-editor-800.webp 800w, /showcase/breakbeat-editor-1200.webp 1200w, /showcase/breakbeat-editor-1600.webp 1600w, /showcase/breakbeat-editor-2000.webp 2000w, /showcase/breakbeat-editor-2560.webp 2560w",
-        placeholder: "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADQAwCdASoYAA4APu1kqk2ppaQiMAgBMB2JZwC/OB5vMhBrDpjHgAAA/uBlBtHq04zLyFNirKo/Nq4U3qn7HeLZyIt81r0zQ2/3+5tl+XXFgAAA",
-        color: "#988e9f",
+        srcSet: "/showcase/breakbeat-bass-480.webp 480w, /showcase/breakbeat-bass-800.webp 800w, /showcase/breakbeat-bass-1200.webp 1200w, /showcase/breakbeat-bass-1600.webp 1600w, /showcase/breakbeat-bass-2000.webp 2000w, /showcase/breakbeat-bass-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAwCdASoYAA4APu1kqU4ppaOiMAgBMB2JZQC06CHe58M/RgIf8yAA+yLmp3hsgquVib6LCFWrilK30D5/RmhOceW2lul76SsLs1cH5zdUwTdi+KgAAA==",
+        color: "#6f6477",
     },
-    // breakbeat-playground-1920x1080-2x.png
+    // breakbeat-october.webp
+    "breakbeat-october": {
+        src: "/showcase/breakbeat-october-2560.webp",
+        width: 2560,
+        height: 1440,
+        srcSet: "/showcase/breakbeat-october-480.webp 480w, /showcase/breakbeat-october-800.webp 800w, /showcase/breakbeat-october-1200.webp 1200w, /showcase/breakbeat-october-1600.webp 1600w, /showcase/breakbeat-october-2000.webp 2000w, /showcase/breakbeat-october-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQBACdASoYAA4APu1qrU8ppiQiMAgBMB2JZwC7ACK3i3Lc2dMz3TtLAAD+5zUPDke1X2QU/MpzAkWEdKphVOtIlIOKQgONjBhctjwG4kLwmMAA",
+        color: "#a096a5",
+    },
+    // breakbeat-take.png
+    "breakbeat-take": {
+        src: "/showcase/breakbeat-take-2560.webp",
+        width: 2560,
+        height: 1440,
+        srcSet: "/showcase/breakbeat-take-480.webp 480w, /showcase/breakbeat-take-800.webp 800w, /showcase/breakbeat-take-1200.webp 1200w, /showcase/breakbeat-take-1600.webp 1600w, /showcase/breakbeat-take-2000.webp 2000w, /showcase/breakbeat-take-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQBACdASoYAA4APu1kqk4ppaQiMAgBMB2JZwC06CHhjwgJPCEhMWoIAAD7IubXBtE9ZJ5HSLRdrsWWPny/WcPZS3besdZwH46SK4n7i62TqAAA",
+        color: "#6f6376",
+    },
+    // breakbeat.png
     breakbeat: {
         src: "/showcase/breakbeat-2560.webp",
         width: 2560,
         height: 1440,
         srcSet: "/showcase/breakbeat-480.webp 480w, /showcase/breakbeat-800.webp 800w, /showcase/breakbeat-1200.webp 1200w, /showcase/breakbeat-1600.webp 1600w, /showcase/breakbeat-2000.webp 2000w, /showcase/breakbeat-2560.webp 2560w",
-        placeholder: "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQBACdASoYAA4APu1mqk2ppaQiMAgBMB2JZwC7AB6XIY0/dKAD3JYgAAD+5z7AWCmz6K7o48aB3yM09gBo+MhG5FVrrFJTJrBxH8E+mIh0v2QoAAA=",
-        color: "#9e94a3",
+        placeholder: "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAwCdASoYAA4APu1kqU4ppaOiMAgBMB2JZQC7ACHhpdNt90GcLfPQAPsi5ojkcZkVhDr3NsPQnxPUXFrZL0WSvi4tWDBGlYJUDw2xCq0KNHsCAAA=",
+        color: "#746979",
     },
     // canisee-look.png
     "canisee-look": {

@@ -1898,7 +1898,7 @@
     "opened": "2026-09-27"
   },
   "breakbeat": {
-    "readOn": "2026-10-02",
+    "readOn": "2026-12-10",
     "feels": [
       {
         "name": "bouncy garage",
@@ -1919,7 +1919,14 @@
     ],
     "partsPerLane": 4,
     "combinations": 64,
-    "recordings": 14,
+    "kits": [
+      "recorded",
+      "red zeppelin",
+      "blonde bop",
+      "percussion"
+    ],
+    "recordings": 57,
+    "bassLines": 5,
     "steps": 32,
     "groove": {
       "feel": "fast jungle",
