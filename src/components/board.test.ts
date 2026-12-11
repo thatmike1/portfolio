@@ -56,7 +56,7 @@ describe("the board", () => {
     });
 
     it("lays each shelf out exactly as the list says, halves in pairs and the rooms gathered", () => {
-        expect(rowIds("the-desk")).toEqual(["beadside", "tally", "t3-code"]);
+        expect(rowIds("the-desk")).toEqual(["beadside", "oneset", "tally", "t3-code"]);
         expect(rowIds("the-choosers")).toEqual(["model-map", "font-tinder+diskzokej"]);
         expect(rowIds("different-itches")).toEqual([
             "nakup",
@@ -107,7 +107,7 @@ describe("the board", () => {
         expect(page).toContain('<span class="shot-stamp">picture · 2 oct 2026</span>');
         // each of the four live windows is stamped live, each toy a miniature
         expect(page.match(/<span class="mini-stamp">live<\/span>/g)).toHaveLength(4);
-        expect(page.match(/<span class="mini-stamp">miniature<\/span>/g)).toHaveLength(3);
+        expect(page.match(/<span class="mini-stamp">miniature<\/span>/g)).toHaveLength(4);
     });
 
     it("shows powder lab's live sand where its picture would be", () => {

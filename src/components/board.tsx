@@ -68,6 +68,18 @@ const TOYS: Record<string, Toy> = {
             </>
         ),
     },
+    oneset: {
+        toy: lazy(() => import("./minis/oneset-mini")),
+        label: "a working miniature of one oneset action reached through four doors",
+        minHeight: "27rem",
+        caption: (
+            <>
+                <b>try it:</b> add something on the page, or through the agent, the terminal or the
+                script. one action, and the stream says which door it came in by. invented
+                list, and every door runs in your browser.
+            </>
+        ),
+    },
     tally: {
         toy: lazy(() => import("./minis/tally-mini")),
         label: "a working miniature of tally's block explanation",

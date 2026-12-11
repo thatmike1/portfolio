@@ -9,7 +9,8 @@
  *
  * sources: the public endpoints a visitor can open (the model map page, diskzokej's
  * /api/radio, font tinder's catalog, github's api for beadside's first issue, the
- * breakbeat loom's own modules as the site serves them) and the local repos for git history (tally, the t3 fork). a source that can't be read
+ * breakbeat loom's own modules as the site serves them, npm for oneset's version) and the local repos for git history
+ * (tally, the t3 fork) and for the apps that run on oneset. a source that can't be read
  * keeps its last value and says so, so a run on a machine without the repos still
  * refreshes the rest. every section carries the date it was read.
  */
@@ -262,7 +263,64 @@ async function beadsideIssue() {
     };
 }
 
-const SOURCES = { tally, t3, radio, models, fonts, beadsideIssue, breakbeat };
+/**
+ * oneset: how many of my apps run on it, read off their code. every package.json under
+ * the roots below that depends on oneset is one app (a package inside an app's folder
+ * counts once, with its app); an app serves its actions through oneset when its code
+ * imports oneset/doors outside its tests, and calls other apps through it when it only
+ * imports the client or remote reader. oneset's own repo and its trial copies are not apps. the page names
+ * only the apps already public on it; the rest stay a number, so no name is written here
+ */
+const ONESET_ROOTS = (process.env.ONESET_ROOTS ?? `${join(homedir(), "git")}:${join(homedir(), "git/ccChat-general/projects")}`).split(":");
+/** folder names the page may say out loud, as it says them */
+const ONESET_PUBLIC = { nakup: "nákup", diskzokej: "diskzokej" };
+
+async function oneset() {
+    const found = execFileSync(
+        "find",
+        [...ONESET_ROOTS, "-maxdepth", "4", "-name", "package.json", "-not", "-path", "*/node_modules/*", "-not", "-path", "*/.git/*"],
+        { encoding: "utf8" },
+    )
+        .split("\n")
+        .filter(Boolean);
+    const apps = new Map();
+    for (const file of found) {
+        const pkg = JSON.parse(await readFile(file, "utf8"));
+        const deps = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
+        if (pkg.name === "oneset" || !deps.oneset) continue;
+        const dir = resolve(file, "..");
+        // oneset's own repo, its trials and its packing test are not apps
+        if (/\/oneset[^/]*(\/|$)/.test(dir.slice(homedir().length))) continue;
+        // a package inside another app's folder (a web/ or server/ half) is that app
+        // the deepest root it sits under, so a project folder is not counted as its parent repo
+        const root = ONESET_ROOTS.map((r) => resolve(r))
+            .sort((a, b) => b.length - a.length)
+            .find((r) => dir.startsWith(`${r}/`));
+        const app = dir.slice(root.length + 1).split("/")[0];
+        const code = execFileSync(
+            "grep",
+            ["-rhoE", "--include=*.js", "--include=*.mjs", "--include=*.ts", "--include=*.tsx", "--exclude-dir=node_modules", "--exclude-dir=dist", "--exclude-dir=vendor", "--exclude-dir=test", "--exclude-dir=tests", "--exclude=*.test.*", "from [\"']oneset(/[a-z]+)?[\"']", join(root, app)],
+            { encoding: "utf8" },
+        );
+        const serves = code.includes("oneset/doors");
+        const seen = apps.get(app) ?? { serves: false };
+        apps.set(app, { serves: seen.serves || serves });
+    }
+    // a machine without the repos finds none; keep the last count rather than write a zero
+    if (!apps.size) throw new Error("found no app on oneset; are the repos on this machine?");
+    const latest = await json("https://registry.npmjs.org/oneset/latest");
+    const names = [...apps.keys()];
+    return {
+        readOn: today(),
+        version: latest.version,
+        apps: apps.size,
+        serving: names.filter((n) => apps.get(n).serves).length,
+        calling: names.filter((n) => !apps.get(n).serves).length,
+        named: names.filter((n) => n in ONESET_PUBLIC && apps.get(n).serves).map((n) => ONESET_PUBLIC[n]).sort(),
+    };
+}
+
+const SOURCES = { tally, t3, radio, models, fonts, beadsideIssue, breakbeat, oneset };
 
 async function main() {
     const wanted = process.argv.slice(2);

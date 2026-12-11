@@ -165,6 +165,24 @@ export const SHOWCASE_IMAGES = {
         placeholder: "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAADwBACdASoYADQAPu1wr1GppqQjqAlZMB2JYwDLaAtJ2uUerQ3hCqEgj8bZG9FYwsQA05/WGbrshPHcHQi2ttXvXEuDbnv7QMeXD3OH2DMHx5z6BmsrxXZb0ApaqMsjjyPTZFYljkipqvVWYNmxWKMCvGIolZZRDSjmKBYo3iMqyWAWFT4z1HTiO+Bm5Mxl1i5eUaPrG6IsayY1kBXkOXc0scyy5bCpK8ORekSc5QAAAA==",
         color: "#ede9de",
     },
+    // oneset-page.png
+    "oneset-page": {
+        src: "/showcase/oneset-page-1132.webp",
+        width: 1132,
+        height: 896,
+        srcSet: "/showcase/oneset-page-480.webp 480w, /showcase/oneset-page-800.webp 800w, /showcase/oneset-page-1132.webp 1132w",
+        placeholder: "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAwAwCdASoYABMAPu1iqU2ppaOiMAgBMB2JaQDE2Cm7a+K4AP7wmA/lD2+t8tXIFEgsjft8Mu/U9551DfcAAA==",
+        color: "#f6f4ee",
+    },
+    // oneset-setup.png
+    "oneset-setup": {
+        src: "/showcase/oneset-setup-2065.webp",
+        width: 2065,
+        height: 1866,
+        srcSet: "/showcase/oneset-setup-480.webp 480w, /showcase/oneset-setup-800.webp 800w, /showcase/oneset-setup-1200.webp 1200w, /showcase/oneset-setup-1600.webp 1600w, /showcase/oneset-setup-2065.webp 2065w",
+        placeholder: "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAABwAwCdASoYABYAPu1wsFKppiSjqAgBMB2JaQAAP8CtXpNxyAAA/vB/3saHIV6H8XJhMAAAAAA=",
+        color: "#f7f7f7",
+    },
     // t3-switcher.png
     "t3-switcher": {
         src: "/showcase/t3-switcher-2560.webp",

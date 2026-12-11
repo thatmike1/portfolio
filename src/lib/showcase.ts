@@ -174,13 +174,13 @@ export const SHELVES: Shelf[] = [
     {
         id: "the-desk",
         label: "the desk",
-        count: "3 tools · used daily",
+        count: "4 · three open all day, one underneath",
         lede: {
-            lead: "three tools for working with a pile of agents, and ",
-            mark: "all three are open",
-            tail: " on my screen every day.",
+            lead: "three tools i keep open all day for working with a pile of agents, and ",
+            mark: "the library that lets them into my apps",
+            tail: ".",
         },
-        sub: "beadside and tally are open source, and the t3 fork has a showcase you can click through before you download it.",
+        sub: "beadside, tally and oneset are open source, and the t3 fork has a showcase you can click through before you download it.",
     },
     {
         id: "the-choosers",
@@ -208,7 +208,22 @@ const OCT_2 = "2026-10-02";
 const DEC_4 = "2026-12-04";
 /** the breakbeat loom after its december rounds: one screen, kits, bass and takes */
 const DEC_10 = "2026-12-10";
+/** oneset's first shots */
+const DEC_11 = "2026-12-11";
 const HIDDEN_ON_PROFILE = "on the github profile, not on the page: mike's call";
+
+/** how many of my apps run on oneset, said from the facts file so the number is never typed */
+function onesetFact(): string {
+    const { apps, serving, calling, named } = FACTS.oneset;
+    const some = named.length ? `, ${named.join(" and ")} among them` : "";
+    const rest =
+        calling === 1
+            ? ", and one more, my chatgpt connector, reaches some of them through its client"
+            : calling > 1
+              ? `, and ${calling} more reach some of them through its client`
+              : "";
+    return `${apps} of my apps run on it. ${serving} serve their actions through its doors${some}${rest}.`;
+}
 
 export const PROJECTS: Project[] = [
     // the desk
@@ -266,6 +281,51 @@ export const PROJECTS: Project[] = [
             text: "is where i read my agents' backlog and talk back. a local board over beads: find a thing, read what happened, leave a note the next session reads first. it stays live without twitching on every write, because the page only hears \"changed\" when a hash of the store's export actually moves.",
         },
         hire: { list: "picks", order: 10 },
+    },
+    {
+        id: "oneset",
+        name: "oneset",
+        state: "live",
+        shown: true,
+        place: { shelf: "the-desk", size: "wide", order: 15 },
+        hue: 195,
+        window: "picture",
+        invented: "the shopping list in the shots and the toy. the shots are a throwaway app on the real library; the toy's doors run in your browser, with no server and no agent behind them",
+        source: "https://github.com/thatmike1/oneset",
+        reach: "source",
+        purpose: "one action, every way in",
+        summary: "i write an action once, and the page, my agents and my scripts all reach that one.",
+        line: { lead: "i write an action once, and ", mark: "chatgpt can add oat milk", tail: " to our shopping list." },
+        detail: "a small node library: i define an action once with a zod schema, and one mount on the app's own http server serves it to the page with a live change stream, as an http api with an openapi document, an mcp server, a cli you download from the app and a claude code skill, plus a /setup page with the lines to paste. the bit i like: the mcp door is written by hand, the official sdk is only a dev dependency, and the tests run it side by side with the sdk's own server so the two have to answer alike. it came out of the workspace my business partner and i share with our agents.",
+        fact: onesetFact(),
+        when: `since ${day("2026-11-17")} · ${FACTS.oneset.version} on npm · counted ${day(FACTS.oneset.readOn)}`,
+        use: `${FACTS.oneset.apps} of my apps run on it · open source, on npm`,
+        stack: "typescript · node:http · zod · mcp · server-sent events",
+        shots: [
+            {
+                image: SHOWCASE_IMAGES["oneset-setup"],
+                alt: "the setup page oneset generates for an invented shopping list app called groceries: the line that adds its mcp server to claude code, the same server as json for other clients, the curl line that downloads its cli, the one that saves its claude code skill, and where its openapi document lives",
+                caption: "the /setup page it writes for an app · invented groceries",
+                taken: DEC_11,
+            },
+            {
+                image: SHOWCASE_IMAGES["oneset-page"],
+                alt: "the invented groceries app's own page: rye bread, eggs and lemons added over http, oat milk added through mcp, and under the list the change event the page just heard, action item.add, door mcp",
+                caption: "the page hears an agent add oat milk through mcp",
+                taken: DEC_11,
+            },
+        ],
+        links: [
+            { href: "https://github.com/thatmike1/oneset", label: "see the source" },
+            { href: "https://www.npmjs.com/package/oneset", label: "on npm" },
+        ],
+        profile: {
+            section: "desk",
+            order: 10,
+            text: "lets a node app write each action once. the page, an http api, an mcp server, a cli and a claude code skill all serve that one definition, so a person and their agent reach the same thing. it's the core of the workspace my business partner and i share with our agents, pulled out as a library. mit, [on npm](https://www.npmjs.com/package/oneset).",
+        },
+        hire: { list: "picks", order: 15 },
+        note: "the count is read off the apps' own code by `pnpm run facts oneset` on the desktop, where the repos are. only apps already public on the page are named; the rest stay a number",
     },
     {
         id: "tally",
@@ -772,24 +832,6 @@ export const PROJECTS: Project[] = [
         shots: [],
         links: [],
         note: "live since 3 dec 2026. needs a line, a detail, pictures and a place before it can be shown",
-    },
-    {
-        id: "oneset",
-        name: "oneset",
-        state: "live",
-        shown: false,
-        hiddenBecause: HIDDEN_ON_PROFILE,
-        hue: 165,
-        window: "picture",
-        source: "https://github.com/thatmike1/oneset",
-        reach: "source",
-        shots: [],
-        links: [],
-        profile: {
-            section: "desk",
-            order: 10,
-            text: "lets a node app write each action once. the page, an http api, an mcp server, a cli and a claude code skill all serve that one definition, so a person and their agent reach the same thing. it's the core of the workspace my business partner and i share with our agents, pulled out as a library. mit, [on npm](https://www.npmjs.com/package/oneset).",
-        },
     },
     {
         id: "nexiflow",
