@@ -176,6 +176,7 @@ function Links({ project }: { project: ShowcaseProject }) {
  * spreads across the board below that
  */
 const SIZES = {
+    setup: "(min-width: 1840px) 20vw, (min-width: 900px) min(45vw, 36rem), calc(100vw - 2.5rem)",
     wide: "(min-width: 1840px) 70vw, (min-width: 900px) 64vw, calc(100vw - 2.5rem)",
     full: "(min-width: 1840px) 94vw, (min-width: 900px) 64vw, calc(100vw - 2.5rem)",
     half: "(min-width: 1200px) 46vw, (min-width: 900px) 94vw, calc(100vw - 2.5rem)",
@@ -267,10 +268,13 @@ function Tile({
     const lead = project.shots[leadIndex];
     const play = toy ?? live;
     const plays = Boolean(play) && Boolean(lead);
+    const setup = project.id === "oneset";
+    const size = setup ? "setup" : variant === "wide" && !plays ? "plain" : variant;
     const classes = [
         "tile",
         `tile--${variant}`,
         plays ? "tile--toy" : variant === "wide" ? "tile--plain" : "",
+        setup ? "tile--setup" : "",
         project.progress ? "tile--progress" : "",
     ].filter(Boolean);
     return (
@@ -314,7 +318,7 @@ function Tile({
                         className="tile-shot"
                         shots={project.shots}
                         index={leadIndex}
-                        sizes={variant === "wide" && !plays ? SIZES.plain : SIZES[variant]}
+                        sizes={SIZES[size]}
                         priority={priority}
                         stamp={pictureStamp(lead)}
                     />

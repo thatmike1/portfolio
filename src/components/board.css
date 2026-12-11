@@ -1273,6 +1273,54 @@
   }
 }
 
+/* the setup sheet is nearly square. keep it beside the instructions and give
+   the working example the largest share of the row */
+@media (min-width: 900px) {
+  .tile--wide.tile--setup {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'head shot'
+      'detail shot'
+      'notes shot'
+      'toy toy';
+    grid-template-rows: auto auto 1fr auto;
+  }
+
+  .tile--setup.tile--toy .tile-notes {
+    border-left: 0;
+    padding-top: 1.25rem;
+  }
+
+  .tile--setup.tile--toy .tile-shot {
+    padding-bottom: var(--bottom);
+    display: grid;
+    grid-template-columns: minmax(0, 36rem);
+    justify-content: center;
+    align-content: center;
+  }
+
+  .tile--setup.tile--toy .tile-play {
+    border-left: 0;
+  }
+}
+
+@media (min-width: 1840px) {
+  .tile--wide.tile--setup {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 2.25fr);
+    grid-template-areas:
+      'head shot toy'
+      'detail shot toy'
+      'notes shot toy';
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .tile--setup.tile--toy:not(.tile--progress) .tile-play {
+    align-content: center;
+    border-top: 0;
+    border-left: 1px solid var(--hairline);
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* the sign-off as the width changes                                   */
 /* ------------------------------------------------------------------ */

@@ -181,6 +181,11 @@
   animation: os-land 260ms var(--ease-out) both;
 }
 
+.os-list li.is-new:last-child {
+  background: color-mix(in oklch, var(--rasp-deep) 13%, transparent);
+  font-weight: 650;
+}
+
 @keyframes os-land {
   from {
     opacity: 0;
@@ -322,9 +327,7 @@
   font-family: var(--font-mono);
   font-size: 0.62rem;
   color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   animation: os-swap 200ms var(--ease-out) both;
 }
 
@@ -409,8 +412,34 @@
     display: none;
   }
 
+  .os-stream {
+    grid-template-areas:
+      'head reset'
+      'event event';
+  }
+
+  .os-stream .os-head {
+    display: grid;
+    gap: 0.1rem;
+  }
+
   .os-stream .os-wire {
-    display: inline;
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .os-reset {
+    min-height: 44px;
+  }
+
+  .os-event {
+    min-height: 4lh;
+  }
+
+  .os-note {
+    display: block;
+    color: var(--rasp-deep);
   }
 }
 
