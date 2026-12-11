@@ -2119,5 +2119,16 @@
         }
       ]
     }
+  },
+  "oneset": {
+    "readOn": "2026-12-11",
+    "version": "0.2.0",
+    "apps": 9,
+    "serving": 8,
+    "calling": 1,
+    "named": [
+      "diskzokej",
+      "nákup"
+    ]
   }
 }

@@ -148,6 +148,7 @@ describe("/hire", () => {
     it("leads with the tools first and the product last", () => {
         expect(HIRE_PICKS.map((project) => project.id)).toEqual([
             "beadside",
+            "oneset",
             "tally",
             "font-tinder",
             "t3-code",
