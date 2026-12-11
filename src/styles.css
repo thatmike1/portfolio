@@ -319,7 +319,7 @@ a:hover {
 
 /* the ring softens its corners only on text links; anything with a shape of its
    own — the pills, the screenshot frames — keeps that shape while focused */
-a:focus-visible {
+:where(a):focus-visible {
   border-radius: 2px;
 }
 
