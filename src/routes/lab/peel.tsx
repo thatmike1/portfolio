@@ -75,16 +75,14 @@ function Page() {
 
             {flap ? <div className="peel-flap" aria-hidden="true" /> : null}
 
-            <div className="peel-toggles">
-                <button
-                    type="button"
-                    className="peel-toggle"
-                    onClick={() => setFlap((v) => !v)}
-                    aria-pressed={flap}
-                >
-                    flap {flap ? "on" : "off"}
-                </button>
-            </div>
+            <button
+                type="button"
+                className="wx-toggle"
+                onClick={() => setFlap((v) => !v)}
+                aria-pressed={flap}
+            >
+                flap {flap ? "on" : "off"}
+            </button>
         </div>
     );
 }

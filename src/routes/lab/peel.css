@@ -129,6 +129,7 @@
     .peel .sky-look {
         position: absolute;
         display: inline-flex;
+        padding-inline: 0.35rem;
         white-space: nowrap;
     }
 
@@ -229,28 +230,6 @@
             transparent 0
         );
     }
-}
-
-/* prototype chrome, not part of the idea */
-.peel-toggles {
-    position: fixed;
-    z-index: 5;
-    left: 50%;
-    bottom: 1rem;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 0.4rem;
-}
-
-.peel-toggle {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--ink);
-    background: var(--bg);
-    border: 1px solid var(--hairline);
-    border-radius: 999px;
-    padding: 0.35rem 0.75rem;
-    cursor: pointer;
 }
 
 /* regenerate the polygons with (N, step right, step down), the one here being

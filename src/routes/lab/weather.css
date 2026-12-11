@@ -3,6 +3,7 @@
    and the site's own styles; this file only owns the overlay and the tail */
 
 .wx {
+    position: relative;
     min-height: 100vh;
 }
 
@@ -13,12 +14,12 @@
 .wx-words::before {
     content: "";
     position: absolute;
-    inset: -2rem -6rem -4rem -6rem;
+    inset: -2rem -10rem -9rem -6rem;
     background: radial-gradient(
-        120% 100% at 20% 30%,
-        rgb(8 12 24 / 0.62),
-        rgb(8 12 24 / 0.28) 45%,
-        transparent 72%
+        84% 66% at 16% 34%,
+        rgb(8 12 24 / 0.76),
+        rgb(8 12 24 / 0.62) 57%,
+        transparent 100%
     );
     pointer-events: none;
     z-index: -1;
@@ -28,8 +29,8 @@
     position: absolute;
     isolation: isolate;
     z-index: 2;
-    top: clamp(1.5rem, 4vh, 3rem);
-    left: clamp(1.25rem, 4vw, 3.5rem);
+    top: 1.25rem;
+    left: 1.25rem;
     max-width: 34ch;
     pointer-events: none;
     color: #fdfcfa;
@@ -39,6 +40,8 @@
 }
 
 .wx-crumb {
+    margin-left: 3rem;
+    line-height: 2rem;
     font-family: "Martian Mono Variable", monospace;
     font-size: 0.72rem;
     letter-spacing: 0.02em;
@@ -48,7 +51,8 @@
 .wx-crumb a {
     color: #fdfcfa;
     text-decoration: none;
-    opacity: 0.75;
+    opacity: 0.92;
+    transition: opacity 160ms var(--ease-out);
 }
 
 .wx-crumb a:hover {
@@ -69,7 +73,6 @@
     font-size: 0.95rem;
     line-height: 1.6;
     text-wrap: pretty;
-    opacity: 0.86;
 }
 
 /* where the canvas ends: the same ground continues, so the falls run off the
@@ -105,13 +108,13 @@
     color: var(--ink);
 }
 
-/* prototype chrome, not part of the idea */
+/* keep the switch on the sky it changes and clear of the links below */
 .wx-toggle {
-    position: fixed;
+    position: absolute;
     z-index: 5;
-    left: 50%;
-    bottom: 1rem;
-    transform: translateX(-50%);
+    left: 10rem;
+    top: 1.25rem;
+    min-height: 2rem;
     font-family: var(--font-mono);
     font-size: 0.7rem;
     color: var(--ink);
@@ -120,4 +123,23 @@
     border-radius: 999px;
     padding: 0.35rem 0.75rem;
     cursor: pointer;
+    transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+
+.wx-toggle:is(:hover, :focus-visible) {
+    border-color: var(--rasp);
+    color: var(--rasp-deep);
+}
+
+@media (max-width: 720px) {
+    .wx-words {
+        top: 0.75rem;
+    }
+
+    .wx-toggle {
+        left: auto;
+        right: 0.75rem;
+        top: 3.5rem;
+        min-height: 44px;
+    }
 }
