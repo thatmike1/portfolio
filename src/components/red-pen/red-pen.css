@@ -67,10 +67,11 @@
   padding: 0.5rem 0.6rem;
   cursor: pointer;
   border-bottom: 2px solid transparent;
+  transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
   white-space: nowrap;
 }
 
-.rp-grounds button:hover {
+.rp-grounds button:is(:hover, :focus-visible) {
   color: var(--ink);
 }
 
@@ -985,6 +986,42 @@
 
   .rp-questions {
     min-height: 6.6rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .rp-bar {
+    display: block;
+    padding-bottom: 0.25rem;
+  }
+
+  .rp-dateline {
+    min-height: 1lh;
+  }
+
+  .rp-grounds button {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  /* leave a line for the pen between a two-line tagline and the paragraph */
+  .rp-slot-b {
+    padding-top: 1.65rem;
+    height: 6.4rem;
+  }
+
+  /* a ruling can be longer than either side of the cursor */
+  .rp-caret .rp-flag {
+    left: 0;
+    right: auto;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    white-space: normal;
+    translate: clamp(0.5rem - var(--pen-x), var(--side, 0%), 100vw - var(--pen-x) - 100% - 1.5rem) 0;
+  }
+
+  .rp-caret.is-flipped .rp-flag {
+    --side: -100%;
   }
 }
 

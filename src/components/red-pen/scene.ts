@@ -18,7 +18,7 @@ import type { DraftLine, Line, QuestionLine, Where } from "../../lib/red-pen/lin
 type Stopped = { stopped: true };
 const STOPPED: Stopped = { stopped: true };
 
-type Rect = { x: number; y: number; h: number };
+type Rect = { x: number; y: number; h: number; flagTop?: number };
 type Target = () => Rect | null;
 
 type Caret = {
@@ -230,7 +230,9 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
             const rects = node.getClientRects();
             const r = rects.length ? rects[rects.length - 1] : node.getBoundingClientRect();
             if (!r.height) return null;
-            return { x: r.right, y: r.top, h: r.height };
+            // keep a wrapped draft's tag above the paragraph, not on the previous line
+            const flagTop = lede.contains(node) ? lede.getBoundingClientRect().top : undefined;
+            return { x: r.right, y: r.top, h: r.height, flagTop };
         };
     function place(caret: Caret, glide: boolean) {
         const r = caret.target?.();
@@ -238,6 +240,9 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         const frame = root.getBoundingClientRect();
         const x = Math.round(r.x - frame.left);
         const y = Math.round(r.y - frame.top);
+        caret.flag.style.setProperty("--pen-x", `${x}px`);
+        caret.flag.style.bottom =
+            r.flagTop === undefined ? "" : `calc(100% + ${Math.round(r.y - r.flagTop)}px)`;
         caret.el.classList.toggle("is-typing", !glide);
         caret.el.style.setProperty("--h", `${Math.round(r.h)}px`);
         caret.el.style.transform = `translate(${x}px,${y}px)`;
