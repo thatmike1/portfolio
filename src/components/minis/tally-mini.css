@@ -227,6 +227,7 @@
 }
 
 .tally-session-title {
+  transition: color 160ms var(--ease-out);
   font-weight: 650;
   font-size: 0.92rem;
 }
@@ -248,4 +249,44 @@
 .tally-session[aria-pressed='true'] .tally-session-title,
 .tally-session:hover .tally-session-title {
   color: var(--rasp-deep);
+}
+
+/* the running sessions can take several lines. keep the graph under the
+   pointer while the readout changes, even when three names share a sample */
+@container (max-width: 60rem) {
+  .tally-head {
+    align-items: center;
+    row-gap: 0.65rem;
+  }
+
+  .tally-say {
+    display: contents;
+  }
+
+  .tally-forecast {
+    grid-column: 1 / -1;
+    min-height: 3lh;
+  }
+}
+
+@container (max-width: 38rem) {
+  .tally-forecast {
+    min-height: 4lh;
+  }
+}
+
+@container (max-width: 26rem) {
+  .tally-big {
+    font-size: 3.2rem;
+  }
+
+  .tally-forecast {
+    font-size: 0.875rem;
+  }
+}
+
+@container (max-width: 19rem) {
+  .tally-forecast {
+    min-height: 5lh;
+  }
 }
