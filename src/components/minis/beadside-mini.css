@@ -364,7 +364,11 @@
   background: var(--ink);
   color: var(--bg);
   cursor: pointer;
-  transition: transform 120ms var(--ease-out);
+  transition: transform 120ms var(--ease-out), opacity 160ms var(--ease-out);
+}
+
+.bs-send:hover:not(:disabled) {
+  opacity: 0.86;
 }
 
 .bs-send:disabled {
@@ -387,11 +391,32 @@
 /* too narrow for two panes: the index folds to its count line */
 @container (max-width: 34rem) {
   .bs-mini {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    /* keep the composer’s space while the next session reads the note */
+    min-height: 41rem;
   }
 
   .bs-index {
     padding-bottom: 0.7rem;
+  }
+
+  .bs-reset {
+    min-height: 44px;
+    margin-block: -0.5rem;
+  }
+
+  .bs-quick {
+    display: grid;
+  }
+
+  .bs-quick button,
+  .bs-send {
+    min-height: 44px;
+  }
+
+  .bs-write textarea {
+    min-height: calc(3lh + 0.9rem + 2px);
   }
 
   .bs-index .bs-section {
