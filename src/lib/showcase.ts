@@ -747,7 +747,7 @@ export const PROJECTS: Project[] = [
         stack: "typescript · canvas",
         when: "december 2026",
         shots: [],
-        links: [{ href: "https://posable.thatmike1.dev/", label: "explore posable" }],
+        links: [{ href: "https://posable.thatmike1.dev/", label: "explore posable" }, { href: "https://github.com/thatmike1/posable", label: "the source" }],
     },
     {
         id: "ssscribe",
