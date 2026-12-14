@@ -116,7 +116,7 @@ describe("the project list", () => {
 
     it("marks the projects that get a live window", () => {
         const live = PROJECTS.filter((p) => p.window === "live").map((p) => p.id);
-        expect(live.sort()).toEqual(["breakbeat", "diskzokej", "model-map", "powder-lab"]);
+        expect(live.sort()).toEqual(["breakbeat", "diskzokej", "model-map", "posable", "powder-lab"]);
     });
 
     it("says what is invented wherever the real thing is private", () => {

@@ -453,7 +453,34 @@
   border-top: 1px solid var(--hairline);
 }
 
-/* a live window standing in for the picture (powder lab's sand) */
+/* reserve the same space before and after the dancers arrive */
+#posable .mini {
+  container-type: inline-size;
+  --dance-max: clamp(420px, 25vw, 600px);
+  --dance-ink: var(--ink);
+  --dance-fill: var(--rasp);
+  --dance-label: var(--on-pen);
+  text-transform: lowercase;
+}
+
+#posable .mini-caption {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+@media (min-width: 1200px) {
+  #posable {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+    align-items: center;
+  }
+
+  #posable .tile-head {
+    padding-top: 0;
+  }
+}
+
+/* a live window standing in for the picture */
 .tile-shot.tile-window .mini-stage {
   overflow: hidden;
 }

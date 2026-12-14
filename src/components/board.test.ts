@@ -62,6 +62,7 @@ describe("the board", () => {
             "nakup",
             "canisee+breakbeat",
             "good-cookie+powder-lab",
+            "posable",
             "rooms(ssscribe,reader,on-task,cc-bench,aw-watcher-git)",
         ]);
     });
@@ -105,8 +106,8 @@ describe("the board", () => {
         // every leading screenshot says it is a picture, and the day it was taken
         expect(page).toContain('<span class="shot-stamp">picture · 4 dec 2026</span>');
         expect(page).toContain('<span class="shot-stamp">picture · 2 oct 2026</span>');
-        // each of the four live windows is stamped live, each toy a miniature
-        expect(page.match(/<span class="mini-stamp">live<\/span>/g)).toHaveLength(4);
+        // each of the five live windows is stamped live, each toy a miniature
+        expect(page.match(/<span class="mini-stamp">live<\/span>/g)).toHaveLength(5);
         expect(page.match(/<span class="mini-stamp">miniature<\/span>/g)).toHaveLength(4);
     });
 

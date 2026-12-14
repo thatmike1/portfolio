@@ -10,6 +10,7 @@ import type { ComponentType, LazyExoticComponent, ReactNode } from "react";
  *
  * - diskzokej: the radio's real dial right now, through /api/dial. no sound
  * - breakbeat: the loom's fast jungle, playable; sound only on a press
+ * - posable: the stretching figure, with two partners and a pose to change
  * - powder-lab: the falling-sand world, boxed, spelling "sand"
  * - model-map: the frontier miniature, live through /api/model-map
  */
@@ -23,7 +24,7 @@ export type LiveWindow = {
     caption: ReactNode;
 };
 
-export const WINDOWS: Record<"diskzokej" | "breakbeat" | "powder-lab" | "model-map", LiveWindow> = {
+export const WINDOWS: Record<"diskzokej" | "breakbeat" | "posable" | "powder-lab" | "model-map", LiveWindow> = {
     diskzokej: {
         toy: lazy(() => import("./dial-window")),
         label: "a live window into diskzokej's dial: its lanes and stations right now, with a needle to move",
@@ -43,6 +44,16 @@ export const WINDOWS: Record<"diskzokej" | "breakbeat" | "powder-lab" | "model-m
             <>
                 <b>try it:</b> press play for the loom's fast jungle, rendered by its own code. nothing
                 plays until you press, and stop is right there the whole time.
+            </>
+        ),
+    },
+    posable: {
+        toy: lazy(() => import("./posable-window")),
+        label: "three figures dancing a move you give them",
+        minHeight: "calc(clamp(235px, 58cqi, var(--dance-max)) + 56px)",
+        caption: (
+            <>
+                <b>drag or tap</b> a hand, then press dance. drag the stage to turn them.
             </>
         ),
     },
