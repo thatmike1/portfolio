@@ -16,7 +16,7 @@ the tools i run a pile of agents with, open on my screen every day.
 #### out in the world
 
 - **[nexiflow](https://nexiflow.cz)** lets a business set up a support chatbot that answers from its own knowledge base and e-shop data and hands off to human operators. my partner owns the product and the customers, i lead the engineering. i started with a whole-repo audit that found the launch blockers, fixed them and took over: next.js, supabase with row-level security, the ai provider layer, backups, releases. the repo is private.
-- **tapeline size chart** is a shopify app i built solo. merchants build size charts in the admin and shoppers get a size-guide popup on the product page. in app store review.
+- **tapeline size chart** is a shopify app i built solo. merchants build size charts in the admin and shoppers get a size-guide popup on the product page. shopify approved it.
 - **[36 data actors on the apify store](https://apify.com/thatmike1)**: pay-per-event scrapers for sports results, betting odds, tech-stack detection and a batch of public-data watchers. most came out of an actor factory i set up: a template repo, agent builds, live-api tests, me reviewing and publishing.
 - **[good cookie](https://goodcookie.app/)** sells privacy pages and a consent banner for $29 once, then you host them yourself. the banner catches scripts injected after load at appendChild and keeps them inert until consent.
 

@@ -886,7 +886,7 @@ export const PROJECTS: Project[] = [
             section: "world",
             order: 20,
             href: null,
-            text: "is a shopify app i built solo. merchants build size charts in the admin and shoppers get a size-guide popup on the product page. in app store review.",
+            text: "is a shopify app i built solo. merchants build size charts in the admin and shoppers get a size-guide popup on the product page. shopify approved it.",
         },
         note: "coming until the shopify app store lists it",
     },
