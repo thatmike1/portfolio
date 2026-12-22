@@ -108,7 +108,7 @@ export const LINES: ReadonlyArray<Line> = [
     { kind: "draft", on: true, by: "neon", where: "below", look: "badge", draft: "Built with OpenAI Sora", ruling: "sora is my dog. and the font.", then: "dog" },
     {
         kind: "draft", on: true, by: "proto", where: "lede-comma", act: "dash",
-        draft: " —", quoted: "underneath — and", ruling: "a comma is fine.",
+        draft: " —", quoted: "dog — and", ruling: "a comma is fine.",
     },
     {
         kind: "question", on: true, by: "proto",

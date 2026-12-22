@@ -50,7 +50,7 @@ describe("the first screen as rendered", () => {
         expect(h1?.textContent).toBe("i make stuff.");
         const lede = container.querySelector(".rp-lede")?.textContent ?? "";
         expect(lede).toContain("i'm mike, a full-stack product engineer in czechia.");
-        expect(lede).toContain("node underneath, and i'd rather own the whole slice");
+        expect(lede).toContain("the odd singing dog, and i'd rather own the whole slice");
         expect(lede.trim().endsWith("except printers.")).toBe(true);
         const doors = [...container.querySelectorAll(".rp-doors a")].map((a) => a.getAttribute("href"));
         expect(doors).toEqual(["/hire", "mailto:misa.psencik@gmail.com"]);

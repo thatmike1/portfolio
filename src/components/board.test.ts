@@ -82,6 +82,16 @@ describe("the board", () => {
         }
     });
 
+    it("makes the mark in a block's corner a way in, unless the project stays at home", () => {
+        const page = html();
+        for (const project of SHOWN.filter((p) => !["room", "archive"].includes(p.place!.size))) {
+            const head = page.match(new RegExp(`id="name-${project.id}"[\\s\\S]*?</h[23]>`))?.[0] ?? "";
+            const href = project.reach === "source" ? project.source : project.address;
+            if (project.reach === "private") expect(head, project.id).not.toContain("<a");
+            else expect(head, project.id).toContain(`href="${href}"`);
+        }
+    });
+
     it("moves a tile when its order changes, with no jsx touched", () => {
         const font = PROJECTS.find((p) => p.id === "font-tinder")!;
         const before = font.place!;
