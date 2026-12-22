@@ -9,8 +9,9 @@
  *
  * sources: the public endpoints a visitor can open (the model map page, diskzokej's
  * /api/radio, font tinder's catalog, github's api for beadside's first issue, the
- * breakbeat loom's own modules as the site serves them, npm for oneset's version) and the local repos for git history
- * (tally, the t3 fork) and for the apps that run on oneset. a source that can't be read
+ * breakbeat loom's own modules as the site serves them, npm for oneset's version, the
+ * apify store for my actors and their prices) and the local repos for git history
+ * (tally, the t3 fork), for the apps that run on oneset and for barkestra's score. a source that can't be read
  * keeps its last value and says so, so a run on a machine without the repos still
  * refreshes the rest. every section carries the date it was read.
  */
@@ -320,7 +321,40 @@ async function oneset() {
     };
 }
 
-const SOURCES = { tally, t3, radio, models, fonts, beadsideIssue, breakbeat, oneset };
+/** barkestra's score for the song in the clip on the page: deck the halls, as the dog sings it */
+const BARKESTRA_SONG =
+    process.env.BARKESTRA_SONG ?? join(homedir(), "git/ccChat-general/projects/barkestra/songs/deck.py");
+
+/**
+ * barkestra: every note the dog sings in the clip, as [pitch, beat]. the score writes
+ * one verse and sings it twice, the second a whole tone up, so this reads the verse and
+ * the line that repeats it, and refuses a score that is no longer built that way
+ */
+async function barkestra() {
+    const source = await readFile(BARKESTRA_SONG, "utf8");
+    const verse = source.match(/^LINE = \(\n([\s\S]*?)^\)/m)?.[1];
+    const repeat = "SONG = [(at(16 * v + t), n + 2 * v) for v in range(2) for t, n in LINE]";
+    if (!verse || !source.includes(repeat)) throw new Error("barkestra's score is written another way now");
+    const line = [...verse.matchAll(/\(([\d.]+), (\d+)\)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    const notes = [0, 1].flatMap((v) => line.map(([beat, pitch]) => [pitch + 2 * v, beat + 16 * v]));
+    return { readOn: today(), song: "deck the halls", verse: 16, notes };
+}
+
+/** my actors on the apify store: how many are public, and what a row costs, cheapest to dearest */
+async function actors() {
+    const { data } = await json("https://api.apify.com/v2/store?username=thatmike1&limit=1000");
+    const rows = data.items.map(
+        (actor) =>
+            actor.currentPricingInfo?.pricingPerEvent?.actorChargeEvents?.["apify-default-dataset-item"]?.eventPriceUsd,
+    );
+    // a free or differently priced actor would make "pay by the row" untrue, so it stops here
+    if (!rows.length || rows.some((price) => typeof price !== "number")) {
+        throw new Error("an actor has no price per row");
+    }
+    return { readOn: today(), actors: rows.length, rows: rows.sort((a, b) => a - b) };
+}
+
+const SOURCES = { tally, t3, radio, models, fonts, beadsideIssue, breakbeat, oneset, barkestra, actors };
 
 async function main() {
     const wanted = process.argv.slice(2);

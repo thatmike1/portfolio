@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { asRoom, asTile, HIRE_ALSO, HIRE_PICKS, PROJECTS, SHELVES, shownOn } from "./showcase";
+import { asFilm, asRoom, asTile, FOR_SALE, HIRE_ALSO, HIRE_PICKS, PROJECTS, SHELVES, shownOn } from "./showcase";
 import type { Project } from "./showcase";
 
 const SHOWN = PROJECTS.filter((p) => p.shown);
-const TILE_SIZES = ["wide", "full", "half", "phones"];
+const TILE_SIZES = ["wide", "full", "half", "phones", "film"];
 
 /** every piece of copy a project carries, links' labels included, minus urls and images */
 function copyOf(value: unknown): string[] {
@@ -114,6 +114,25 @@ describe("the project list", () => {
         }
     });
 
+    it("gives every film tile its film and a still", () => {
+        for (const project of SHOWN.filter((p) => p.place!.size === "film")) {
+            expect(() => asFilm(project), project.id).not.toThrow();
+            expect(project.film!.play, project.id).toMatch(/sound/);
+        }
+    });
+
+    it("says the same price on the price list and on the tile", () => {
+        for (const project of FOR_SALE) {
+            const amounts = project.price!.match(/[$€][\d.]+|\d+ kč/g) ?? [];
+            expect(amounts.length, project.id).toBeGreaterThan(0);
+            for (const amount of amounts) expect(project.use, project.id).toContain(amount);
+        }
+    });
+
+    it("leaves a partner's product off the price list", () => {
+        expect(FOR_SALE.map((p) => p.id)).not.toContain("nexiflow");
+    });
+
     it("marks the projects that get a live window", () => {
         const live = PROJECTS.filter((p) => p.window === "live").map((p) => p.id);
         expect(live.sort()).toEqual(["breakbeat", "diskzokej", "model-map", "posable", "powder-lab"]);
@@ -159,7 +178,17 @@ describe("/hire", () => {
     });
 
     it("names the smaller things once at the bottom, in the order it always has", () => {
-        expect(HIRE_ALSO.map((item) => item.id)).toEqual(["breakbeat", "nakup", "powder-lab", "ssscribe", "reader"]);
+        expect(HIRE_ALSO.map((item) => item.id)).toEqual([
+            "barkestra",
+            "tapeline",
+            "messscribe",
+            "apify-actors",
+            "breakbeat",
+            "nakup",
+            "powder-lab",
+            "ssscribe",
+            "reader",
+        ]);
     });
 
     it("only names things the homepage has a target for", () => {

@@ -1,0 +1,95 @@
+/*
+ * the film's frame is one big button. the button's own word sits at the foot of the
+ * picture in the same place in every state, so the way to stop is never hunted for.
+ * the still and the video share the box; the video only shows once it is playing.
+ */
+
+.film-frame {
+  display: block;
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  aspect-ratio: 9 / 16;
+  background: var(--shot-placeholder) center / cover no-repeat, var(--shot-color, var(--surface));
+  box-shadow: 0 0 0 1px var(--hairline);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.film-frame > :is(img, video) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.film-frame > video {
+  opacity: 0;
+}
+
+.film-frame > video[data-seen='true'] {
+  opacity: 1;
+}
+
+.film-frame:focus-visible {
+  outline: 2px solid var(--rasp-deep);
+  outline-offset: 4px;
+}
+
+/* solid pen pink before it plays, the page's one loud colour; ink while it plays */
+.film-press {
+  position: absolute;
+  left: 50%;
+  bottom: 4.5%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.6rem 1.3rem;
+  border-radius: 999px;
+  background: var(--rasp);
+  color: var(--on-pen);
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition:
+    background 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.film-frame:is([data-state='playing'], [data-state='loading']) .film-press {
+  background: oklch(0.18 0.015 357 / 0.82);
+  color: oklch(0.97 0.004 357);
+}
+
+@media (hover: hover) {
+  .film-frame:hover .film-press {
+    transform: translateX(-50%) scale(1.04);
+  }
+}
+
+.film-frame:active .film-press {
+  transform: translateX(-50%) scale(0.98);
+}
+
+.film-icon {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: currentColor;
+}
+
+.film-icon--play {
+  clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+}

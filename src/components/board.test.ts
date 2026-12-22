@@ -28,6 +28,7 @@ const rowIds = (shelf: string) =>
         switch (row.kind) {
             case "tile":
             case "phones":
+            case "film":
                 return row.project.id;
             case "halves":
                 return row.projects.map((p) => p.id).join("+");
@@ -56,12 +57,14 @@ describe("the board", () => {
     });
 
     it("lays each shelf out exactly as the list says, halves in pairs and the rooms gathered", () => {
+        expect(rowIds("barkestra-film")).toEqual(["barkestra"]);
+        expect(rowIds("paid")).toEqual(["good-cookie+tapeline", "messscribe+apify-actors"]);
         expect(rowIds("the-desk")).toEqual(["beadside", "oneset", "tally", "t3-code"]);
         expect(rowIds("the-choosers")).toEqual(["model-map", "font-tinder+diskzokej"]);
         expect(rowIds("different-itches")).toEqual([
             "nakup",
             "canisee+breakbeat",
-            "good-cookie+powder-lab",
+            "powder-lab",
             "posable",
             "rooms(ssscribe,reader,on-task,cc-bench,aw-watcher-git)",
         ]);
@@ -69,7 +72,7 @@ describe("the board", () => {
 
     it("gives every tile the size its entry asks for", () => {
         const page = html();
-        const CLASS = { wide: "tile--wide", full: "tile--full", half: "tile--half", phones: "tile--nakup" };
+        const CLASS = { wide: "tile--wide", full: "tile--full", half: "tile--half", phones: "tile--nakup", film: "tile--film" };
         // the class list may wrap onto attributes in any order; read it off the article
         for (const project of SHOWN) {
             const size = project.place!.size;
@@ -115,6 +118,25 @@ describe("the board", () => {
         const tile = html().match(/<article[^>]*id="powder-lab"[\s\S]*?<\/article>/)?.[0] ?? "";
         expect(tile).toContain("tile-shot tile-window");
         expect(tile).not.toContain("<img");
+    });
+
+    it("lists everything for sale with its price, each a way to a tile on the page", () => {
+        const page = html();
+        const list = page.match(/<ul class="price-list">[\s\S]*?<\/ul>/)?.[0] ?? "";
+        const names = [...list.matchAll(/<a href="#([^"]+)">/g)].map((m) => m[1]);
+        expect(names).toEqual(["barkestra", "good-cookie", "tapeline", "messscribe", "apify-actors"]);
+        for (const id of names) expect(page.split(`id="${id}"`), id).toHaveLength(2);
+    });
+
+    it("plays no film by itself, fetches none of it, and credits it in words beside it", () => {
+        const tile = html().match(/<article[^>]*id="barkestra"[\s\S]*?<\/article>/)?.[0] ?? "";
+        expect(tile).toContain('preload="none"');
+        expect(tile).not.toMatch(/autoplay/i);
+        const credit = tile.match(/<figcaption class="film-credit">([\s\S]*?)<\/figcaption>/)?.[1] ?? "";
+        for (const part of ["切れ気味な散歩の催促", "noritama1954", "vuaGyDcWYN0", "licenses/by/3.0/", "cropped, animated and remixed"]) {
+            expect(credit).toContain(part);
+        }
+        expect(tile).not.toContain("sora");
     });
 
     it("leads the model map with the shot the list names, since the live window draws the chart", () => {

@@ -38,7 +38,7 @@ export type Line = { lead: string; mark: string; tail?: string };
  */
 export type State = "live" | "parked" | "coming" | "retired";
 
-export type ShelfId = "the-desk" | "the-choosers" | "different-itches";
+export type ShelfId = "barkestra-film" | "paid" | "the-desk" | "the-choosers" | "different-itches";
 
 /**
  * how big a project sits on its shelf.
@@ -46,10 +46,11 @@ export type ShelfId = "the-desk" | "the-choosers" | "different-itches";
  * full: the picture runs the board's width.
  * half: half a row; two halves in a row sit side by side.
  * phones: the three-phone story with a toy under it.
+ * film: a portrait film beside the story, the size of a section of its own.
  * room: one entry in the smaller-rooms list.
  * archive: one line in the folded list of older experiments under the rooms
  */
-export type Size = "wide" | "full" | "half" | "phones" | "room" | "archive";
+export type Size = "wide" | "full" | "half" | "phones" | "film" | "room" | "archive";
 
 /**
  * where a project sits on the page. `shot` names which of its shots leads on the
@@ -89,6 +90,25 @@ export type ProfileLine = {
  * viewer. indexes into `shots`; the viewer still steps through all of them
  */
 export type Progress = { before: number; after: number };
+
+/** a short film with sound that plays on a press; the project's first shot is its still */
+export type Film = {
+    src: string;
+    /** what it is, for the button's name */
+    title: string;
+    /** the button before the first press; it has to say there is sound */
+    play: string;
+    /** whose picture and sound it is made from, said in full beside it */
+    credit: {
+        lead: string;
+        title: string;
+        source: string;
+        author: string;
+        licence: string;
+        licenceHref: string;
+        changes: string;
+    };
+};
 
 /** a place on /hire: one of the picks with a picture, or a name in the closing "also" line */
 export type HirePlace = { list: "picks" | "also"; order: number };
@@ -138,6 +158,9 @@ export type Project = {
     shots: DatedShot[];
     /** two of the shots shown side by side as then and now */
     progress?: Progress;
+    film?: Film;
+    /** what a stranger pays for it today; a project with one is on the price list */
+    price?: string;
     /** the tile's links; for a room, the links after its name */
     links: ShowcaseLink[];
     profile?: ProfileLine;
@@ -149,6 +172,9 @@ export type Project = {
 /** a project as a picture tile draws it: the copy a tile needs is all there */
 export type ShowcaseProject = Project &
     Required<Pick<Project, "purpose" | "summary" | "line" | "detail" | "use" | "stack" | "when">>;
+
+/** a project whose tile is its film, with the still it opens on */
+export type FilmProject = ShowcaseProject & Required<Pick<Project, "film">>;
 
 /** a smaller thing: a name, a line or two, and somewhere to go */
 export type ShelfItem = {
@@ -163,42 +189,74 @@ export type ShelfItem = {
 export type Shelf = {
     id: ShelfId;
     label: string;
-    /** the mono line beside the label */
-    count: string;
-    lede: Line;
-    sub: string;
+    /** the header over the shelf's tiles. a shelf without one is a single tile that is its own section */
+    head?: {
+        /** the mono line beside the label */
+        count: string;
+        lede: Line;
+        sub: string;
+        /** list everything that is for sale, with prices, under the header */
+        prices?: boolean;
+    };
 };
 
-/** the shelves, top to bottom */
+/** the day every price below was read off its checkout or store page */
+const PRICES_READ = "2026-12-22";
+
+/**
+ * the shelves, top to bottom. barkestra leads while it is christmas; after that, move its
+ * shelf down, or give its entry a place on the paid shelf and drop this one
+ */
 export const SHELVES: Shelf[] = [
+    { id: "barkestra-film", label: "barkestra" },
+    {
+        id: "paid",
+        label: "stuff you can pay me for",
+        head: {
+            count: `prices on ${day(PRICES_READ, false)}`,
+            lede: {
+                lead: "two you pay for once, two by the month, and the last one i sell ",
+                mark: "by the row",
+                tail: ".",
+            },
+            sub: "the singing dog up there is in the first two, in case you were worried about subscribing to ron.",
+            prices: true,
+        },
+    },
     {
         id: "the-desk",
         label: "the desk",
-        count: "4 · three open all day, one underneath",
-        lede: {
-            lead: "three tools i keep open all day for working with a pile of agents, and ",
-            mark: "the library that lets them into my apps",
-            tail: ".",
+        head: {
+            count: "4 · three open all day, one underneath",
+            lede: {
+                lead: "three tools i keep open all day for working with a pile of agents, and ",
+                mark: "the library that lets them into my apps",
+                tail: ".",
+            },
+            sub: "beadside, tally and oneset are open source, and the t3 fork has a showcase you can click through before you download it.",
         },
-        sub: "beadside, tally and oneset are open source, and the t3 fork has a showcase you can click through before you download it.",
     },
     {
         id: "the-choosers",
         label: "the choosers",
-        count: "3 public · no account",
-        lede: { lead: "three public things for making a choice: ", mark: "a model, a font, a station", tail: "." },
-        sub: "all three open in a browser, and none of them asks you to sign up.",
+        head: {
+            count: "3 public · no account",
+            lede: { lead: "three public things for making a choice: ", mark: "a model, a font, a station", tail: "." },
+            sub: "all three open in a browser, and none of them asks you to sign up.",
+        },
     },
     {
         id: "different-itches",
         label: "different itches",
-        count: "8 · plus the archive",
-        lede: {
-            lead: "one lives on ",
-            mark: "two phones at home",
-            tail: ", one knows what the hills hide, one plays drums, one sells for $29, one is all sand, one dances, and two are smaller things i keep around.",
+        head: {
+            count: "7 · plus the archive",
+            lede: {
+                lead: "one lives on ",
+                mark: "two phones at home",
+                tail: ", one knows what the hills hide, one plays drums, one is all sand, one dances, and two are smaller things i keep around.",
+            },
+            sub: "the older experiments are folded away at the end, still standing.",
         },
-        sub: "the older experiments are folded away at the end, still standing.",
     },
 ];
 
@@ -210,6 +268,8 @@ const DEC_4 = "2026-12-04";
 const DEC_10 = "2026-12-10";
 /** oneset's first shots */
 const DEC_11 = "2026-12-11";
+/** barkestra's launch, and the day the paid things were photographed */
+const DEC_22 = "2026-12-22";
 const HIDDEN_ON_PROFILE = "on the github profile, not on the page: mike's call";
 
 /** how many of my apps run on oneset, said from the facts file so the number is never typed */
@@ -225,7 +285,218 @@ function onesetFact(): string {
     return `${apps} of my apps run on it. ${serving} serve their actions through its doors${some}${rest}.`;
 }
 
+/** what a row costs across my actors, cheapest to dearest, read off the store */
+const ROW_PRICES = `$${FACTS.actors.rows[0]} to $${FACTS.actors.rows.at(-1)} a row`;
+
 export const PROJECTS: Project[] = [
+    // barkestra, a shelf of its own
+    {
+        id: "barkestra",
+        name: "barkestra",
+        state: "live",
+        shown: true,
+        place: { shelf: "barkestra-film", size: "film", order: 10 },
+        hue: 165,
+        window: "picture",
+        address: "https://barkestra.me/",
+        reach: "live",
+        purpose: "a christmas card sung by your dog",
+        summary: "i can get a whole christmas carol out of one bark.",
+        line: { lead: "ron wanted a walk. i gave him ", mark: "a key change", tail: "." },
+        detail: "give me a photo of your dog and one bark and i'll make you a 15-second christmas card. every fa and every la is that bark played at a different pitch, and the mouth opens on each note. if your dog's asleep, borrow a bark. i draw the picture separately from the sound, so when your dog wakes up i can swap in the real bark in a few seconds without redrawing a frame.",
+        fact: `each grain is one of the ${FACTS.barkestra.notes.length} notes ron sings in ${FACTS.barkestra.song}, with the second verse a whole tone higher.`,
+        when: `live since ${day(DEC_22)}`,
+        use: "full preview free with a watermark · clean film $4.99 in the us or 99 kč in czechia",
+        price: "$4.99 us · 99 kč cz",
+        stack: "python · numpy · skia · ffmpeg · stripe",
+        film: {
+            src: "/video/barkestra-ron.mp4",
+            title: "ron the shiba sings deck the halls, 19 seconds",
+            play: "play ron with sound",
+            credit: {
+                lead: "ron's photo and bark are adapted from",
+                title: "切れ気味な散歩の催促",
+                source: "https://www.youtube.com/watch?v=vuaGyDcWYN0",
+                author: "noritama1954",
+                licence: "cc by 3.0",
+                licenceHref: "https://creativecommons.org/licenses/by/3.0/",
+                changes: "cropped, animated and remixed.",
+            },
+        },
+        shots: [
+            {
+                image: SHOWCASE_IMAGES["barkestra-ron"],
+                alt: "ron the shiba in felt antlers and a red scarf, mouth open, singing out of a big christmas present between two robins in bobble hats, with the words silent night? nope.",
+                taken: DEC_22,
+            },
+        ],
+        links: [{ href: "https://barkestra.me/", label: "make your dog sing" }],
+        profile: {
+            section: "world",
+            order: 15,
+            text: "makes a christmas card sung by your dog from one photo and one bark, pitched up and down for every note of the carol.",
+        },
+        hire: { list: "also", order: 5 },
+        note: "the link carries no utm tag: barkestra's server counts a fixed list of sources (campaign() in its server.py) and the portfolio is not on it. the dog is ron from wikimedia commons, never sora, and his credit has to stand in text beside the film",
+    },
+
+    // stuff you can pay me for
+    {
+        id: "good-cookie",
+        name: "good cookie",
+        state: "live",
+        shown: true,
+        place: { shelf: "paid", size: "half", order: 10 },
+        hue: 55,
+        window: "picture",
+        invented: "the shop the banner sits on",
+        address: "https://goodcookie.app/",
+        reach: "live",
+        purpose: "privacy pages and a consent banner, bought once",
+        summary: "one payment, your own files.",
+        line: { lead: "privacy pages and a consent banner you pay for ", mark: "once", tail: ", then host yourself." },
+        detail: "a short wizard turns a site's answers into privacy pages and a consent banner you host yourself, $29 once. the banner is the part people try to break: tagged scripts sit inert as text/plain, and anything a page injects later gets caught at appendChild and insertBefore, with a mutation observer as the backstop, and swapped for an inert clone until consent.",
+        fact: "$29, one payment. the pack comes in english and czech, and you read the privacy policy it writes before you pay.",
+        when: "for sale since 22 sep 2026",
+        use: "live and for sale, $29 once · a small business experiment",
+        price: "$29 once",
+        stack: "node · express · stripe · jszip · vanilla js banner",
+        shots: [
+            {
+                image: SHOWCASE_IMAGES["good-cookie"],
+                alt: "good cookie's homepage in its new type: the \"good cookies. one payment.\" pitch with the $29 pack button beside a live consent banner on a made-up mug shop, a tracking-cookie probe that has been blocked once, and the readout of what got blocked",
+                caption: "the real banner, on a made-up shop",
+                taken: DEC_4,
+            },
+        ],
+        links: [{ href: "https://goodcookie.app/", label: "try the banner" }],
+        profile: {
+            section: "world",
+            order: 40,
+            text: "sells privacy pages and a consent banner for $29 once, then you host them yourself. the banner catches scripts injected after load at appendChild and keeps them inert until consent.",
+        },
+        hire: { list: "picks", order: 70 },
+    },
+    {
+        id: "tapeline",
+        name: "tapeline size chart",
+        state: "live",
+        shown: true,
+        place: { shelf: "paid", size: "half", order: 20 },
+        hue: 310,
+        window: "picture",
+        invented: "the measurements in the size table",
+        address: "https://apps.shopify.com/size-chart-20",
+        reach: "live",
+        purpose: "size guides for shopify shops",
+        summary: "by the time you click the size guide, the chart's already there.",
+        line: { lead: "by the time you ask what a medium is, ", mark: "the page already knows", tail: "." },
+        detail: "a shopify app i built solo. you make a size chart once for a collection in the shop admin and shoppers open it on the product page. i let shopify's liquid put the chart in the page itself, so opening the guide never calls my server.",
+        fact: "if there's no chart for a product, there's no button either.",
+        when: `on the shopify app store since ${day("2026-12-01")}`,
+        use: "shopify app store · one chart free, unlimited charts for $4.99 a month",
+        price: "free · $4.99 a month",
+        stack: "remix · react · typescript · polaris web components · theme app extension",
+        shots: [
+            {
+                image: SHOWCASE_IMAGES.tapeline,
+                alt: "tapeline's homepage: the question will it fit? over a size table that turns into the outline of a shirt, with the waist of a medium lit and measured across the shirt",
+                caption: "its homepage, with a size table you can poke",
+                taken: DEC_22,
+            },
+        ],
+        links: [
+            { href: "https://apps.shopify.com/size-chart-20", label: "see it on shopify" },
+            { href: "https://size-chart.thatmike1.dev/", label: "poke the size table" },
+        ],
+        profile: {
+            section: "world",
+            order: 20,
+            text: "is a shopify app i built solo that puts a collection's size chart straight into the product page, so opening the guide never calls my server.",
+        },
+        hire: { list: "also", order: 6 },
+        note: "shopify picked the listing's handle. the similarly named tapeline: size charts (easy-size-charts-1) is somebody else's app",
+    },
+    {
+        id: "messscribe",
+        name: "messscribe",
+        state: "live",
+        shown: true,
+        place: { shelf: "paid", size: "half", order: 30 },
+        hue: 255,
+        window: "picture",
+        invented: "the voice note in the second shot",
+        address: "https://www.ssscribe.app/",
+        reach: "live",
+        purpose: "read a voice note in messenger",
+        summary: "i made myself a messenger bot so i could read voice notes.",
+        line: { lead: "i built a bot so i could get voice notes ", mark: "in writing", tail: "." },
+        detail: "forward a voice note to messscribe on facebook messenger and it writes back with the text, right there in the chat. ask for a summary or a translation and you get that too. if it's unsure of what it heard, it says so and gives you a command to have another, slower go.",
+        fact: "my bot keeps the audio and transcript in memory for at most 15 minutes and never writes either to disk.",
+        when: `pro since ${day("2026-09-09")}`,
+        use: "20 minutes free each month · €4 a month for 600 minutes · cancel in the chat",
+        price: "20 min free · €4 a month",
+        stack: "node · typescript · deepgram · openrouter · sqlite · stripe",
+        shots: [
+            {
+                image: SHOWCASE_IMAGES.messscribe,
+                alt: "messscribe's homepage: voice notes, sssuddenly readable, beside blue the snake curled into an s on a yellow disc",
+                caption: "its homepage, and blue",
+                taken: DEC_22,
+            },
+            {
+                image: SHOWCASE_IMAGES["messscribe-chat"],
+                alt: "the example chat on messscribe's homepage: a forwarded 34-second voice note in portuguese, the bot's transcript of it, and a one-line summary in english saying the flight is an hour late",
+                caption: "an example chat: a voice note in, the text and a summary out",
+                taken: DEC_22,
+            },
+        ],
+        links: [{ href: "https://www.ssscribe.app/", label: "meet the bot" }],
+        profile: {
+            section: "world",
+            order: 50,
+            text: "is the facebook messenger bot i made myself so i could forward it a voice note and get the text back in the same chat.",
+        },
+        hire: { list: "also", order: 7 },
+        note: "the price is what stripe charges, €4 for 600 minutes. its homepage still says $4 and unlimited",
+    },
+    {
+        id: "apify-actors",
+        name: `${FACTS.actors.actors} apify actors`,
+        state: "live",
+        shown: true,
+        place: { shelf: "paid", size: "half", order: 40 },
+        hue: 130,
+        window: "picture",
+        address: "https://apify.com/thatmike1",
+        reach: "live",
+        purpose: "public data by the row",
+        summary: `i put ${FACTS.actors.actors} little scrapers and data watchers on the apify store.`,
+        line: { lead: "i made a scraper for darts results and ", mark: "a factory for scrapers", tail: "." },
+        detail: "pick a thing to look up, from snooker scores to exchange rates or the tech a site runs on, and run it on apify. the bit i like is how i made most of them. my agents build from a template repo i set up, the tests run against the live source, and i review and publish each one.",
+        fact: `a grain per actor, piled by what a row costs. 30 of the ${FACTS.actors.actors} came out of that factory.`,
+        when: `since 2 sep 2026 · counted ${day(FACTS.actors.readOn)}`,
+        use: `apify store · ${ROW_PRICES}, plus a small fee per start`,
+        price: ROW_PRICES,
+        stack: "typescript · node · crawlee · playwright · apify sdk",
+        shots: [
+            {
+                image: SHOWCASE_IMAGES["apify-actors"],
+                alt: "the store icons of all 36 actors in a grid: a dartboard, a table tennis bat, a snooker table, coins, tides, a gold bar, recall warnings and company registers, many with a small flag of the country they read",
+                caption: "one icon per actor, as the store shows them",
+                taken: DEC_22,
+            },
+        ],
+        links: [{ href: "https://apify.com/thatmike1", label: `see all ${FACTS.actors.actors} on apify` }],
+        profile: {
+            section: "world",
+            order: 30,
+            title: `${FACTS.actors.actors} data actors on the apify store`,
+            text: ": pay-per-event scrapers for sports results, betting odds, tech-stack detection and a batch of public-data watchers. most came out of an actor factory i set up: a template repo, agent builds, live-api tests, me reviewing and publishing.",
+        },
+        hire: { list: "also", order: 8 },
+    },
+
     // the desk
     {
         id: "beadside",
@@ -663,47 +934,12 @@ export const PROJECTS: Project[] = [
         hire: { list: "also", order: 10 },
     },
     {
-        id: "good-cookie",
-        name: "good cookie",
-        state: "live",
-        shown: true,
-        place: { shelf: "different-itches", size: "half", order: 30 },
-        hue: 55,
-        window: "picture",
-        invented: "the shop the banner sits on",
-        address: "https://goodcookie.app/",
-        reach: "live",
-        purpose: "privacy pages and a consent banner, bought once",
-        summary: "one payment, your own files.",
-        line: { lead: "privacy pages and a consent banner you pay for ", mark: "once", tail: ", then host yourself." },
-        detail: "a short wizard turns a site's answers into privacy pages and a consent banner you host yourself, $29 once. the banner is the part people try to break: tagged scripts sit inert as text/plain, and anything a page injects later gets caught at appendChild and insertBefore, with a mutation observer as the backstop, and swapped for an inert clone until consent.",
-        fact: "$29, one payment. the pack comes in english and czech, and you read the privacy policy it writes before you pay.",
-        when: "for sale since 22 sep 2026",
-        use: "live and for sale · a small business experiment",
-        stack: "node · express · stripe · jszip · vanilla js banner",
-        shots: [
-            {
-                image: SHOWCASE_IMAGES["good-cookie"],
-                alt: "good cookie's homepage in its new type: the \"good cookies. one payment.\" pitch with the $29 pack button beside a live consent banner on a made-up mug shop, a tracking-cookie probe that has been blocked once, and the readout of what got blocked",
-                caption: "the real banner, on a made-up shop",
-                taken: DEC_4,
-            },
-        ],
-        links: [{ href: "https://goodcookie.app/", label: "try the banner" }],
-        profile: {
-            section: "world",
-            order: 40,
-            text: "sells privacy pages and a consent banner for $29 once, then you host them yourself. the banner catches scripts injected after load at appendChild and keeps them inert until consent.",
-        },
-        hire: { list: "picks", order: 70 },
-    },
-    {
         // its picture is the live sand window, the falling-sand world that used to open the page
         id: "powder-lab",
         name: "powder lab",
         state: "live",
         shown: true,
-        place: { shelf: "different-itches", size: "half", order: 40 },
+        place: { shelf: "different-itches", size: "wide", order: 40 },
         hue: 200,
         window: "live",
         address: "https://powder.thatmike1.dev/",
@@ -872,44 +1108,6 @@ export const PROJECTS: Project[] = [
         },
     },
     {
-        id: "tapeline",
-        name: "tapeline size chart",
-        state: "coming",
-        shown: false,
-        hiddenBecause: HIDDEN_ON_PROFILE,
-        hue: 100,
-        window: "picture",
-        reach: "private",
-        shots: [],
-        links: [],
-        profile: {
-            section: "world",
-            order: 20,
-            href: null,
-            text: "is a shopify app i built solo. merchants build size charts in the admin and shoppers get a size-guide popup on the product page. shopify approved it.",
-        },
-        note: "coming until the shopify app store lists it",
-    },
-    {
-        id: "apify-actors",
-        name: "apify actors",
-        state: "live",
-        shown: false,
-        hiddenBecause: HIDDEN_ON_PROFILE,
-        hue: 130,
-        window: "picture",
-        address: "https://apify.com/thatmike1",
-        reach: "live",
-        shots: [],
-        links: [],
-        profile: {
-            section: "world",
-            order: 30,
-            title: "36 data actors on the apify store",
-            text: ": pay-per-event scrapers for sports results, betting odds, tech-stack detection and a batch of public-data watchers. most came out of an actor factory i set up: a template repo, agent builds, live-api tests, me reviewing and publishing.",
-        },
-    },
-    {
         id: "spillway",
         name: "spillway",
         state: "live",
@@ -1028,6 +1226,13 @@ export function asTile(project: Project): ShowcaseProject {
     return project as ShowcaseProject;
 }
 
+/** a film tile needs a tile's copy, its film and the still it opens on */
+export function asFilm(project: Project): FilmProject {
+    const tile = asTile(project);
+    if (!tile.film || !tile.shots.length) throw new Error(`${project.id} is laid out as a film but has no film or no still`);
+    return tile as FilmProject;
+}
+
 /** a room or an archive line: the name goes to the address, else the source */
 export function asRoom(project: Project): ShelfItem {
     if (project.room === undefined) throw new Error(`${project.id} is laid out as a room but has no room text`);
@@ -1053,6 +1258,9 @@ export function shownOn(shelf: ShelfId): Array<Project & { place: Place }> {
         byOrder(a.place, b.place),
     );
 }
+
+/** everything a stranger can buy today, in the order the page shows it */
+export const FOR_SALE: Project[] = SHELVES.flatMap((shelf) => shownOn(shelf.id)).filter((p) => p.price);
 
 function hireList(list: HirePlace["list"]): Project[] {
     return PROJECTS.filter((p) => p.hire?.list === list).sort((a, b) => byOrder(a.hire!, b.hire!));

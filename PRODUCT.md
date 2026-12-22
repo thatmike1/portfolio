@@ -38,5 +38,5 @@ Hand-built, playful, stubborn. The voice matches his GitHub bio: "product engine
 - WCAG AA contrast minimum everywhere (body ≥4.5:1)
 - The act on the first screen is decorative: the headline, lede and doors are real text in the HTML, the agents' drafts are hidden from assistive tech, and the questions in the margin are real buttons
 - Full prefers-reduced-motion alternative: nothing types or moves; the first screen is a still, marked-up proof whose questions still answer, and the sand never runs by itself
-- No sound ever starts by itself; the one thing that plays (the beat on breakbeat loom's tile) starts on a press and shows its stop the whole time
+- No sound ever starts by itself; the two things that play (barkestra's film and the beat on breakbeat loom's tile) start on a press and show their stop the whole time
 - Touch scrolling must not be hijacked by the canvas (touch-action: pan-y)

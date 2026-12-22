@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useArrival } from "../lib/arrival";
 import { FACTS, count } from "../lib/facts";
 
@@ -24,20 +24,17 @@ const pour = (ms: number) => ({ "--d": ms } as CSSProperties);
 const fmt = (d: Date) =>
     `${d.getUTCDate()} ${d.toLocaleString("en", { month: "short", timeZone: "UTC" }).toLowerCase()}`;
 
-/** tally's commits per day as little piles of grains, one pile per day from the first commit on */
-export function CommitPiles() {
-    const { from, days } = FACTS.tally;
-    const tallest = Math.max(...days);
-    // a fifteen-commit day would tower over the rest; past eight grains a pile
-    // stacks two to a row, which keeps the shape and halves the height
+/**
+ * piles of grains side by side, one per number. a tall pile stacks two to a row past
+ * eight, which keeps the shape and halves the height; an empty one is a line on the floor
+ */
+function Piles({ piles, axis }: { piles: number[]; axis: ReactNode }) {
+    const tallest = Math.max(...piles);
     const perRow = tallest > 8 ? 2 : 1;
     const rows = Math.ceil(tallest / perRow);
     const colW = perRow * S + 2;
-    const width = days.length * colW;
+    const width = piles.length * colW;
     const height = rows * S + 3;
-    const start = new Date(`${from}T00:00:00Z`);
-    const end = new Date(start.getTime() + (days.length - 1) * 86_400_000);
-    const total = days.reduce((a, b) => a + b, 0);
     const [ref, arrival] = useArrival<HTMLElement>();
     return (
         <figure className="chart chart--piles" ref={ref} data-arrival={arrival}>
@@ -48,7 +45,7 @@ export function CommitPiles() {
                 shapeRendering="crispEdges"
                 aria-hidden="true"
             >
-                {days.map((n, d) => {
+                {piles.map((n, d) => {
                     const x0 = d * colW;
                     if (!n) {
                         return (
@@ -70,18 +67,87 @@ export function CommitPiles() {
                             y={height - 3 - (Math.floor(i / perRow) + 1) * S + 1}
                             width={G}
                             height={G}
-                            // the piles fill from the floor up, sweeping across the days
+                            // the piles fill from the floor up, sweeping across
                             style={pour(Math.floor(i / perRow) * 55 + d * 14 + ((d * 7 + i * 3) % 4) * 9)}
                         />
                     ));
                 })}
             </svg>
+            <figcaption className="chart-axis">{axis}</figcaption>
+        </figure>
+    );
+}
+
+/** tally's commits per day, one pile per day from the first commit on */
+export function CommitPiles() {
+    const { from, days } = FACTS.tally;
+    const start = new Date(`${from}T00:00:00Z`);
+    const end = new Date(start.getTime() + (days.length - 1) * 86_400_000);
+    const total = days.reduce((a, b) => a + b, 0);
+    return (
+        <Piles
+            piles={days}
+            axis={
+                <>
+                    <span>{fmt(start)}</span>
+                    <span>
+                        {total} commits · {days.filter(Boolean).length} days
+                    </span>
+                    <span>{fmt(end)}</span>
+                </>
+            }
+        />
+    );
+}
+
+/** the apify actors by what a row costs: a grain per actor, a pile per price, cheap to dear */
+export function PricePiles() {
+    const { rows } = FACTS.actors;
+    const prices = [...new Set(rows)];
+    return (
+        <Piles
+            piles={prices.map((price) => rows.filter((row) => row === price).length)}
+            axis={
+                <>
+                    <span>{`$${prices[0]} a row`}</span>
+                    <span>{`$${prices.at(-1)}`}</span>
+                </>
+            }
+        />
+    );
+}
+
+/**
+ * the carol as the dog in the clip sings it: a grain per note, placed by its beat and
+ * its pitch, the second verse in the other sand because it goes up a whole tone. it
+ * pours left to right, the way he sings it
+ */
+export function SongGrains() {
+    const { notes, verse } = FACTS.barkestra;
+    const beat = S * 2; // the shortest gap in the tune is half a beat, a grain wide
+    const pitches = notes.map(([pitch]) => pitch);
+    const top = Math.max(...pitches);
+    const width = Math.max(...notes.map(([, at]) => at)) * beat + G;
+    const height = (top - Math.min(...pitches)) * S + G;
+    const [ref, arrival] = useArrival<HTMLElement>();
+    return (
+        <figure className="chart chart--song" ref={ref} data-arrival={arrival}>
+            <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} shapeRendering="crispEdges" aria-hidden="true">
+                {notes.map(([pitch, at]) => (
+                    <rect
+                        key={at}
+                        className={at < verse ? "chart-grain" : "chart-grain chart-grain--alt"}
+                        x={at * beat}
+                        y={(top - pitch) * S}
+                        width={G}
+                        height={G}
+                        style={pour(at * 26)}
+                    />
+                ))}
+            </svg>
             <figcaption className="chart-axis">
-                <span>{fmt(start)}</span>
-                <span>
-                    {total} commits · {days.filter(Boolean).length} days
-                </span>
-                <span>{fmt(end)}</span>
+                <span>{FACTS.barkestra.song}</span>
+                <span>{notes.length} notes · one bark</span>
             </figcaption>
         </figure>
     );
