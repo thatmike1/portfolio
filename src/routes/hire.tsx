@@ -106,8 +106,9 @@ function Hire() {
                         <div className="hire-work-head">
                             <h2 id="work-heading">what i've built lately</h2>
                             <p>
-                                tools i use every day, the library my apps run on, public apps and one
-                                small product. click a screenshot to look closer.
+                                tools i use every day, the library my apps run on, public apps and the
+                                privacy pages and consent banner i sell for $29. click a screenshot to
+                                look closer.
                             </p>
                         </div>
 

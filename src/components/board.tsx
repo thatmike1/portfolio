@@ -2,10 +2,20 @@ import { lazy } from "react";
 import type { ComponentType, CSSProperties, LazyExoticComponent, ReactNode } from "react";
 import { useArrival } from "../lib/arrival";
 import { day, FACTS } from "../lib/facts";
-import { asRoom, asTile, SHELVES, shownOn } from "../lib/showcase";
-import type { DatedShot, Line, Project, Reach, Shelf as ShelfData, ShelfItem, ShowcaseProject } from "../lib/showcase";
+import { asFilm, asRoom, asTile, FOR_SALE, SHELVES, shownOn } from "../lib/showcase";
+import type {
+    DatedShot,
+    FilmProject,
+    Line,
+    Project,
+    Reach,
+    Shelf as ShelfData,
+    ShelfItem,
+    ShowcaseProject,
+} from "../lib/showcase";
+import { FilmPlayer } from "./film-player";
 import { LazyMini } from "./minis/lazy-mini";
-import { CommitPiles, DiffGrains, FontMaps, GrooveGrains, RadioDial } from "./pixel-charts";
+import { CommitPiles, DiffGrains, FontMaps, GrooveGrains, PricePiles, RadioDial, SongGrains } from "./pixel-charts";
 import { ShowcaseImage } from "./showcase-image";
 import { WINDOWS } from "./windows";
 import type { LiveWindow } from "./windows";
@@ -36,6 +46,8 @@ function IssueOne() {
 
 /** the small chart that goes with each project's fact; a miniature replaces one where it says more */
 const CHARTS: Record<string, ReactNode> = {
+    barkestra: <SongGrains />,
+    "apify-actors": <PricePiles />,
     beadside: <IssueOne />,
     tally: <CommitPiles />,
     "t3-code": <DiffGrains />,
@@ -147,12 +159,12 @@ export function Marked({ line }: { line: Line }) {
     );
 }
 
-function Name({ project }: { project: { id: string; name: string; reach: Reach } }) {
+function Name({ project, heading: Heading = "h3" }: { project: Project; heading?: "h2" | "h3" }) {
     return (
-        <h3 className="tile-name" id={`name-${project.id}`}>
+        <Heading className="tile-name" id={`name-${project.id}`}>
             <span>{project.name}</span>
             <span className={`tile-reach tile-reach--${project.reach}`}>{REACH[project.reach]}</span>
-        </h3>
+        </Heading>
     );
 }
 
@@ -380,6 +392,49 @@ function PhonesTile({ project }: { project: ShowcaseProject }) {
     );
 }
 
+/**
+ * a film tile: a portrait film that plays with sound on a press, beside its story. it is
+ * a section of its own, with no shelf header over it, so its name is the section's
+ * heading and its line is set as big as a shelf's. the film's caption carries its credit
+ */
+function FilmTile({ project }: { project: FilmProject }) {
+    const { film, shots } = project;
+    return (
+        <article
+            className="tile tile--film"
+            id={project.id}
+            aria-labelledby={`name-${project.id}`}
+            data-tone="dark"
+            style={hued(project)}
+        >
+            <header className="tile-head">
+                <Name project={project} heading="h2" />
+                <p className="tile-line">
+                    <Marked line={project.line} />
+                </p>
+            </header>
+            <figure className="tile-shot">
+                <FilmPlayer film={film} still={shots[0]} sizes="(min-width: 1840px) 460px, (min-width: 900px) 390px, 88vw" />
+                <figcaption className="film-credit">
+                    {film.credit.lead} <a href={film.credit.source}>{film.credit.title}</a> by {film.credit.author},{" "}
+                    <a href={film.credit.licenceHref}>{film.credit.licence}</a>. {film.credit.changes}
+                </figcaption>
+            </figure>
+            <div className="tile-meta">
+                <Links project={project} />
+                <p className="tile-use">{project.use}</p>
+            </div>
+            <p className="tile-detail">{project.detail}</p>
+            <div className="tile-song">{CHARTS[project.id]}</div>
+            <div className="tile-fact">{project.fact ? <p>{project.fact}</p> : null}</div>
+            <div className="tile-spec">
+                <p className="tile-stack">{project.stack}</p>
+                <p className="tile-when">{project.when}</p>
+            </div>
+        </article>
+    );
+}
+
 function Room({ item }: { item: ShelfItem }) {
     return (
         <>
@@ -440,6 +495,7 @@ export type Row =
     | { kind: "tile"; variant: "wide" | "full"; project: ShowcaseProject }
     | { kind: "halves"; projects: ShowcaseProject[] }
     | { kind: "phones"; project: ShowcaseProject }
+    | { kind: "film"; project: FilmProject }
     | { kind: "rooms"; rooms: ShelfItem[]; archive: ShelfItem[] };
 
 /**
@@ -459,6 +515,8 @@ export function shelfRows(shelf: ShelfData["id"]): Row[] {
             else rows.push({ kind: "halves", projects: [asTile(project)] });
         } else if (size === "phones") {
             rows.push({ kind: "phones", project: asTile(project) });
+        } else if (size === "film") {
+            rows.push({ kind: "film", project: asFilm(project) });
         } else {
             let list = rows.find((row) => row.kind === "rooms");
             if (!list) rows.push((list = { kind: "rooms", rooms: [], archive: [] }));
@@ -490,6 +548,12 @@ function ShelfRow({ row, priority }: { row: Row; priority: boolean }) {
                     <PhonesTile project={row.project} />
                 </div>
             );
+        case "film":
+            return (
+                <div className="board-row">
+                    <FilmTile project={row.project} />
+                </div>
+            );
         case "rooms":
             return (
                 <div className="board-row">
@@ -499,21 +563,44 @@ function ShelfRow({ row, priority }: { row: Row; priority: boolean }) {
     }
 }
 
+/** everything a visitor can buy, wherever its tile sits, with its price and a way to it */
+function PriceList() {
+    return (
+        <ul className="price-list">
+            {FOR_SALE.map((project) => (
+                <li key={project.id}>
+                    <a href={`#${project.id}`}>{project.name}</a>
+                    <span>{project.price}</span>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
 function Shelf({ shelf, first }: { shelf: ShelfData; first: boolean }) {
     const rows = shelfRows(shelf.id);
     if (!rows.length) return null;
+    const { head } = shelf;
     return (
-        <section className="shelf" id={shelf.id} aria-labelledby={`${shelf.id}-label`}>
-            <header className="shelf-head">
-                <h2 className="board-label" id={`${shelf.id}-label`}>
-                    <span>{shelf.label}</span>
-                    <span className="board-count">{shelf.count}</span>
-                </h2>
-                <p className="shelf-lede">
-                    <Marked line={shelf.lede} />
-                </p>
-                <p className="shelf-sub">{shelf.sub}</p>
-            </header>
+        <section
+            className="shelf"
+            id={shelf.id}
+            aria-labelledby={head ? `${shelf.id}-label` : undefined}
+            aria-label={head ? undefined : shelf.label}
+        >
+            {head ? (
+                <header className="shelf-head">
+                    <h2 className="board-label" id={`${shelf.id}-label`}>
+                        <span>{shelf.label}</span>
+                        <span className="board-count">{head.count}</span>
+                    </h2>
+                    <p className="shelf-lede">
+                        <Marked line={head.lede} />
+                    </p>
+                    <p className="shelf-sub">{head.sub}</p>
+                    {head.prices ? <PriceList /> : null}
+                </header>
+            ) : null}
             {rows.map((row, index) => (
                 <ShelfRow
                     key={rowKey(row)}
@@ -530,6 +617,7 @@ function rowKey(row: Row): string {
     switch (row.kind) {
         case "tile":
         case "phones":
+        case "film":
             return row.project.id;
         case "halves":
             return row.projects.map((p) => p.id).join("+");

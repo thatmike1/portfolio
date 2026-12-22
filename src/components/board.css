@@ -208,6 +208,37 @@
   color: var(--muted);
 }
 
+/* everything for sale in one glance: a name and its price per hairline column, a row
+   each on a phone. the names jump to their tiles */
+.price-list {
+  grid-column: 1 / -1;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 1rem var(--col);
+  margin: clamp(20px, 3vh, 34px) 0 0;
+  padding: 0.95rem 0 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.price-list li {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.price-list a {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.price-list span {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
 /* blocks butt against each other: no gaps, no rules between rows, the colours do it */
 .board-row {
   display: grid;
@@ -478,6 +509,64 @@
   #posable .tile-head {
     padding-top: 0;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* a film: a section of its own                                        */
+/* ------------------------------------------------------------------ */
+
+/* on a phone: the line, the film right after it, then where to make one */
+.tile--film {
+  grid-template-areas:
+    'head'
+    'shot'
+    'meta'
+    'detail'
+    'song'
+    'fact'
+    'spec';
+}
+
+.tile-song {
+  grid-area: song;
+}
+
+/* the carol runs the width it is given: a few pixels a grain on a phone, a proper
+   square on a wide screen */
+.chart--song svg {
+  width: 100%;
+}
+
+.tile--film .tile-fact {
+  border-top: 0;
+}
+
+/* no shelf header over it, so its line is a shelf's lede and its name a shelf's label */
+.tile--film .tile-line {
+  font-size: clamp(1.9rem, 4.7vw, 6.4rem);
+  font-weight: 680;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  max-width: 14ch;
+}
+
+.tile--film .tile-shot {
+  margin: 0;
+  min-width: 0;
+}
+
+.film-credit {
+  margin-top: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  line-height: 1.7;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.tile--film .tile-links {
+  margin: 0 0 0.6rem;
+  font-size: 1.2rem;
 }
 
 /* a live window standing in for the picture */
@@ -1054,6 +1143,54 @@
     border-left: 1px solid var(--hairline);
   }
 
+  /* a film: the words in two columns under the line, the film down the right side at
+     a height a laptop shows whole */
+  .tile--film {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
+    grid-template-areas:
+      'head head shot'
+      'song song shot'
+      'detail fact shot'
+      'meta spec shot';
+    grid-template-rows: auto 1fr auto auto;
+  }
+
+  .tile--film > * {
+    padding-inline: var(--col);
+  }
+
+  .tile--film .tile-head {
+    padding-block: var(--top) 1.4rem;
+  }
+
+  /* the chart takes the room between the line and the words, centred in what is left */
+  .tile--film .tile-song {
+    align-self: center;
+    padding-bottom: 1.6rem;
+  }
+
+  .tile--film .tile-shot {
+    width: calc(clamp(270px, 27vw, 460px) + 2 * var(--col));
+    padding-block: var(--top) var(--bottom);
+  }
+
+  .tile--film .tile-detail {
+    padding-bottom: 1.4rem;
+  }
+
+  .tile--film .tile-fact {
+    border-left: 1px solid var(--hairline);
+  }
+
+  .tile--film .tile-meta {
+    padding-bottom: var(--bottom);
+  }
+
+  .tile--film .tile-spec {
+    border-left: 1px solid var(--hairline);
+    padding-bottom: var(--bottom);
+  }
+
   /* as many columns as there are rooms, up to three, so two rooms fill the row */
   .room-list {
     display: grid;
@@ -1079,6 +1216,10 @@
 /* ------------------------------------------------------------------ */
 
 @media (min-width: 1200px) {
+  .price-list {
+    grid-template-columns: repeat(6, auto);
+  }
+
   .board-row--two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1381,6 +1522,40 @@
     grid-template-columns: minmax(0, 1fr);
     row-gap: 0.9rem;
     padding-top: 3rem;
+  }
+
+  .price-list {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+    padding-top: 0;
+  }
+
+  .price-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 0.75rem;
+    min-height: 2.75rem;
+    padding-block: 0.35rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .price-list a {
+    padding-block: 0.4rem;
+  }
+
+  .tile--film .tile-meta {
+    padding-block: 0 1.4rem;
+  }
+
+  .tile--film .tile-song {
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .tile--film .tile-fact {
+    padding-top: 0.85rem;
   }
 
   .tile-head {

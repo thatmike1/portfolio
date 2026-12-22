@@ -3,6 +3,24 @@
 import type { ResponsiveImage } from "./responsive-image";
 
 export const SHOWCASE_IMAGES = {
+    // apify-actors.png
+    "apify-actors": {
+        src: "/showcase/apify-actors-2560.webp",
+        width: 2560,
+        height: 1440,
+        srcSet: "/showcase/apify-actors-480.webp 480w, /showcase/apify-actors-800.webp 800w, /showcase/apify-actors-1200.webp 1200w, /showcase/apify-actors-1600.webp 1600w, /showcase/apify-actors-2000.webp 2000w, /showcase/apify-actors-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAABwAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JYwAAex1pk4ly4oAA/u8NMn/ytO+/P1mYJDxdPCeaJmoS5XbkZBmaWaRwOIZzl0LzVShgiHdzn4CXPqi0zXqRnI3F/X9RH6lhqYYYE/XOm8MAAAA=",
+        color: "#282c2d",
+    },
+    // barkestra-ron.jpg
+    "barkestra-ron": {
+        src: "/showcase/barkestra-ron-900.webp",
+        width: 900,
+        height: 1600,
+        srcSet: "/showcase/barkestra-ron-480.webp 480w, /showcase/barkestra-ron-800.webp 800w, /showcase/barkestra-ron-900.webp 900w",
+        placeholder: "data:image/webp;base64,UklGRk4BAABXRUJQVlA4IEIBAADQBwCdASoYACsAPu1kq1CppSOiqrgMATAdiWwAnTL7PiLOLhueoAdt+L6kpTIIAiScNvHZoa0xPi3ELLyYEy8Y9cpq75juWAD+5F+Fxf0Kv4k0JRm41G7vedcTVGRbRBpmehuS0YrLvM20PRTbkeLqi8KrgXadB2yg0D9gqEVLwXJUPYNB8CcwRMY24UyRExYRfR1P2o2Rvd6U4jqsHi7AGWc/2RdE2mc+/28Z8RESw2OGzSrhrAfw/xpfp2PyMsC4bOvS4+EcgqEAWldxYJSYiHhXIXDz5lQVM7/SNxMrjN2FTsvg1/yblf3KEbVJOw74dFB3aSa5LSot21B1amN+lr0h/SES3vE83/hsAyJn6JyN8FzIzVkGr4gll3Ua8G9/Swrkyy0tcKkjdOKNYjhr2BX7NT7pBy1YVPLmZi/QuAAA",
+        color: "#ba6b4e",
+    },
     // beadside-dark.png
     "beadside-dark": {
         src: "/showcase/beadside-dark-2560.webp",
@@ -120,6 +138,24 @@ export const SHOWCASE_IMAGES = {
         placeholder: "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQBACdASoYAA4APu1yrU+pp6QiMAgBMB2JZQCdMoADTdtNrirKmvRwAAD+8AZIr1A2z4zMcgd8iiPeyOyI5EvynXL+guxhoA0bzzqYBQy5MsBBwgPzC6VAq/7g6g3gAAA=",
         color: "#cfc5b9",
     },
+    // messscribe-chat.png
+    "messscribe-chat": {
+        src: "/showcase/messscribe-chat-2560.webp",
+        width: 2560,
+        height: 1440,
+        srcSet: "/showcase/messscribe-chat-480.webp 480w, /showcase/messscribe-chat-800.webp 800w, /showcase/messscribe-chat-1200.webp 1200w, /showcase/messscribe-chat-1600.webp 1600w, /showcase/messscribe-chat-2000.webp 2000w, /showcase/messscribe-chat-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADwAwCdASoYAA4APu1iqk2ppaQiMAgBMB2JQBOgA3ZSXxEoH3Nko60AAP7rJ2HqelxeR2zd820EyBz/ROOA1oNOaX7WzEi9R4+SBpW5mE0oxwWYqFLaJkBEgPw5kkfB2cyemalXz2LtjV683Zc328LEAAA=",
+        color: "#a5b0c8",
+    },
+    // messscribe.png
+    messscribe: {
+        src: "/showcase/messscribe-2560.webp",
+        width: 2560,
+        height: 1440,
+        srcSet: "/showcase/messscribe-480.webp 480w, /showcase/messscribe-800.webp 800w, /showcase/messscribe-1200.webp 1200w, /showcase/messscribe-1600.webp 1600w, /showcase/messscribe-2000.webp 2000w, /showcase/messscribe-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAAAQBACdASoYAA4APu1iqU2ppaOiMAgBMB2JagCdAGlw9D4feOWMpLFXAAD++87bzDWGoUUugJbWsq/5ipFb3CnWZQkQyDk2NTWSIVh18qlZjcpWueD8PqprsS55Pl9ZzQBSDL2e2/3Y11n3l/EChfpT4b2jywQR3m9h/AqfUbzyPEZg04AAAA==",
+        color: "#c9d2ce",
+    },
     // models-frontier.png
     "models-frontier": {
         src: "/showcase/models-frontier-2560.webp",
@@ -164,6 +200,24 @@ export const SHOWCASE_IMAGES = {
         srcSet: "/showcase/nakup-shop-480.webp 480w, /showcase/nakup-shop-800.webp 800w, /showcase/nakup-shop-1170.webp 1170w",
         placeholder: "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAADwBACdASoYADQAPu1wr1GppqQjqAlZMB2JYwDLaAtJ2uUerQ3hCqEgj8bZG9FYwsQA05/WGbrshPHcHQi2ttXvXEuDbnv7QMeXD3OH2DMHx5z6BmsrxXZb0ApaqMsjjyPTZFYljkipqvVWYNmxWKMCvGIolZZRDSjmKBYo3iMqyWAWFT4z1HTiO+Bm5Mxl1i5eUaPrG6IsayY1kBXkOXc0scyy5bCpK8ORekSc5QAAAA==",
         color: "#ede9de",
+    },
+    // nexiflow-handover.png
+    "nexiflow-handover": {
+        src: "/showcase/nexiflow-handover-2560.webp",
+        width: 2560,
+        height: 1440,
+        srcSet: "/showcase/nexiflow-handover-480.webp 480w, /showcase/nexiflow-handover-800.webp 800w, /showcase/nexiflow-handover-1200.webp 1200w, /showcase/nexiflow-handover-1600.webp 1600w, /showcase/nexiflow-handover-2000.webp 2000w, /showcase/nexiflow-handover-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAADQAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JaAAAW4dW4vo4rTOSVsAA/omPcRJz4Vxg9hdMYkw2P9UfPhfZPN/w/dStHvT9a+58gxXlg1VouLKuOZE6wsodxtuZr8DmZeojVspiXqg7Sj78l042uv9mj471S+MZFKb/HevAGVAAAA==",
+        color: "#61a090",
+    },
+    // nexiflow.png
+    nexiflow: {
+        src: "/showcase/nexiflow-2560.webp",
+        width: 2560,
+        height: 1440,
+        srcSet: "/showcase/nexiflow-480.webp 480w, /showcase/nexiflow-800.webp 800w, /showcase/nexiflow-1200.webp 1200w, /showcase/nexiflow-1600.webp 1600w, /showcase/nexiflow-2000.webp 2000w, /showcase/nexiflow-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAACwAwCdASoYAA4APu1kqU2ppaOiMAgBMB2JZAAAW+t3VwWGaQwnSAD+przbw/KkX3zBQPGSXy1yX2dU8+jBwp99zxhwOEgGaIZsg41olmjd22UbSuK5orJp03lCC5H+mP/H2IPW/opFmAy9pPW9+gAA",
+        color: "#588a7d",
     },
     // oneset-page.png
     "oneset-page": {
@@ -218,6 +272,24 @@ export const SHOWCASE_IMAGES = {
         srcSet: "/showcase/tally-480.webp 480w, /showcase/tally-800.webp 800w, /showcase/tally-1200.webp 1200w, /showcase/tally-1600.webp 1600w, /showcase/tally-2000.webp 2000w, /showcase/tally-2560.webp 2560w",
         placeholder: "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAwAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JZwAAetDz7r8AAP7wLuohohfbcMFLZZ3dxniUsV6AAA==",
         color: "#f3f0ea",
+    },
+    // tapeline-collection.png
+    "tapeline-collection": {
+        src: "/showcase/tapeline-collection-2560.webp",
+        width: 2560,
+        height: 1440,
+        srcSet: "/showcase/tapeline-collection-480.webp 480w, /showcase/tapeline-collection-800.webp 800w, /showcase/tapeline-collection-1200.webp 1200w, /showcase/tapeline-collection-1600.webp 1600w, /showcase/tapeline-collection-2000.webp 2000w, /showcase/tapeline-collection-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACwAwCdASoYAA4ALrV2u12jqampiYC0SxAE6AIpEqe7oR75yRYKAAD+7eq5fY9LpnS/V79ASm1FxSmvXz1UkQnvFb9nXrWbu3YLoFHDkix74Hgn08mVK1GbUrUKdqALubaJgAAA",
+        color: "#e9dbe0",
+    },
+    // tapeline.png
+    tapeline: {
+        src: "/showcase/tapeline-2560.webp",
+        width: 2560,
+        height: 1440,
+        srcSet: "/showcase/tapeline-480.webp 480w, /showcase/tapeline-800.webp 800w, /showcase/tapeline-1200.webp 1200w, /showcase/tapeline-1600.webp 1600w, /showcase/tapeline-2000.webp 2000w, /showcase/tapeline-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JZQCw7CHUwpDz6K6q5McAAP7kPRzZmK89Ij6ZQHe/d/HVm0Q78uqDX20pCO0YLaazyJRZA9EkEcBaMQe+gAAA",
+        color: "#43284c",
     },
 } as const satisfies Record<string, ResponsiveImage>;
 
