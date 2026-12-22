@@ -33,7 +33,7 @@ describe("the film", () => {
     it("is silent until it is pressed, and says it has sound before that", () => {
         const video = mount();
         expect(play).not.toHaveBeenCalled();
-        expect(video.preload).toBe("none");
+        expect(video.getAttribute("src")).toBeNull();
         expect(video.muted).toBe(false);
         expect(screen.getByRole("button", { name: /with sound/ })).toBeTruthy();
     });
@@ -42,6 +42,7 @@ describe("the film", () => {
         const video = mount();
         fireEvent.click(screen.getByRole("button"));
         expect(play).toHaveBeenCalledOnce();
+        expect(video.getAttribute("src")).toBe("/video/barkestra-ron.mp4");
         expect(video.dataset.seen).toBe("false");
         fireEvent.playing(video);
         expect(video.dataset.seen).toBe("true");

@@ -43,8 +43,10 @@ export function FilmPlayer({ film, still, sizes }: { film: Film; still: Shot; si
             setState(node.currentTime > 0 ? "paused" : "idle");
             return;
         }
+        // the file is only attached here: webkit asks for it on sight even under preload="none"
+        if (!node.src) node.src = film.src;
         // a failed load keeps its error until the element is told to start over
-        if (state === "failed") node.load();
+        else if (state === "failed") node.load();
         setState("loading");
         // the browser rejects a play that a pause cut short too; only a real error is a failure
         node.play().catch((error: unknown) => {
@@ -77,7 +79,6 @@ export function FilmPlayer({ film, still, sizes }: { film: Film; still: Shot; si
                 />
                 <video
                     ref={video}
-                    src={film.src}
                     preload="none"
                     playsInline
                     aria-hidden="true"
