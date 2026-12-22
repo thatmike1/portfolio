@@ -10,7 +10,9 @@ import { day } from "../../lib/facts";
  */
 export type ModelPoint = [string, string, string, number, number, number];
 
-export const POINTS = SNAPSHOT.points as ModelPoint[];
+// The snapshot renders before the live relay answers. A zero cost makes the
+// first log tick -Infinity, and incrementing it never advances the tick loop.
+export const POINTS = (SNAPSHOT.points as ModelPoint[]).filter(([, , , , cost]) => Number.isFinite(cost) && cost > 0);
 
 /** the day the baked points were read off the map, yyyy-mm-dd */
 export const SNAPSHOT_REFRESHED = SNAPSHOT.refreshed;
