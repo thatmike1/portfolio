@@ -12,14 +12,14 @@ export const SHOWCASE_IMAGES = {
         placeholder: "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAABwAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JYwAAex1pk4ly4oAA/u8NMn/ytO+/P1mYJDxdPCeaJmoS5XbkZBmaWaRwOIZzl0LzVShgiHdzn4CXPqi0zXqRnI3F/X9RH6lhqYYYE/XOm8MAAAA=",
         color: "#282c2d",
     },
-    // barkestra-ron.jpg
-    "barkestra-ron": {
-        src: "/showcase/barkestra-ron-900.webp",
-        width: 900,
-        height: 1600,
-        srcSet: "/showcase/barkestra-ron-480.webp 480w, /showcase/barkestra-ron-800.webp 800w, /showcase/barkestra-ron-900.webp 900w",
-        placeholder: "data:image/webp;base64,UklGRk4BAABXRUJQVlA4IEIBAADQBwCdASoYACsAPu1kq1CppSOiqrgMATAdiWwAnTL7PiLOLhueoAdt+L6kpTIIAiScNvHZoa0xPi3ELLyYEy8Y9cpq75juWAD+5F+Fxf0Kv4k0JRm41G7vedcTVGRbRBpmehuS0YrLvM20PRTbkeLqi8KrgXadB2yg0D9gqEVLwXJUPYNB8CcwRMY24UyRExYRfR1P2o2Rvd6U4jqsHi7AGWc/2RdE2mc+/28Z8RESw2OGzSrhrAfw/xpfp2PyMsC4bOvS4+EcgqEAWldxYJSYiHhXIXDz5lQVM7/SNxMrjN2FTsvg1/yblf3KEbVJOw74dFB3aSa5LSot21B1amN+lr0h/SES3vE83/hsAyJn6JyN8FzIzVkGr4gll3Ua8G9/Swrkyy0tcKkjdOKNYjhr2BX7NT7pBy1YVPLmZi/QuAAA",
-        color: "#ba6b4e",
+    // barkestra-sora.png
+    "barkestra-sora": {
+        src: "/showcase/barkestra-sora-720.webp",
+        width: 720,
+        height: 1280,
+        srcSet: "/showcase/barkestra-sora-480.webp 480w, /showcase/barkestra-sora-720.webp 720w",
+        placeholder: "data:image/webp;base64,UklGRjoBAABXRUJQVlA4IC4BAABwBwCdASoYACsAPu1ssFGppaSipWsxMB2JbACsMtCCyMB43abABy7anjg4lLeufl6cdTk3baxbmnSEXT4oNaiyCZLZYAD+6U5e4q1gWzCuTwcsrI0PDcgIxEgCbyZT5hWMebwFk+IQXi7ylO7Ynakn0sZYBi2/WBExQsslYF40F/wfroogO5r17KCoJkROU4lMmBkyo+yVZ31KcN/9q3N9nwquZUhu5BnQ2GPgarQLCHMMRCtUgjtbJ6GlpKhjGWEVRvo1Ylxk/cw/0iIdO6WS8bkyp778zcQ3q+sh8V57g4MHS8E08dzy+mvRmW/nPL6iXup6L+rfIMtlUo3u9V/8T8iytmnSByE/gU1+Fsx8kf8cpstQJsdkkxOB4qFdGHPpqTLxfqDOhh/mJsAAAA==",
+        color: "#b95f3f",
     },
     // beadside-dark.png
     "beadside-dark": {

@@ -407,7 +407,7 @@ function PhonesTile({ project }: { project: ShowcaseProject }) {
 /**
  * a film tile: a portrait film that plays with sound on a press, beside its story. it is
  * a section of its own, with no shelf header over it, so its name is the section's
- * heading and its line is set as big as a shelf's. the film's caption carries its credit
+ * heading and its line is set as big as a shelf's. the small print under the film says how it was made
  */
 function FilmTile({ project }: { project: FilmProject }) {
     const { film, shots } = project;
@@ -427,10 +427,7 @@ function FilmTile({ project }: { project: FilmProject }) {
             </header>
             <figure className="tile-shot">
                 <FilmPlayer film={film} still={shots[0]} sizes="(min-width: 1840px) 460px, (min-width: 900px) 390px, 88vw" />
-                <figcaption className="film-credit">
-                    {film.credit.lead} <a href={film.credit.source}>{film.credit.title}</a> by {film.credit.author},{" "}
-                    <a href={film.credit.licenceHref}>{film.credit.licence}</a>. {film.credit.changes}
-                </figcaption>
+                <figcaption className="film-small">{film.small}</figcaption>
             </figure>
             <div className="tile-meta">
                 <Links project={project} />

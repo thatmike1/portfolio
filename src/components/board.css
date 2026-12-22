@@ -569,13 +569,12 @@
   min-width: 0;
 }
 
-.film-credit {
+.film-small {
   margin-top: 0.7rem;
   font-family: var(--font-mono);
   font-size: 0.64rem;
   line-height: 1.7;
   color: var(--muted);
-  overflow-wrap: anywhere;
 }
 
 .tile--film .tile-links {
