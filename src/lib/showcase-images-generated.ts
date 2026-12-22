@@ -255,6 +255,15 @@ export const SHOWCASE_IMAGES = {
         placeholder: "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAAAwAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JZwAAetDz7r8AAP7wLuohohfbcMFLZZ3dxniUsV6AAA==",
         color: "#f3f0ea",
     },
+    // tapeline-collection.png
+    "tapeline-collection": {
+        src: "/showcase/tapeline-collection-2560.webp",
+        width: 2560,
+        height: 1440,
+        srcSet: "/showcase/tapeline-collection-480.webp 480w, /showcase/tapeline-collection-800.webp 800w, /showcase/tapeline-collection-1200.webp 1200w, /showcase/tapeline-collection-1600.webp 1600w, /showcase/tapeline-collection-2000.webp 2000w, /showcase/tapeline-collection-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACwAwCdASoYAA4ALrV2u12jqampiYC0SxAE6AIpEqe7oR75yRYKAAD+7eq5fY9LpnS/V79ASm1FxSmvXz1UkQnvFb9nXrWbu3YLoFHDkix74Hgn08mVK1GbUrUKdqALubaJgAAA",
+        color: "#e9dbe0",
+    },
     // tapeline.png
     tapeline: {
         src: "/showcase/tapeline-2560.webp",

@@ -385,8 +385,8 @@ export const PROJECTS: Project[] = [
         place: { shelf: "paid", size: "half", order: 20 },
         hue: 310,
         window: "picture",
-        invented: "the measurements in the size table",
-        address: "https://apps.shopify.com/size-chart-20",
+        invented: "the shirt, its shop and the measurements",
+        address: "https://size-chart.thatmike1.dev/",
         reach: "live",
         purpose: "size guides for shopify shops",
         summary: "by the time you click the size guide, the chart's already there.",
@@ -404,10 +404,16 @@ export const PROJECTS: Project[] = [
                 caption: "its homepage, with a size table you can poke",
                 taken: DEC_22,
             },
+            {
+                image: SHOWCASE_IMAGES["tapeline-collection"],
+                alt: "tapeline's homepage further down: a size chart being filled in for a collection of tops, and beside it the same chart open as a size guide on a made-up shop's page for a coral linen shirt",
+                caption: "fill it in once on the left, shoppers see it on the right · an invented shop",
+                taken: DEC_22,
+            },
         ],
         links: [
-            { href: "https://apps.shopify.com/size-chart-20", label: "see it on shopify" },
             { href: "https://size-chart.thatmike1.dev/", label: "poke the size table" },
+            { href: "https://apps.shopify.com/size-chart-20", label: "get it on shopify" },
         ],
         profile: {
             section: "world",
