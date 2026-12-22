@@ -42,7 +42,7 @@ describe("the film", () => {
         const video = mount();
         fireEvent.click(screen.getByRole("button"));
         expect(play).toHaveBeenCalledOnce();
-        expect(video.getAttribute("src")).toBe("/video/barkestra-ron.mp4");
+        expect(video.getAttribute("src")).toBe("/video/barkestra-sora.mp4");
         expect(video.dataset.seen).toBe("false");
         fireEvent.playing(video);
         expect(video.dataset.seen).toBe("true");

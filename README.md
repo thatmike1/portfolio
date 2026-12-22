@@ -18,6 +18,7 @@ pnpm run dev      # http://localhost:3000
 pnpm run build    # production build into .output/
 pnpm test         # vitest
 pnpm run images <masters-dir>   # rebuild public/showcase/ and its manifest from master screenshots
+pnpm run film <film.mp4>   # replace the film in barkestra's block, and its still
 pnpm run facts    # re-read the board's numbers off the projects (src/lib/board-facts.json)
 ```
 

@@ -138,15 +138,12 @@ describe("the board", () => {
         for (const id of names) expect(page.split(`id="${id}"`), id).toHaveLength(2);
     });
 
-    it("plays no film by itself, fetches none of it, and credits it in words beside it", () => {
+    it("plays no film by itself, fetches none of it, and says beside it what was done by hand", () => {
         const tile = html().match(/<article[^>]*id="barkestra"[\s\S]*?<\/article>/)?.[0] ?? "";
         expect(tile).toContain('preload="none"');
         expect(tile).not.toMatch(/autoplay/i);
-        const credit = tile.match(/<figcaption class="film-credit">([\s\S]*?)<\/figcaption>/)?.[1] ?? "";
-        for (const part of ["切れ気味な散歩の催促", "noritama1954", "vuaGyDcWYN0", "licenses/by/3.0/", "cropped, animated and remixed"]) {
-            expect(credit).toContain(part);
-        }
-        expect(tile).not.toContain("sora");
+        const small = tile.match(/<figcaption class="film-small">([\s\S]*?)<\/figcaption>/)?.[1] ?? "";
+        expect(small).toMatch(/by hand.*simpler/);
     });
 
     it("leads the model map with the shot the list names, since the live window draws the chart", () => {

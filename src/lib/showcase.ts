@@ -98,16 +98,8 @@ export type Film = {
     title: string;
     /** the button before the first press; it has to say there is sound */
     play: string;
-    /** whose picture and sound it is made from, said in full beside it */
-    credit: {
-        lead: string;
-        title: string;
-        source: string;
-        author: string;
-        licence: string;
-        licenceHref: string;
-        changes: string;
-    };
+    /** the small print under it: what a visitor should know about how it was made */
+    small: string;
 };
 
 /** a place on /hire: one of the picks with a picture, or a name in the closing "also" line */
@@ -219,7 +211,7 @@ export const SHELVES: Shelf[] = [
                 mark: "by the row",
                 tail: ".",
             },
-            sub: "the singing dog up there is in the first two, in case you were worried about subscribing to ron.",
+            sub: "barkestra is one of the first two. you don't have to subscribe to my dog.",
             prices: true,
         },
     },
@@ -302,31 +294,23 @@ export const PROJECTS: Project[] = [
         reach: "live",
         purpose: "a christmas card sung by your dog",
         summary: "i can get a whole christmas carol out of one bark.",
-        line: { lead: "ron wanted a walk. i gave him ", mark: "a key change", tail: "." },
+        line: { lead: "my dog can't see a thing. ", mark: "she can sing", tail: ", though." },
         detail: "give me a photo of your dog and one bark and i'll make you a 15-second christmas card. every fa and every la is that bark played at a different pitch, and the mouth opens on each note. if your dog's asleep, borrow a bark. i draw the picture separately from the sound, so when your dog wakes up i can swap in the real bark in a few seconds without redrawing a frame.",
-        fact: `each grain is one of the ${FACTS.barkestra.notes.length} notes ron sings in ${FACTS.barkestra.song}, with the second verse a whole tone higher.`,
+        fact: `each grain is one of the ${FACTS.barkestra.notes.length} notes sora sings in ${FACTS.barkestra.song}, with the second verse a whole tone higher.`,
         when: `live since ${day(DEC_22)}`,
         use: "full preview free with a watermark · clean film $4.99 in the us or 99 kč in czechia",
         price: "$4.99 us · 99 kč cz",
         stack: "python · numpy · skia · ffmpeg · stripe",
         film: {
-            src: "/video/barkestra-ron.mp4",
-            title: "ron the shiba sings deck the halls, 19 seconds",
-            play: "play ron with sound",
-            credit: {
-                lead: "ron's photo and bark are adapted from",
-                title: "切れ気味な散歩の催促",
-                source: "https://www.youtube.com/watch?v=vuaGyDcWYN0",
-                author: "noritama1954",
-                licence: "cc by 3.0",
-                licenceHref: "https://creativecommons.org/licenses/by/3.0/",
-                changes: "cropped, animated and remixed.",
-            },
+            src: "/video/barkestra-sora.mp4",
+            title: "sora, my dog, sings deck the halls, 17 seconds",
+            play: "play sora with sound",
+            small: "her ears were cut out and animated by hand for the key change. the app's own films are simpler.",
         },
         shots: [
             {
-                image: SHOWCASE_IMAGES["barkestra-ron"],
-                alt: "ron the shiba in felt antlers and a red scarf, mouth open, singing out of a big christmas present between two robins in bobble hats, with the words silent night? nope.",
+                image: SHOWCASE_IMAGES["barkestra-sora"],
+                alt: "sora, my curly black and white havanese, singing out of a big christmas present in felt antlers and a red scarf, her eyes hidden under her fur and both ears flying straight out to the sides, with a robin in a bobble hat on either side",
                 taken: DEC_22,
             },
         ],
@@ -337,7 +321,7 @@ export const PROJECTS: Project[] = [
             text: "makes a christmas card sung by your dog from one photo and one bark, pitched up and down for every note of the carol.",
         },
         hire: { list: "also", order: 5 },
-        note: "the link carries no utm tag: barkestra's server counts a fixed list of sources (campaign() in its server.py) and the portfolio is not on it. the dog is ron from wikimedia commons, never sora, and his credit has to stand in text beside the film",
+        note: "the link carries no utm tag: barkestra's server counts a fixed list of sources (campaign() in its server.py) and the portfolio is not on it. the dog is sora: her own bark, and one photo mike took. replace the film with `pnpm run film <film.mp4>`",
     },
 
     // stuff you can pay me for
