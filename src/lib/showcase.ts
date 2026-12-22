@@ -215,7 +215,7 @@ export const SHELVES: Shelf[] = [
         head: {
             count: `prices on ${day(PRICES_READ, false)}`,
             lede: {
-                lead: "two you pay for once, two by the month, and the last one i sell ",
+                lead: "two you pay for once, three by the month, and the last one i sell ",
                 mark: "by the row",
                 tail: ".",
             },
@@ -341,6 +341,48 @@ export const PROJECTS: Project[] = [
     },
 
     // stuff you can pay me for
+    {
+        id: "nexiflow",
+        name: "nexiflow",
+        state: "live",
+        shown: true,
+        place: { shelf: "paid", size: "wide", order: 5 },
+        hue: 210,
+        window: "picture",
+        invented: "the chats on the phone and in the second shot",
+        address: "https://nexiflow.cz",
+        reach: "live",
+        purpose: "support chat for businesses",
+        summary: "a support chatbot that answers from a shop's own pages, and calls a person when it should.",
+        line: { lead: "a support chatbot that answers from a shop's own pages, and ", mark: "calls a person", tail: " when it should." },
+        detail: "i'm a partner in this one and i lead the engineering; my partner owns the product and the customers. a business gives it its documents, its website and its shop data, and the bot answers visitors from those. when that's not enough, someone from the team steps into the same chat with the whole conversation in front of them. i started by auditing the whole codebase, fixed what stood in the way of a launch, and took it over from there.",
+        fact: "the site is in czech. the bot speaks seven languages and picks the visitor's.",
+        when: `leading the engineering since ${day("2026-09-02")}`,
+        use: "a partnership, i build it · free plan, paid ones from 390 kč a month",
+        price: "free · from 390 kč a month",
+        stack: "next.js · typescript · supabase · vercel ai sdk · stripe",
+        shots: [
+            {
+                image: SHOWCASE_IMAGES.nexiflow,
+                alt: "nexiflow's czech homepage: an ai shop assistant customers want to talk to, with a phone beside it showing the assistant ready, its woocommerce and shopify connections, and a question about delivery to slovakia",
+                caption: "the public site, in czech",
+                taken: DEC_22,
+            },
+            {
+                image: SHOWCASE_IMAGES["nexiflow-handover"],
+                alt: "the handover as nexiflow's site shows it: the assistant asks about an order, a person called petr joins the conversation, and carries on from there in the same chat",
+                caption: "a person steps in, in the same chat · an example from the site",
+                taken: DEC_22,
+            },
+        ],
+        links: [{ href: "https://nexiflow.cz", label: "see nexiflow" }],
+        profile: {
+            section: "world",
+            order: 10,
+            text: "lets a business set up a support chatbot that answers from its own knowledge base and e-shop data and hands off to human operators. my partner owns the product and the customers, i lead the engineering. i started with a whole-repo audit that found the launch blockers, fixed them and took over: next.js, supabase with row-level security, the ai provider layer, backups, releases. the repo is private.",
+        },
+        note: "a partner's product: say partner and what i do, never co-founder, owner or a share. no customer is named here or visible in a picture, and pictures come from the public site only",
+    },
     {
         id: "good-cookie",
         name: "good cookie",
@@ -1094,24 +1136,6 @@ export const PROJECTS: Project[] = [
         shots: [],
         links: [],
         note: "live since 3 dec 2026. needs a line, a detail, pictures and a place before it can be shown",
-    },
-    {
-        id: "nexiflow",
-        name: "nexiflow",
-        state: "live",
-        shown: false,
-        hiddenBecause: HIDDEN_ON_PROFILE,
-        hue: 210,
-        window: "picture",
-        address: "https://nexiflow.cz",
-        reach: "live",
-        shots: [],
-        links: [],
-        profile: {
-            section: "world",
-            order: 10,
-            text: "lets a business set up a support chatbot that answers from its own knowledge base and e-shop data and hands off to human operators. my partner owns the product and the customers, i lead the engineering. i started with a whole-repo audit that found the launch blockers, fixed them and took over: next.js, supabase with row-level security, the ai provider layer, backups, releases. the repo is private.",
-        },
     },
     {
         id: "spillway",

@@ -58,7 +58,7 @@ describe("the board", () => {
 
     it("lays each shelf out exactly as the list says, halves in pairs and the rooms gathered", () => {
         expect(rowIds("barkestra-film")).toEqual(["barkestra"]);
-        expect(rowIds("paid")).toEqual(["good-cookie+tapeline", "messscribe+apify-actors"]);
+        expect(rowIds("paid")).toEqual(["nexiflow", "good-cookie+tapeline", "messscribe+apify-actors"]);
         expect(rowIds("the-desk")).toEqual(["beadside", "oneset", "tally", "t3-code"]);
         expect(rowIds("the-choosers")).toEqual(["model-map", "font-tinder+diskzokej"]);
         expect(rowIds("different-itches")).toEqual([
@@ -124,7 +124,7 @@ describe("the board", () => {
         const page = html();
         const list = page.match(/<ul class="price-list">[\s\S]*?<\/ul>/)?.[0] ?? "";
         const names = [...list.matchAll(/<a href="#([^"]+)">/g)].map((m) => m[1]);
-        expect(names).toEqual(["barkestra", "good-cookie", "tapeline", "messscribe", "apify-actors"]);
+        expect(names).toEqual(["barkestra", "nexiflow", "good-cookie", "tapeline", "messscribe", "apify-actors"]);
         for (const id of names) expect(page.split(`id="${id}"`), id).toHaveLength(2);
     });
 

@@ -201,6 +201,24 @@ export const SHOWCASE_IMAGES = {
         placeholder: "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAADwBACdASoYADQAPu1wr1GppqQjqAlZMB2JYwDLaAtJ2uUerQ3hCqEgj8bZG9FYwsQA05/WGbrshPHcHQi2ttXvXEuDbnv7QMeXD3OH2DMHx5z6BmsrxXZb0ApaqMsjjyPTZFYljkipqvVWYNmxWKMCvGIolZZRDSjmKBYo3iMqyWAWFT4z1HTiO+Bm5Mxl1i5eUaPrG6IsayY1kBXkOXc0scyy5bCpK8ORekSc5QAAAA==",
         color: "#ede9de",
     },
+    // nexiflow-handover.png
+    "nexiflow-handover": {
+        src: "/showcase/nexiflow-handover-2560.webp",
+        width: 2560,
+        height: 1440,
+        srcSet: "/showcase/nexiflow-handover-480.webp 480w, /showcase/nexiflow-handover-800.webp 800w, /showcase/nexiflow-handover-1200.webp 1200w, /showcase/nexiflow-handover-1600.webp 1600w, /showcase/nexiflow-handover-2000.webp 2000w, /showcase/nexiflow-handover-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAADQAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JaAAAW4dW4vo4rTOSVsAA/omPcRJz4Vxg9hdMYkw2P9UfPhfZPN/w/dStHvT9a+58gxXlg1VouLKuOZE6wsodxtuZr8DmZeojVspiXqg7Sj78l042uv9mj471S+MZFKb/HevAGVAAAA==",
+        color: "#61a090",
+    },
+    // nexiflow.png
+    nexiflow: {
+        src: "/showcase/nexiflow-2560.webp",
+        width: 2560,
+        height: 1440,
+        srcSet: "/showcase/nexiflow-480.webp 480w, /showcase/nexiflow-800.webp 800w, /showcase/nexiflow-1200.webp 1200w, /showcase/nexiflow-1600.webp 1600w, /showcase/nexiflow-2000.webp 2000w, /showcase/nexiflow-2560.webp 2560w",
+        placeholder: "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAACwAwCdASoYAA4APu1kqU2ppaOiMAgBMB2JZAAAW+t3VwWGaQwnSAD+przbw/KkX3zBQPGSXy1yX2dU8+jBwp99zxhwOEgGaIZsg41olmjd22UbSuK5orJp03lCC5H+mP/H2IPW/opFmAy9pPW9+gAA",
+        color: "#588a7d",
+    },
     // oneset-page.png
     "oneset-page": {
         src: "/showcase/oneset-page-1132.webp",

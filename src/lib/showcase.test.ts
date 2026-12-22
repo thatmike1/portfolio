@@ -129,8 +129,10 @@ describe("the project list", () => {
         }
     });
 
-    it("leaves a partner's product off the price list", () => {
-        expect(FOR_SALE.map((p) => p.id)).not.toContain("nexiflow");
+    it("calls nexiflow a partnership, and claims no more than that", () => {
+        const words = copyOf({ ...PROJECTS.find((p) => p.id === "nexiflow"), note: undefined }).join(" ");
+        expect(words).toContain("i'm a partner in this one");
+        expect(words).not.toMatch(/co-?founder|co-?owner|owner|equity|a share|\d ?%/);
     });
 
     it("marks the projects that get a live window", () => {

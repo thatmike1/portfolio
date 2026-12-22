@@ -214,9 +214,9 @@
   grid-column: 1 / -1;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(5, auto);
+  grid-template-columns: repeat(3, auto);
   justify-content: space-between;
-  gap: 0 var(--col);
+  gap: 1rem var(--col);
   margin: clamp(20px, 3vh, 34px) 0 0;
   padding: 0.95rem 0 0;
   border-top: 1px solid var(--hairline);
@@ -1216,6 +1216,10 @@
 /* ------------------------------------------------------------------ */
 
 @media (min-width: 1200px) {
+  .price-list {
+    grid-template-columns: repeat(6, auto);
+  }
+
   .board-row--two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1522,6 +1526,7 @@
 
   .price-list {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
     padding-top: 0;
   }
 
