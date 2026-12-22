@@ -227,9 +227,9 @@ export const SHELVES: Shelf[] = [
         id: "the-desk",
         label: "the desk",
         head: {
-            count: "4 · three open all day, one underneath",
+            count: "4 · three open all day",
             lede: {
-                lead: "three tools i keep open all day for working with a pile of agents, and ",
+                lead: "three tools i keep open all day for working with a pile of ai agents, and ",
                 mark: "the library that lets them into my apps",
                 tail: ".",
             },
@@ -400,7 +400,7 @@ export const PROJECTS: Project[] = [
         detail: "a short wizard turns a site's answers into privacy pages and a consent banner you host yourself, $29 once. the banner is the part people try to break: tagged scripts sit inert as text/plain, and anything a page injects later gets caught at appendChild and insertBefore, with a mutation observer as the backstop, and swapped for an inert clone until consent.",
         fact: "$29, one payment. the pack comes in english and czech, and you read the privacy policy it writes before you pay.",
         when: "for sale since 22 sep 2026",
-        use: "live and for sale, $29 once · a small business experiment",
+        use: "live and for sale · $29 once",
         price: "$29 once",
         stack: "node · express · stripe · jszip · vanilla js banner",
         shots: [

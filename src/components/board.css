@@ -280,6 +280,20 @@
   white-space: nowrap;
 }
 
+/* the way in, quieter than the links in the words; the padding is a thumb's room and
+   the margin gives it back, so the hairline beside it stays where it was */
+.tile a.tile-reach {
+  margin-block: -0.9rem;
+  padding-block: 0.9rem;
+  color: var(--muted);
+  text-decoration-color: color-mix(in oklch, var(--muted) 45%, transparent);
+  transition: color 160ms var(--ease-out);
+}
+
+.tile a.tile-reach:hover {
+  color: var(--ink);
+}
+
 .tile-reach::before {
   content: '';
   width: 6px;

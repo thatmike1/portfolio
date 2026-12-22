@@ -159,11 +159,23 @@ export function Marked({ line }: { line: Line }) {
     );
 }
 
+/** where a visitor can reach a project, said in the corner of its block and a way there */
+function ReachMark({ project }: { project: Project }) {
+    const className = `tile-reach tile-reach--${project.reach}`;
+    const href = project.reach === "source" ? project.source : project.address;
+    if (project.reach === "private" || !href) return <span className={className}>{REACH[project.reach]}</span>;
+    return (
+        <a className={`${className} no-arrow`} href={href} aria-label={`${REACH[project.reach]}: ${project.name}`}>
+            {REACH[project.reach]}
+        </a>
+    );
+}
+
 function Name({ project, heading: Heading = "h3" }: { project: Project; heading?: "h2" | "h3" }) {
     return (
         <Heading className="tile-name" id={`name-${project.id}`}>
             <span>{project.name}</span>
-            <span className={`tile-reach tile-reach--${project.reach}`}>{REACH[project.reach]}</span>
+            <ReachMark project={project} />
         </Heading>
     );
 }

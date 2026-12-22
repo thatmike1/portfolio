@@ -137,7 +137,7 @@ export function RedPen() {
                 <div className="rp-body">
                     <p className="rp-lede" data-rp="lede">
                         i'm mike, a <span data-rp="lede-start" aria-hidden="true" />
-                        full-stack product engineer in czechia. react and typescript on top, node underneath
+                        full-stack product engineer in czechia. i make apps, small tools and the odd singing dog
                         <span className="rp-comma" data-rp="comma">
                             ,
                         </span>
