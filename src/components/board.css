@@ -58,7 +58,7 @@
   --faint: color-mix(in oklch, var(--ink) 36%, var(--bg));
   /* the pen keeps its pink in every block: grains, the reach square, the underline */
   --rasp: oklch(0.74 0.19 357);
-  --pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 7.4C18 5 60 2.6 110 3c40 .3 66 1.2 90 2.4-30 .5-62 .4-96 1.2C66 7.4 30 8.6 1 9.6Z' fill='oklch(0.74 0.19 357)'/%3E%3C/svg%3E");
+  --pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 6.8C22 4.4 64 2.7 112 2.9 152 3.1 180 3.9 200 5 178 6.7 150 7 108 7.3 66 7.7 30 8.6 1 9.6Z' fill='oklch(0.74 0.19 357)'/%3E%3C/svg%3E");
   /* the block's own accent: its hue bright, for the lit phrase and the links */
   --rasp-deep: oklch(0.87 0.11 var(--tile-hue));
   --lit: var(--rasp-deep);

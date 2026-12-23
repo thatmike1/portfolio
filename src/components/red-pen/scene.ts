@@ -348,7 +348,8 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
     async function travel(caret: Caret, target: () => Box | null) {
         caret.target = target;
         caret.travelling = true;
-        placeCaret(caret, true);
+        // the first time there is nowhere to come from, so it just appears where it is needed
+        placeCaret(caret, caret.el.style.transform !== "");
         try {
             await sleep(420);
         } finally {
@@ -373,6 +374,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
     };
     async function movePen(x: number, y: number) {
         const far = Math.hypot(x - penAt.x, y - penAt.y);
+        mikeEl.classList.remove("is-home");
         if (far < 6) return;
         const ms = Math.min(560, 260 + far * 0.35);
         mikeEl.style.setProperty("--glide", `${Math.round(ms)}ms`);
@@ -385,10 +387,17 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         const b = boxOf(stop);
         return { x: a.x + b.left + b.width * 0.5, y: a.y + b.top + b.height * 0.86 };
     };
-    const goHome = () => {
+    /** at rest my name shows; on the move it would only sit on my words */
+    async function goHome() {
         const at = home();
-        return movePen(at.x, at.y);
-    };
+        await movePen(at.x, at.y);
+        mikeEl.classList.add("is-home");
+    }
+    function startHome() {
+        const at = home();
+        pointPen(at.x, at.y, false);
+        mikeEl.classList.add("is-home");
+    }
 
     /** everything i do, one thing at a time, in the order it came up */
     let turn: Promise<unknown> = Promise.resolve();
@@ -628,9 +637,8 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         const { line } = mark;
         const withPen = by === "mike" && pen === "mike" && !reduce;
         const base = sheetOnRoot();
-        // whoever wrote it steps back, and my name tag with it: the ink is the thing to look at
+        // whoever wrote it steps back: the ink is the thing to look at
         carets.find((c) => c.el.dataset.ink === mark.el.dataset.ink)?.el.classList.remove("is-on");
-        if (withPen) mikeEl.classList.add("is-working");
         if (ink) {
             mark.inks.push(ink);
             mark.byHand = true;
@@ -673,7 +681,6 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
             record(line.draft, line.ruling, by);
             if (line.then === "dog") showSora();
         } finally {
-            if (withPen) mikeEl.classList.remove("is-working");
             mark.state = "struck";
             mark.since = readClock();
             mark.done();
@@ -748,6 +755,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
                 setMood(agent, "waiting");
             }
             await mark.finished;
+            if (dead) return;
             agent.caret.target = null;
             agent.caret.el.classList.remove("is-on");
             agent.busy = false;
@@ -1066,6 +1074,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
                 if (waited >= ASK_MS && !due) due = ask;
             }
             await ask.finished;
+            if (dead) return;
             agent.asking = false;
             await sleep(rand(9000, 14_000));
         }
@@ -1094,8 +1103,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
             }
         }
         for (const caret of carets) if (!caret.travelling) placeCaret(caret, false);
-        const at = home();
-        if (!reduce && !live().length) pointPen(at.x, at.y, false);
+        if (mikeEl.classList.contains("is-home")) startHome();
     }
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
     const onResize = () => {
@@ -1159,8 +1167,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
             }
         };
         quiet(run());
-        const at = home();
-        pointPen(at.x, at.y, false);
+        startHome();
         meterTake.textContent = "the meter is stopped, like everything else up here: you asked for less motion.";
         hint.textContent =
             "the agents up here are scripted, and holding still: you asked for less motion. the rulings are mine.";
@@ -1168,8 +1175,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
 
     function act() {
         AGENTS.forEach((_, index) => agents.push(newAgent(index)));
-        const at = home();
-        pointPen(at.x, at.y, false);
+        startHome();
         agents.forEach((agent, index) => quiet(agentLoop(agent, 300 + index * 900)));
         quiet(mikeLoop());
         quiet(askLoop());

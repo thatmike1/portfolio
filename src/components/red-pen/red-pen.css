@@ -773,6 +773,7 @@
 .rp-mike .rp-flag {
   top: auto;
   translate: none;
+  opacity: 0;
   transition: opacity 0.15s;
   left: clamp(26px, 1.9vw, 44px);
   bottom: clamp(28px, 2vw, 48px);
@@ -787,8 +788,9 @@
   right: 4px;
 }
 
-.rp-mike.is-working .rp-flag {
-  opacity: 0;
+/* only when i am resting or have something to say: on the move it would sit on my words */
+.rp-mike:is(.is-home, .is-saying) .rp-flag {
+  opacity: 1;
 }
 
 .rp-mike.is-saying .rp-flag {
@@ -1007,8 +1009,8 @@
   transition: transform 0.12s var(--ease-out), background-color 0.16s, color 0.16s, opacity 0.2s;
 }
 
-.rp-pick:hover span {
-  transform: translateX(6px);
+.rp-pick:not(.is-picked):hover span {
+  background: color-mix(in oklch, var(--on-ask) 84%, var(--ask));
 }
 
 .rp-pick:active span {
@@ -1176,8 +1178,7 @@
 
   .rp-ask {
     top: 20px;
-    justify-content: flex-start;
-    padding: 2rem var(--rp-pad) 1.6rem;
+    padding: 1.6rem var(--rp-pad);
     transform: translateY(101%);
   }
 }
@@ -1222,7 +1223,12 @@
   }
 
   .rp-doors a.rp-cta {
-    font-size: 0.98rem;
+    font-size: 0.96rem;
+    white-space: nowrap;
+  }
+
+  .rp-cta span {
+    padding-inline: 0.85rem;
   }
 
   .rp-grounds {
@@ -1235,7 +1241,8 @@
   }
 
   /* what i say can be longer than either side of the pen */
-  .rp-mike .rp-flag {
+  .rp-mike .rp-flag,
+  .rp-mike.is-flipped .rp-flag {
     left: 0;
     right: auto;
     width: max-content;
