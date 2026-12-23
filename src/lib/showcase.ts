@@ -262,6 +262,8 @@ const DEC_10 = "2026-12-10";
 const DEC_11 = "2026-12-11";
 /** barkestra's launch, and the day the paid things were photographed */
 const DEC_22 = "2026-12-22";
+/** messscribe's new homepage, the day it went live */
+const DEC_23 = "2026-12-23";
 const HIDDEN_ON_PROFILE = "on the github profile, not on the page: mike's call";
 
 /** how many of my apps run on oneset, said from the facts file so the number is never typed */
@@ -472,15 +474,15 @@ export const PROJECTS: Project[] = [
         shots: [
             {
                 image: SHOWCASE_IMAGES.messscribe,
-                alt: "messscribe's homepage: voice notes, sssuddenly readable, beside blue the snake curled into an s on a yellow disc",
+                alt: "messscribe's homepage: voice notes, sssuddenly readable, in navy and blue on bright yellow, beside blue the snake curled into a big s with its tongue out, over a row of blue sound bars",
                 caption: "its homepage, and blue",
-                taken: DEC_22,
+                taken: DEC_23,
             },
             {
                 image: SHOWCASE_IMAGES["messscribe-chat"],
-                alt: "the example chat on messscribe's homepage: a forwarded 34-second voice note in portuguese, the bot's transcript of it, and a one-line summary in english saying the flight is an hour late",
+                alt: "the example chat on messscribe's homepage, a white card on bright blue: a forwarded 34-second voice note in portuguese, the bot's transcript of it, and a short summary in english on yellow saying the flight is an hour late",
                 caption: "an example chat: a voice note in, the text and a summary out",
-                taken: DEC_22,
+                taken: DEC_23,
             },
         ],
         links: [{ href: "https://www.ssscribe.app/", label: "meet the bot" }],
@@ -490,7 +492,7 @@ export const PROJECTS: Project[] = [
             text: "is the facebook messenger bot i made myself so i could forward it a voice note and get the text back in the same chat.",
         },
         hire: { list: "also", order: 7 },
-        note: "the price is what stripe charges, €4 for 600 minutes. its homepage still says $4 and unlimited",
+        note: "the price is what stripe charges, €4 for 600 minutes, and its homepage says the same since 23 dec 2026",
     },
     {
         id: "apify-actors",

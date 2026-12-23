@@ -144,8 +144,8 @@ export const SHOWCASE_IMAGES = {
         width: 2560,
         height: 1440,
         srcSet: "/showcase/messscribe-chat-480.webp 480w, /showcase/messscribe-chat-800.webp 800w, /showcase/messscribe-chat-1200.webp 1200w, /showcase/messscribe-chat-1600.webp 1600w, /showcase/messscribe-chat-2000.webp 2000w, /showcase/messscribe-chat-2560.webp 2560w",
-        placeholder: "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADwAwCdASoYAA4APu1iqk2ppaQiMAgBMB2JQBOgA3ZSXxEoH3Nko60AAP7rJ2HqelxeR2zd820EyBz/ROOA1oNOaX7WzEi9R4+SBpW5mE0oxwWYqFLaJkBEgPw5kkfB2cyemalXz2LtjV683Zc328LEAAA=",
-        color: "#a5b0c8",
+        placeholder: "data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAABwBACdASoYAA4APu1kqU2ppaQiMAgBMB2JbACdMoRwACnHWdfDDZTcldlPMADOJciAKHeg4DZqc0n+/N6L3dGa3uybL9n7krheeCGpcw0vWrTdhNJmsb0XPLOmd6+f43gAHScQZ1W5BsbORHVa+pVOYpAbpLLfiCP/fZzDlH7P9z/x/1jkba40mAs3x1/Q115pKxAA",
+        color: "#a4bae7",
     },
     // messscribe.png
     messscribe: {
@@ -153,8 +153,8 @@ export const SHOWCASE_IMAGES = {
         width: 2560,
         height: 1440,
         srcSet: "/showcase/messscribe-480.webp 480w, /showcase/messscribe-800.webp 800w, /showcase/messscribe-1200.webp 1200w, /showcase/messscribe-1600.webp 1600w, /showcase/messscribe-2000.webp 2000w, /showcase/messscribe-2560.webp 2560w",
-        placeholder: "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAAAQBACdASoYAA4APu1iqU2ppaOiMAgBMB2JagCdAGlw9D4feOWMpLFXAAD++87bzDWGoUUugJbWsq/5ipFb3CnWZQkQyDk2NTWSIVh18qlZjcpWueD8PqprsS55Pl9ZzQBSDL2e2/3Y11n3l/EChfpT4b2jywQR3m9h/AqfUbzyPEZg04AAAA==",
-        color: "#c9d2ce",
+        placeholder: "data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAADwBACdASoYAA4APu1iqU2ppaQiMAgBMB2JbACdMoR3EGAbxgBi+tNheleWHRzlbEAA/tXrYWunTIPBb85ciiCh7Qq09rYWvKurwB3aL4JcSU88RxAkViU4uuAitjZWU2P9U40OYzt4aUYj16Ca2YcRSGyrtlg8EYVu3DtXXrj75Rt+Z+YUBDfwGpRO60CMwVe358wPQJ7FOpA7tILAOVn32MMJLsmAAAA=",
+        color: "#c0c490",
     },
     // models-frontier.png
     "models-frontier": {
