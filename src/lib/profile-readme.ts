@@ -30,9 +30,9 @@ const OLDER = "smaller and older, still standing:";
 
 const OUTRO = [
     "#### before this",
-    // the day job is said one way everywhere, and this repository is public: the
-    // sentence comes from day-job.ts and no employer is named here
-    `${DAY_JOB}.`,
+    // this repository is public: the sentence comes from day-job.ts and no employer
+    // is named here. the profile adds full-stack in front, the site does not
+    `full-stack ${DAY_JOB}.`,
     "reach me at misa.psencik@gmail.com or through the [portfolio](https://thatmike1.dev).",
 ];
 
