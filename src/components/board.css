@@ -58,6 +58,7 @@
   --faint: color-mix(in oklch, var(--ink) 36%, var(--bg));
   /* the pen keeps its pink in every block: grains, the reach square, the underline */
   --rasp: oklch(0.74 0.19 357);
+  --pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 7.4C18 5 60 2.6 110 3c40 .3 66 1.2 90 2.4-30 .5-62 .4-96 1.2C66 7.4 30 8.6 1 9.6Z' fill='oklch(0.74 0.19 357)'/%3E%3C/svg%3E");
   /* the block's own accent: its hue bright, for the lit phrase and the links */
   --rasp-deep: oklch(0.87 0.11 var(--tile-hue));
   --lit: var(--rasp-deep);
@@ -88,8 +89,8 @@
 .fusion :is(.tile-line, .shelf-lede, .signoff-take) em {
   font-style: normal;
   color: var(--lit);
-  background: linear-gradient(var(--rasp), var(--rasp)) no-repeat 0 96% / 100% 0.1em;
-  padding-bottom: 0.04em;
+  background: var(--pen-line) no-repeat 0 100% / 100% 0.17em;
+  padding-bottom: 0.08em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
@@ -99,7 +100,7 @@
    phrase-sized box; a line already on screen when the page lands is underlined from
    the start, and so is every line under reduced motion (useArrival says settled) */
 .fusion em[data-arrival='waiting'] {
-  background-size: 0% 0.1em;
+  background-size: 0% 0.17em;
 }
 
 .fusion em[data-arrival='arriving'] {
@@ -108,13 +109,58 @@
 
 @keyframes pen-underline {
   from {
-    background-size: 0% 0.1em;
+    background-size: 0% 0.17em;
   }
 
   to {
-    background-size: 100% 0.1em;
+    background-size: 100% 0.17em;
   }
 }
+
+/* an agent had a go at the headings too. what it wrote is struck, once, by the same
+   pen as on the first screen, and my own word stands beside it */
+.tried {
+  --stroke: 0.46em;
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--ink-a, var(--a1));
+  margin-right: 0.7em;
+  white-space: nowrap;
+  background: var(--pen-line) no-repeat -0.2em 64% / calc(100% + 0.4em) var(--stroke);
+  padding-inline: 0.25em;
+  margin-left: -0.25em;
+}
+
+/* a heading too big to share its line with what was struck gives it the line above */
+.signoff-hi .tried {
+  display: block;
+  width: fit-content;
+  font-size: 0.55em;
+  margin-bottom: 0.3em;
+}
+
+.tried[data-arrival='waiting'] {
+  background-size: 0% var(--stroke);
+}
+
+.tried[data-arrival='arriving'] {
+  animation: pen-strike 420ms cubic-bezier(0.3, 0, 0.2, 1) 320ms both;
+}
+
+@keyframes pen-strike {
+  from {
+    background-size: 0% var(--stroke);
+  }
+
+  to {
+    background-size: calc(100% + 0.4em) var(--stroke);
+  }
+}
+
+.tried[data-ink='1'] { --ink-a: var(--a1); }
+.tried[data-ink='2'] { --ink-a: var(--a2); }
+.tried[data-ink='3'] { --ink-a: var(--a3); }
+.tried[data-ink='4'] { --ink-a: var(--a4); }
 
 /* a label with its hairline run out to the edge: home base's section head */
 .board-label,
@@ -189,7 +235,11 @@
 
 .shelf-head .board-label {
   grid-column: 1 / -1;
-  margin-bottom: 0.9rem;
+  margin-bottom: 1.1rem;
+  font-size: clamp(1.05rem, 1.15vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
 }
 
 .shelf-lede {

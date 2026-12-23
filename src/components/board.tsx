@@ -2,6 +2,7 @@ import { lazy } from "react";
 import type { ComponentType, CSSProperties, LazyExoticComponent, ReactNode } from "react";
 import { useArrival } from "../lib/arrival";
 import { day, FACTS } from "../lib/facts";
+import { TRIED_HEADINGS } from "../lib/red-pen/lines";
 import { asFilm, asRoom, asTile, FOR_SALE, SHELVES, shownOn } from "../lib/showcase";
 import type {
     DatedShot,
@@ -148,6 +149,29 @@ export function Lit({ children }: { children: ReactNode }) {
         </em>
     );
 }
+
+/**
+ * the generic heading an agent wrote first, struck out before my own. the strike is
+ * drawn once as it scrolls in; a screen reader only gets the heading that stands
+ */
+export function Tried({ over, ink }: { over: string; ink: 1 | 2 | 3 | 4 }) {
+    const [ref, arrival] = useArrival<HTMLElement>(0.9);
+    const words = TRIED_HEADINGS[over];
+    if (!words) return null;
+    return (
+        <s className="tried" ref={ref} data-arrival={arrival} data-ink={ink} aria-hidden="true">
+            {words}
+        </s>
+    );
+}
+
+/** which agent had a go at which shelf */
+const TRIED_BY: Partial<Record<ShelfData["id"], 1 | 2 | 3 | 4>> = {
+    paid: 4,
+    "the-desk": 3,
+    "the-choosers": 2,
+    "different-itches": 1,
+};
 
 export function Marked({ line }: { line: Line }) {
     return (
@@ -600,7 +624,10 @@ function Shelf({ shelf, first }: { shelf: ShelfData; first: boolean }) {
             {head ? (
                 <header className="shelf-head">
                     <h2 className="board-label" id={`${shelf.id}-label`}>
-                        <span>{shelf.label}</span>
+                        <span>
+                            <Tried over={shelf.label} ink={TRIED_BY[shelf.id] ?? 1} />
+                            {shelf.label}
+                        </span>
                         <span className="board-count">{head.count}</span>
                     </h2>
                     <p className="shelf-lede">

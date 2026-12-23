@@ -74,6 +74,12 @@
   --a3: oklch(0.5 0.17 306);
   --a4: oklch(0.48 0.105 240);
   --on-agent: oklch(0.98 0.01 95);
+  /* the panel an agent's question arrives on, and what is written on it */
+  --ask: oklch(0.37 0.19 264);
+  --on-ask: oklch(0.98 0.01 95);
+  /* one stroke of the pen as a picture, stretched under a lit phrase or through a struck
+     heading. a data uri can't read --rasp, so each ground and the board's blocks draw their own */
+  --pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 7.4C18 5 60 2.6 110 3c40 .3 66 1.2 90 2.4-30 .5-62 .4-96 1.2C66 7.4 30 8.6 1 9.6Z' fill='oklch(0.56 0.21 357)'/%3E%3C/svg%3E");
 
   /* the board's field. the grounds are flat sheets, so its four lights are out and
      only the grain is left; the grain's strength is baked into its png */
@@ -183,6 +189,9 @@
   --a3: oklch(.851 .099 250);
   --a4: oklch(.853 .111 56);
   --on-agent: oklch(.206 .047 298);
+  --ask: oklch(.876 .149 89);
+  --on-ask: oklch(.206 .047 298);
+  --pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 7.4C18 5 60 2.6 110 3c40 .3 66 1.2 90 2.4-30 .5-62 .4-96 1.2C66 7.4 30 8.6 1 9.6Z' fill='oklch(0.745 0.192 351)'/%3E%3C/svg%3E");
   --field-1: transparent;
   --field-2: transparent;
   --field-3: transparent;
@@ -222,6 +231,9 @@
   --a3: oklch(0.85 0.08 300);
   --a4: oklch(0.86 0.1 68);
   --on-agent: oklch(0.16 0.03 290);
+  --ask: oklch(0.45 0.19 292);
+  --on-ask: oklch(0.975 0.008 95);
+  --pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 7.4C18 5 60 2.6 110 3c40 .3 66 1.2 90 2.4-30 .5-62 .4-96 1.2C66 7.4 30 8.6 1 9.6Z' fill='oklch(0.69 0.215 356)'/%3E%3C/svg%3E");
   --field-1: transparent;
   --field-2: transparent;
   --field-3: transparent;
