@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DAY_JOB } from "../lib/day-job";
 import { LightboxProvider } from "../components/lightbox";
+import { StringEdge } from "../components/strings/string-edge";
 import { ShowcaseImage } from "../components/showcase-image";
 import { HIRE_ALSO, HIRE_PICKS } from "../lib/showcase";
 import "./hire.css";
@@ -98,7 +99,7 @@ function Hire() {
                         </ul>
 
                         <p className="hire-elsewhere">
-                            <a href="/">the long version, every project and a red pen →</a>
+                            <a href="/">the long version, every project and a full stop that buzzes →</a>
                         </p>
                     </header>
 
@@ -154,7 +155,8 @@ function Hire() {
                     </section>
                 </div>
 
-                <footer className="footer" id="say-hi">
+                <footer className="footer strung" id="say-hi">
+                    <StringEdge />
                     <div className="container">
                         <h2>say hi</h2>
                         <p className="footer-lede">

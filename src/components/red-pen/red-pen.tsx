@@ -119,7 +119,7 @@ export function RedPen() {
                     </button>
                     <div className="rp-questions" data-rp="questions" />
                     <p className="rp-m-foot">
-                        that queue is what i built <a href="#beadside">beadside ↓</a> for
+                        that queue is what i built <a href="/#beadside">beadside ↓</a> for
                     </p>
                 </section>
                 <section className="rp-m rp-m-ruled">
@@ -145,8 +145,8 @@ export function RedPen() {
                         a full block. nobody has typed anything yet.
                     </p>
                     <p className="rp-m-foot">
-                        that meter is <a href="#tally">tally ↓</a>, and the hopping between them is ctrl+tab in{" "}
-                        <a href="#t3-code">my t3 code fork ↓</a>
+                        that meter is <a href="/#tally">tally ↓</a>, and the hopping between them is ctrl+tab in{" "}
+                        <a href="/#t3-code">my t3 code fork ↓</a>
                     </p>
                 </section>
             </aside>

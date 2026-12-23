@@ -160,7 +160,7 @@ export function S() {
         <svg viewBox="0 0 224 300">
             <g className="g-snake">
                 <path d={SNAKE} fill="none" stroke="#1f7bff" strokeWidth="64" strokeLinecap="round" />
-                <path className="g-scales" d={SNAKE} fill="none" stroke="#7fc0ff" strokeWidth="20" strokeLinecap="round" strokeDasharray="1 34" />
+                <path className="g-scales" d={SNAKE} fill="none" stroke="#7fc0ff" strokeWidth="20" strokeLinecap="round" strokeDasharray="1 39" strokeDashoffset="-22" />
                 <g className="g-snake-head">
                     <path className="g-tongue" d="M212 124h26l12-9m-12 9 12 9" stroke="#ff5468" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
                     <ellipse cx="174" cy="118" rx="50" ry="42" fill="#1f7bff" />

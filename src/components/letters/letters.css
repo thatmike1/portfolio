@@ -5,9 +5,10 @@
  */
 .lh {
   --lh-edge: clamp(20px, 3.4vw, 84px);
-  --u: min(calc((100vw - 2 * var(--lh-edge)) * 0.75 / 1130), calc((100svh - 10.5rem) / 752));
+  --share: 0.68;
+  --u: min(calc((100vw - 2 * var(--lh-edge)) * var(--share) / 1130), calc((100svh - 10.5rem) / 752));
   position: relative;
-  background: var(--grain) 0 0 / 192px 192px repeat, var(--bg);
+  background: var(--bg);
   overflow: clip;
   isolation: isolate;
 }
@@ -309,7 +310,7 @@
 }
 
 @keyframes g-scales {
-  to { stroke-dashoffset: 140; }
+  to { stroke-dashoffset: 138; }
 }
 
 @keyframes g-snake-head {
@@ -431,7 +432,7 @@
 
 /* the letter that just played says what it is, level with the first word */
 .lh-name {
-  height: calc(var(--u) * 300);
+  height: calc(var(--u) * 210);
   display: flex;
   align-items: flex-end;
   margin-bottom: auto;
@@ -486,6 +487,7 @@
   gap: 0.9rem 1.6rem;
   margin-top: clamp(1rem, 1.6vw, 2.4rem);
   font-weight: 650;
+  line-height: 1.35;
 }
 
 .lh-cta {
@@ -646,6 +648,23 @@
   background: #1a31b4;
   font: 650 0.95rem/1 var(--font-sans);
   cursor: pointer;
+}
+
+@media (min-width: 900px) and (max-width: 1250px) {
+  .lh {
+    --share: 0.64;
+  }
+
+  .lh-cta {
+    padding: 0.9em 1.15em;
+    font-size: 0.94rem;
+  }
+}
+
+@media (min-width: 1700px) {
+  .lh {
+    --share: 0.75;
+  }
 }
 
 /* ───── a phone, and anything too narrow to stand the words beside it ───── */

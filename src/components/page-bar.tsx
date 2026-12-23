@@ -9,20 +9,18 @@ export function Dateline() {
     useEffect(() => {
         const read = () => {
             const d = new Date();
-            const day = (length: "long" | "short") =>
-                d
-                    .toLocaleDateString("en-GB", { weekday: length, day: "numeric", month: length, timeZone: "Europe/Prague" })
+            const day = d
+                .toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Prague" })
                     .toLowerCase()
                     .replace(",", "");
             const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Prague" });
-            setNow({ long: `${day("long")} · ${time} in czechia`, short: `${day("short")} · ${time} in czechia` });
+            setNow({ long: `${day} · ${time} in czechia`, short: `${time} in czechia` });
         };
         read();
         const id = window.setInterval(read, 30_000);
         return () => window.clearInterval(id);
     }, []);
-    // a phone gets the short date: it is two lines in its column on every day of the
-    // year, so the bar is the same height before and after the date arrives
+    // a phone has room for the time and the switcher, not the whole date
     return (
         <p className="pb-dateline">
             {now ? (

@@ -29,6 +29,7 @@ const rowIds = (shelf: string) =>
             case "tile":
             case "phones":
             case "film":
+            case "buzz":
                 return row.project.id;
             case "halves":
                 return row.projects.map((p) => p.id).join("+");
@@ -59,7 +60,7 @@ describe("the board", () => {
     it("lays each shelf out exactly as the list says, halves in pairs and the rooms gathered", () => {
         expect(rowIds("barkestra-film")).toEqual(["barkestra"]);
         expect(rowIds("paid")).toEqual(["nexiflow", "good-cookie+tapeline", "messscribe+apify-actors"]);
-        expect(rowIds("the-desk")).toEqual(["beadside", "oneset", "tally", "t3-code"]);
+        expect(rowIds("the-desk")).toEqual(["beadside", "oneset", "tally", "t3-code", "buzz"]);
         expect(rowIds("the-choosers")).toEqual(["model-map", "font-tinder+diskzokej"]);
         expect(rowIds("different-itches")).toEqual([
             "nakup",
@@ -72,7 +73,7 @@ describe("the board", () => {
 
     it("gives every tile the size its entry asks for", () => {
         const page = html();
-        const CLASS = { wide: "tile--wide", full: "tile--full", half: "tile--half", phones: "tile--nakup", film: "tile--film" };
+        const CLASS = { wide: "tile--wide", full: "tile--full", half: "tile--half", phones: "tile--nakup", film: "tile--film", buzz: "tile--buzz" };
         // the class list may wrap onto attributes in any order; read it off the article
         for (const project of SHOWN) {
             const size = project.place!.size;
@@ -107,11 +108,28 @@ describe("the board", () => {
         }
     });
 
-    it("makes every project tile a dark block the minis can key their dark look off", () => {
+    it("says on every tile whether its colour takes dark ink or light, for the minis to key off", () => {
         const page = html();
         for (const project of SHOWN.filter((p) => !["room", "archive"].includes(p.place!.size))) {
-            expect(page, project.id).toMatch(new RegExp(`id="${project.id}"[^>]*data-tone="dark"`));
+            const tag = page.match(new RegExp(`<article[^>]*id="${project.id}"[^>]*>`))?.[0] ?? "";
+            expect(tag, project.id).toContain(`data-tone="${project.field!.tone}"`);
         }
+    });
+
+    it("hangs every tile and every shelf's header from a string", () => {
+        const page = html();
+        const strung = page.match(/class="[^"]*\bstrung\b/g) ?? [];
+        // buzz's phone has one of its own
+        expect(page.match(/class="string-edge"/g)).toHaveLength(strung.length);
+        for (const tag of page.match(/<article class="[^"]+"/g) ?? []) expect(tag).toContain("strung");
+    });
+
+    it("keeps the real buzz to myself: no link to it, and nothing on it but made-up questions", () => {
+        const tile = html().match(/<article[^>]*id="buzz"[\s\S]*?<\/article>/)?.[0] ?? "";
+        expect(tile).toContain("stays at home");
+        expect(tile).toContain("made-up question");
+        expect(tile).not.toContain("<a ");
+        expect(html()).not.toContain("buzz.thatmike1.dev");
     });
 
     it("says what is a picture and what is live", () => {
@@ -121,7 +139,7 @@ describe("the board", () => {
         expect(page).toContain('<span class="shot-stamp">picture · 2 oct 2026</span>');
         // each of the five live windows is stamped live, each toy a miniature
         expect(page.match(/<span class="mini-stamp">live<\/span>/g)).toHaveLength(5);
-        expect(page.match(/<span class="mini-stamp">miniature<\/span>/g)).toHaveLength(4);
+        expect(page.match(/<span class="mini-stamp">miniature<\/span>/g)).toHaveLength(5);
     });
 
     it("shows powder lab's live sand where its picture would be", () => {
@@ -161,7 +179,7 @@ describe("the board", () => {
     it("carries each project's hue on its tile, for the colour blocking", () => {
         const page = html();
         for (const project of SHOWN.filter((p) => !["room", "archive"].includes(p.place!.size))) {
-            expect(page, project.id).toMatch(new RegExp(`id="${project.id}"[^>]*style="--tile-hue:${project.hue}"`));
+            expect(page, project.id).toMatch(new RegExp(`id="${project.id}"[^>]*style="--tile-hue:${project.hue};--tile-field:${project.field!.colour}"`));
         }
     });
 

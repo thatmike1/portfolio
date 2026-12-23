@@ -1,9 +1,12 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { contrast } from "./contrast";
 import { asFilm, asRoom, asTile, FOR_SALE, HIRE_ALSO, HIRE_PICKS, PROJECTS, SHELVES, shownOn } from "./showcase";
 import type { Project } from "./showcase";
 
 const SHOWN = PROJECTS.filter((p) => p.shown);
-const TILE_SIZES = ["wide", "full", "half", "phones", "film"];
+const TILE_SIZES = ["wide", "full", "half", "phones", "film", "buzz"];
 
 /** every piece of copy a project carries, links' labels included, minus urls and images */
 function copyOf(value: unknown): string[] {
@@ -11,7 +14,7 @@ function copyOf(value: unknown): string[] {
     if (Array.isArray(value)) return value.flatMap(copyOf);
     if (value && typeof value === "object") {
         return Object.entries(value).flatMap(([key, field]) =>
-            ["href", "image", "address", "source", "taken"].includes(key) ? [] : copyOf(field),
+            ["href", "image", "address", "source", "taken", "field"].includes(key) ? [] : copyOf(field),
         );
     }
     return [];
@@ -42,8 +45,8 @@ describe("the project list", () => {
             expect(project.place, project.id).toBeDefined();
             if (TILE_SIZES.includes(project.place!.size)) {
                 expect(() => asTile(project), project.id).not.toThrow();
-                // a tile shows a picture, or a live window in its place
-                expect(project.shots.length > 0 || project.window === "live", project.id).toBe(true);
+                // a tile shows a picture, or a live window or buzz's phone in its place
+                expect(project.shots.length > 0 || project.window === "live" || project.place!.size === "buzz", project.id).toBe(true);
                 for (const shot of project.shots) expect(shot.alt.length, project.id).toBeGreaterThan(20);
             } else {
                 expect(() => asRoom(project), project.id).not.toThrow();
@@ -102,6 +105,24 @@ describe("the project list", () => {
         const page = SHELVES.flatMap((shelf) => shownOn(shelf.id));
         for (let i = 1; i < page.length; i += 1) {
             expect(hueGap(page[i].hue, page[i - 1].hue), `${page[i - 1].id} → ${page[i].id}`).toBeGreaterThanOrEqual(40);
+        }
+    });
+
+    it("paints every tile in a colour its text reads on: prose and small print at least 4.5:1", () => {
+        // the inks are board.css's own; its light tone tints them with the tile's hue
+        const css = readFileSync(join(process.cwd(), "src/components/board.css"), "utf8");
+        const inks = (tone: string) => {
+            const block = css.slice(css.indexOf(`.board [data-tone='${tone}'] {`)).split("\n}")[0];
+            return [...block.matchAll(/--(ink|ink-2|muted|rasp-deep): ([^;]+);/g)].map((m) => [m[1], m[2]] as const);
+        };
+        for (const project of SHOWN.filter((p) => TILE_SIZES.includes(p.place!.size))) {
+            const { colour, tone } = project.field!;
+            const named = inks(tone);
+            expect(named).toHaveLength(4);
+            for (const [name, ink] of named) {
+                const ratio = contrast(ink.replace("var(--tile-hue)", String(project.hue)), colour);
+                expect(ratio, `${project.id} ${name} ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(4.5);
+            }
         }
     });
 

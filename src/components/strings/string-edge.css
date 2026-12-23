@@ -12,7 +12,16 @@
   position: relative;
   isolation: isolate;
   margin-top: calc(var(--sag) * -2);
-  background: linear-gradient(var(--bg), var(--bg)) no-repeat 0 calc(var(--sag) * 2) / 100% 100%;
+}
+
+/* the block's colour, below the string's swing. a plain rectangle on purpose: the same
+   thing painted as a sized gradient cost a third of the frames of a scroll in firefox */
+.strung::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--sag) * 2) 0 0;
+  background: var(--bg);
 }
 
 .string-edge {

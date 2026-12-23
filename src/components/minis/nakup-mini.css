@@ -77,6 +77,8 @@
 
 /* the switch above the sheet speaks the page's language, not the app's */
 .nk-holder {
+  /* a pick's own --ink is its person's; its word stays in the block's */
+  --label: var(--ink);
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -98,7 +100,7 @@
   border: 1px solid var(--hairline);
   border-radius: 999px;
   background: transparent;
-  color: var(--ink);
+  color: var(--label);
   font: inherit;
   font-weight: 600;
   cursor: pointer;

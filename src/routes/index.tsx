@@ -4,11 +4,12 @@ import { Board } from "../components/board";
 import { StringEdge } from "../components/strings/string-edge";
 import { DayDial } from "../components/letters/day-dial";
 import { HeroSwitch, heroOf } from "../components/letters/hero-switch";
+import type { Hero } from "../components/letters/hero-switch";
 import { LettersHero } from "../components/letters/letters-hero";
 import { DAY_JOB } from "../lib/day-job";
 
 export const Route = createFileRoute("/")({
-    component: Home,
+    component: HomeRoute,
     // ?hero= picks another first screen, so the ideas can be compared on a preview
     validateSearch: (search: Record<string, unknown>) => {
         const hero = heroOf(search.hero);
@@ -16,12 +17,16 @@ export const Route = createFileRoute("/")({
     },
 });
 
+function HomeRoute() {
+    const { hero } = Route.useSearch();
+    return <Home hero={hero} />;
+}
+
 /**
  * the front page: a headline made of my projects, then the board of everything i
  * made, a shelf at a time, and the sign-off
  */
-function Home() {
-    const { hero } = Route.useSearch();
+export function Home({ hero }: { hero?: Hero }) {
     return (
         <LightboxProvider>
             <main className="fusion">
