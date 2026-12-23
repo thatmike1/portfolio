@@ -58,7 +58,17 @@ export function DayDial() {
             </div>
             <div className="dial-body">
                 <h1>
-                    give me <b key={stop.time}>{stop.time}</b> and i'll make <b key={stop.thing}>{stop.thing}</b>.
+                    <span>give me</span>{" "}
+                    <span>
+                        <b key={stop.time}>{stop.time}</b>
+                    </span>
+                    {" "}
+                    <br />
+                    <span>and i'll make</span>{" "}
+                    <br />
+                    <span>
+                        <b key={stop.thing}>{stop.thing}</b>.
+                    </span>
                 </h1>
                 <div className={`dial-thing ${stop.play}`} data-play="true" key={at} style={{ "--w": stop.width } as CSSProperties} aria-hidden="true">
                     <Glyph n={1} />

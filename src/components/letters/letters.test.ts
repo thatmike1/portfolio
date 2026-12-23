@@ -122,7 +122,7 @@ describe("the other first screens", () => {
         const dial = screen.getByRole("slider");
         STOPS.forEach((stop, i) => {
             fireEvent.change(dial, { target: { value: String(i) } });
-            expect(screen.getByRole("heading").textContent).toBe(`give me ${stop.time} and i'll make ${stop.thing}.`);
+            expect(screen.getByRole("heading").textContent?.replace(/\s+/g, " ")).toBe(`give me ${stop.time} and i'll make ${stop.thing}.`);
             if (stop.id) expect(SHOWN.has(stop.id)).toBe(true);
         });
         expect(STOPS.at(-1)?.thing).toBe("a printer work");

@@ -40,8 +40,14 @@ const HILLS =
 export function M() {
     return (
         <svg viewBox="0 0 314 300">
-            <g className="g-sun">
-                <circle cx="158" cy="86" r="46" fill="#ffc21a" />
+            {/* the sky stops above the letter's two openings, so a sun that has set is gone */}
+            <clipPath id="sky">
+                <rect x="-60" y="-60" width="440" height="226" />
+            </clipPath>
+            <g clipPath="url(#sky)">
+                <g className="g-sun">
+                    <circle cx="158" cy="86" r="46" fill="#ffc21a" />
+                </g>
             </g>
             <path d={HILLS} fill="#2f63f0" />
             <clipPath id="hills">

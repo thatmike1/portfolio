@@ -1,7 +1,7 @@
 /* an alternative first screen: one sentence, one thing, one dial */
 .dial {
   --lh-edge: clamp(20px, 3.4vw, 84px);
-  --u: min(0.115vw, 0.2svh);
+  --u: min(0.1vw, 0.165svh);
   --muted: var(--dial-ink);
   --ink: var(--dial-ink);
   --bg: var(--dial);
@@ -15,25 +15,30 @@
 }
 
 .dial-body {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 3vw;
   align-items: center;
+  padding-block: 3svh;
 }
 
 .dial h1 {
-  font-size: min(8.6vw, 19svh);
-  line-height: 0.98;
+  font-size: min(6.7vw, 16svh);
+  line-height: 1.12;
   letter-spacing: -0.06em;
   font-weight: 760;
-  min-height: 4lh;
-  align-content: center;
+  white-space: nowrap;
+}
+
+/* a pill that starts its line hangs out a little, so its text sits near the margin */
+.dial h1 br + span > b {
+  margin-left: -0.06em;
 }
 
 .dial h1 b {
   display: inline-block;
   padding: 0 0.14em 0.05em;
-  margin-inline: -0.06em 0.04em;
+  line-height: 1;
+  margin-inline: 0.06em 0.04em;
   border-radius: 0.24em;
   background: var(--dial-ink);
   color: var(--dial);
@@ -45,15 +50,18 @@
   from { opacity: 0; transform: translateY(0.18em) rotate(1.5deg); }
 }
 
+/* it stands in the corner the two short lines leave free */
 .dial-thing {
-  width: calc(var(--u) * 330);
+  position: absolute;
+  right: 0;
+  bottom: 2svh;
   display: grid;
   place-items: center;
 }
 
 .dial-thing > svg {
-  width: calc(var(--u) * var(--w));
-  height: calc(var(--u) * 300);
+  width: calc(var(--u) * 0.85 * var(--w));
+  height: calc(var(--u) * 0.85 * 300);
   overflow: visible;
 }
 
@@ -157,24 +165,41 @@
 
 @media (max-width: 899px) {
   .dial {
-    --u: 0.42vw;
+    --u: 0.2vw;
   }
 
   .dial-body {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    padding-block: 1.6rem;
+    align-content: end;
+    gap: 2rem;
+    padding-block: 1.6rem 1.2rem;
   }
 
+  /* every piece on a line of its own; the longest of them just fits */
   .dial h1 {
     order: 2;
-    font-size: 14vw;
-    min-height: 5lh;
-    align-content: start;
+    font-size: 8.7vw;
+    line-height: 1.2;
+  }
+
+  .dial h1 span {
+    display: block;
+  }
+
+  .dial h1 b {
+    margin-left: -0.06em;
+  }
+
+  .dial h1 br {
+    display: none;
   }
 
   .dial-thing {
+    position: static;
+    width: auto;
     justify-self: start;
-    height: calc(var(--u) * 320);
+  }
+
+  .dial-why {
+    min-height: 4.2em;
   }
 }
