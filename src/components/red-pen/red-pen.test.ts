@@ -267,6 +267,17 @@ describe("with reduced motion", () => {
         end();
     });
 
+    it("holds what i say long enough to read", async () => {
+        const { root, wait, end } = stage([], true);
+        await wait(100);
+        part(root, "take").click();
+        await wait(1_000);
+        expect(PEN.have.some((words) => words === flag(root))).toBe(true);
+        await wait(1_500);
+        expect(flag(root)).toBe("mike");
+        end();
+    });
+
     it("swaps the act for the still proof when it is switched on mid-visit", async () => {
         let reduced = false;
         let heard: (() => void) | undefined;

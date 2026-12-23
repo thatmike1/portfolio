@@ -236,10 +236,13 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         timers.add(id);
     };
 
-    /** wait `ms` of time on screen; rejects when the scene has been stopped */
-    function sleep(ms: number): Promise<void> {
+    /**
+     * wait `ms` of time on screen; rejects when the scene has been stopped. with
+     * reduced motion a wait is skipped, unless it is there for somebody to `read`
+     */
+    function sleep(ms: number, read = false): Promise<void> {
         return new Promise((resolve, reject) => {
-            let left = reduce ? 0 : ms;
+            let left = reduce && !read ? 0 : ms;
             let last = performance.now();
             const tick = () => {
                 if (dead) return reject(STOPPED);
@@ -410,7 +413,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         mikeFlag.textContent = words;
         mikeEl.classList.add("is-saying");
         try {
-            await sleep(ms);
+            await sleep(ms, true);
         } finally {
             mikeFlag.textContent = "mike";
             mikeEl.classList.remove("is-saying");

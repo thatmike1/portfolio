@@ -32,7 +32,7 @@
   min-width: 0;
   padding: clamp(14px, 1.5vw, 30px) clamp(1.5rem, 2.4vw, 4rem) clamp(16px, 1.8vw, 36px) var(--rp-pad);
   /* a sideways drag is ink, an up or down one still scrolls the page */
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .rp.has-pen .rp-sheet {
@@ -833,7 +833,7 @@
   stroke-width: 26;
   pointer-events: stroke;
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .rp-string [data-grab]:active {
