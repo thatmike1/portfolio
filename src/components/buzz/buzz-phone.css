@@ -1,0 +1,211 @@
+/*
+ * buzz itself, a size down: its own two colours and its own serif, so it reads as the
+ * app and not as a piece of this page. lilac while nothing needs me, cobalt when
+ * something does
+ */
+@font-face {
+  font-family: 'Young Serif';
+  font-display: swap;
+  src: url('/fonts/youngserif-latin.woff2') format('woff2');
+}
+
+.bz {
+  --bg: #fcf7ec;
+  --bz-ink: #251f38;
+  --string: #f0663a;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 25rem);
+  height: 44rem;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 10px solid #171229;
+  border-radius: 46px;
+  background: #e4dafe;
+  color: #251a4d;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  transition: background-color 450ms var(--ease-out), color 450ms var(--ease-out);
+}
+
+.bz[data-mode='ask'] {
+  --string: #ffd84d;
+  background: #2440dc;
+  color: #fffaf0;
+}
+
+.bz .string-line {
+  transition: stroke 450ms var(--ease-out);
+}
+
+.bz-stage {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.bz-scene {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1.7rem 1.5rem calc(88px + 0.4rem);
+  position: relative;
+  z-index: 1;
+  animation: bz-in 420ms var(--ease-out);
+}
+
+@keyframes bz-in {
+  from { opacity: 0; transform: translateY(22px); }
+}
+
+.bz-from {
+  font-weight: 600;
+  color: #d3dafd;
+}
+
+.bz-words {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.bz h4 {
+  margin: 0;
+  font: 400 2.5rem/1.07 'Young Serif', Georgia, serif;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.bz[data-mode='calm'] .bz-words h4 {
+  font-size: 3.1rem;
+}
+
+.bz-words p {
+  color: #5b4d8c;
+}
+
+.bz[data-mode='ask'] .bz-words p {
+  color: #d3dafd;
+}
+
+.bz-acts {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.bz-acts[data-pair='true'] {
+  grid-template-columns: 1fr 1fr;
+}
+
+.bz-acts button {
+  min-height: 3.6rem;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 20px;
+  background: #fffaf0;
+  color: #1b1a3a;
+  font: 680 1.12rem/1.2 var(--font-sans);
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  transition: background-color 180ms, transform 140ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .bz-acts button:hover {
+    background: #ffeeb0;
+  }
+}
+
+.bz-acts button:active {
+  transform: scale(0.97);
+}
+
+.bz-acts button[data-chosen] {
+  background: #ffd84d;
+}
+
+.bz :focus-visible {
+  outline: 3px solid #ffd84d;
+  outline-offset: 3px;
+}
+
+.bz-below {
+  background: linear-gradient(var(--bg), var(--bg)) no-repeat 0 calc(var(--sag) * 2) / 100% 100%;
+  padding: calc(var(--sag) + 1.7rem) 1.5rem 1.3rem;
+  color: var(--bz-ink);
+}
+
+.bz[data-mode='ask'] .bz-below {
+  /* a question is the whole screen; what is running can wait under the string */
+  height: 7.4rem;
+}
+
+.bz-below {
+  height: 22rem;
+  overflow: hidden;
+  transition: height 520ms var(--ease-out);
+}
+
+.bz-below h4 {
+  font-size: 1.3rem;
+}
+
+.bz-runs {
+  margin: 0.4rem 0 1rem;
+  padding: 0;
+  list-style: none;
+  font-weight: 650;
+}
+
+.bz-meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem;
+  margin-top: 0.55rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.bz-meter span:nth-child(2) {
+  font-weight: 450;
+  color: #6b6379;
+}
+
+.bz-meter i {
+  grid-column: 1 / -1;
+  height: 7px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: linear-gradient(#7a5be0, #7a5be0) no-repeat 0 0 / calc(var(--left) * 100%) 100%, #e8dfce;
+}
+
+.bz-toast {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0.9rem 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.35rem 0.4rem 0.35rem 1.1rem;
+  border-radius: 18px;
+  background: #17122b;
+  color: #fffaf0;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  animation: bz-in 300ms var(--ease-out);
+}
+
+.bz-toast button {
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 13px;
+  background: #3a3355;
+  color: #ffd84d;
+  font: 680 0.95rem/1 var(--font-sans);
+  cursor: pointer;
+}

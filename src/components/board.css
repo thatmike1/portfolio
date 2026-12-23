@@ -1,22 +1,16 @@
 /*
- * the board: everything i made, under the red pen's first screen. each shelf opens
- * on a header that sits on the page's own ground (a label, a sentence with one phrase
- * the pen underlines, a muted sub-line), and then its projects follow as colour
- * blocks, edge to edge and butted against each other with no gaps, each in its own
- * deep colour with light ink and its own bright accent. inside a block the hairline
- * columns, the mono small print and the grain charts work as before, because a block
- * redefines the page's tokens and everything in it simply reads them.
+ * the board: everything i made, under the first screen. a shelf opens on the page's
+ * own ground and its projects follow as blocks of flat colour, edge to edge. every
+ * block hangs from a string (strings/string-edge.css), so where two colours meet
+ * there's something to pluck. inside a block nothing is boxed in: a big line, the
+ * picture, the thing to play with, and the words.
  */
 
 .fusion {
-  /* the board's text starts on the red pen's edge (--rp-pad in red-pen.css), so the
-     first screen and every shelf hang off one line. a tile pads by the edge less its
-     own column padding, since its columns carry --col inside them */
   --edge: clamp(20px, 3.4vw, 84px);
-  --col: clamp(18px, 1.9vw, 44px);
-  --pad: calc(var(--edge) - var(--col));
-  --top: clamp(26px, 3.4vh, 48px);
-  --bottom: clamp(28px, 4vh, 56px);
+  --gap: clamp(22px, 2.6vw, 64px);
+  --top: clamp(34px, 4.2vh, 64px);
+  --bottom: clamp(8px, 1vh, 20px);
 }
 
 /* ------------------------------------------------------------------ */
@@ -24,58 +18,52 @@
 /* ------------------------------------------------------------------ */
 
 /*
- * a block is its hue made deep. the tokens below are the page's own (styles.css
- * defines the same set per ground), redefined on the block, so text, links, charts,
- * miniatures and live windows inside it take the block's colours without knowing
- * they are in one. data-tone="dark" on the block is what a dark variant keys off
- * (`[data-tone='dark'] .thing`), never the root's theme, since a dark block sits on
- * the light grounds too.
- *
- * the block's lightness is the one thing tuned per ground, so a block never melts
- * into a dark one: 0.3 on paper, lifted on the two dark grounds (0.34 on aubergine,
- * 0.325 on obsidian, the values the grounds lab tuned them to)
+ * a block is its own flat colour, `field` on the project's entry, and it's the same
+ * one on every ground. data-tone says whether that colour takes dark ink or light,
+ * and the tokens below are the page's own (styles.css) redefined for it, so text,
+ * charts, miniatures and live windows inside a block read its colours without
+ * knowing they're in one. a dark variant of anything in here keys off
+ * [data-tone='dark'], never the root's theme
  */
-.board {
-  --tile-l: 0.3;
-  --tile-c: 0.075;
+.board [data-tone] {
+  color: var(--ink);
+  --bg: var(--tile-field);
+  --mark: transparent;
+  --accent: var(--rasp-deep);
 }
 
-:root[data-ground='aubergine'] .board {
-  --tile-l: 0.34;
-}
-
-:root[data-ground='obsidian'] .board {
-  --tile-l: 0.325;
+.board [data-tone='light'] {
+  color-scheme: light;
+  --surface: color-mix(in oklch, white 42%, var(--tile-field));
+  --ink: oklch(0.21 0.07 var(--tile-hue));
+  --ink-2: oklch(0.27 0.065 var(--tile-hue));
+  --muted: oklch(0.36 0.07 var(--tile-hue));
+  --faint: color-mix(in oklch, var(--ink) 40%, var(--tile-field));
+  --rasp: oklch(0.53 0.22 357);
+  --rasp-deep: oklch(0.33 0.12 var(--tile-hue));
+  --lit: var(--ink);
+  --amber: oklch(0.6 0.15 50);
+  --hairline: color-mix(in oklch, var(--ink) 20%, transparent);
+  --rule: color-mix(in oklch, var(--ink) 30%, var(--tile-field));
+  --shadow: color-mix(in oklch, var(--ink) 40%, var(--tile-field));
+  --on-pen: oklch(0.99 0.01 95);
 }
 
 .board [data-tone='dark'] {
   color-scheme: dark;
-  --bg: oklch(var(--tile-l) var(--tile-c) var(--tile-hue));
-  --surface: oklch(calc(var(--tile-l) + 0.05) var(--tile-c) var(--tile-hue));
-  --ink: oklch(0.97 0.015 var(--tile-hue));
-  --ink-2: oklch(0.9 0.03 var(--tile-hue));
-  --muted: oklch(0.81 0.045 var(--tile-hue));
-  --faint: color-mix(in oklch, var(--ink) 36%, var(--bg));
-  /* the pen keeps its pink in every block: grains, the reach square, the underline */
-  --rasp: oklch(0.74 0.19 357);
-  /* the block's own accent: its hue bright, for the lit phrase and the links */
-  --rasp-deep: oklch(0.87 0.11 var(--tile-hue));
-  --lit: var(--rasp-deep);
-  --accent: var(--rasp-deep);
-  --mark: transparent;
-  --amber: oklch(0.84 0.13 78);
-  --hairline: color-mix(in oklch, var(--ink) 16%, transparent);
-  --rule: oklch(calc(var(--tile-l) + 0.12) var(--tile-c) var(--tile-hue));
-  /* the hard shadow a screenshot sits on: the block's own colour, a step deeper */
-  --shadow: oklch(calc(var(--tile-l) - 0.13) calc(var(--tile-c) * 0.8) var(--tile-hue));
+  --surface: color-mix(in oklch, white 10%, var(--tile-field));
+  --ink: oklch(0.985 0.012 95);
+  --ink-2: oklch(0.955 0.02 var(--tile-hue));
+  --muted: oklch(0.9 0.035 var(--tile-hue));
+  --faint: color-mix(in oklch, var(--ink) 44%, var(--tile-field));
+  --rasp: oklch(0.76 0.17 357);
+  --rasp-deep: #ffd84d;
+  --lit: #ffd84d;
+  --amber: #ffd84d;
+  --hairline: color-mix(in oklch, var(--ink) 24%, transparent);
+  --rule: color-mix(in oklch, var(--ink) 34%, var(--tile-field));
+  --shadow: color-mix(in oklch, black 45%, var(--tile-field));
   --on-pen: oklch(0.2 0.06 357);
-  background: url('/grain-dark.png') 0 0 / 192px 192px repeat, var(--bg);
-  color: var(--ink);
-}
-
-/* the smaller rooms are the shelf's end: the same block, nearly grey */
-.board .tile--list {
-  --tile-c: 0.02;
 }
 
 /* ------------------------------------------------------------------ */
@@ -116,53 +104,29 @@
   }
 }
 
-/* a label with its hairline run out to the edge: home base's section head */
 .board-label,
 .tile-name {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 1rem;
   margin: 0;
 }
 
-.board-label::after,
-.tile-name::after {
-  content: '';
-  order: 1;
-  flex: 1;
-  height: 1px;
-  background: var(--hairline);
-}
-
-.tile-name > :nth-child(2),
-.board-label > :nth-child(2) {
-  order: 2;
-}
-
-.board-count {
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  font-weight: 400;
-  color: var(--muted);
-}
-
 .board-label {
-  font-size: 0.9rem;
+  font-size: 1.05rem;
   font-weight: 650;
-  letter-spacing: 0.005em;
+  letter-spacing: -0.01em;
   line-height: 1.2;
   color: var(--muted);
 }
 
-/* ------------------------------------------------------------------ */
-/* the field                                                           */
-/* ------------------------------------------------------------------ */
+.board-count {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
 
-/* the ground under the board: the page's own ground and its grain, one element's
-   backgrounds scrolling with the page. no fixed attachment, no translucent overlay,
-   nothing that asks a browser without gpu layers to repaint a full-screen layer
-   while you scroll. a change of ground eases here alone (see the @property block in
-   styles.css); the blocks take the new tuning at once */
+/* the ground under the board: the page's own, with its grain, scrolling with the page */
 .field {
   --field-ground: var(--bg);
   transition: --field-ground 250ms var(--ease-out);
@@ -175,71 +139,122 @@
 /* shelves and rows                                                    */
 /* ------------------------------------------------------------------ */
 
-.shelf {
-  scroll-margin-top: 0.5rem;
+.shelf,
+.tile,
+.signoff {
+  /* a jump lands with the string in view, not cut in half by the top of the window */
+  scroll-margin-top: -20px;
 }
 
 .shelf-head {
   display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-  column-gap: var(--col);
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  column-gap: var(--gap);
   align-items: end;
-  padding: clamp(44px, 7vh, 96px) var(--edge) clamp(22px, 3vh, 40px);
+  padding: calc(44px + clamp(40px, 5.6vh, 88px)) var(--edge) calc(88px + clamp(20px, 2.6vh, 40px));
 }
 
 .shelf-head .board-label {
   grid-column: 1 / -1;
-  margin-bottom: 0.9rem;
+  margin-bottom: 1.4rem;
 }
 
 .shelf-lede {
-  font-size: clamp(1.7rem, 2.1vw, 2.9rem);
-  font-weight: 640;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  max-width: 30ch;
+  font-size: clamp(2.1rem, 4.3vw, 7rem);
+  font-weight: 740;
+  line-height: 1.02;
+  letter-spacing: -0.048em;
+  max-width: 27ch;
   text-wrap: balance;
 }
 
+/* the longest of them, a size down so it's still one breath */
+#different-itches .shelf-lede {
+  font-size: clamp(1.9rem, 3.5vw, 5.8rem);
+  max-width: 33ch;
+}
+
 .shelf-sub {
-  max-width: 44ch;
-  font-size: 1rem;
-  line-height: 1.55;
+  max-width: 36ch;
+  font-size: clamp(1rem, 1.05vw, 1.45rem);
+  line-height: 1.45;
   color: var(--muted);
 }
 
-/* everything for sale in one glance: a name and its price per hairline column, a row
-   each on a phone. the names jump to their tiles */
+/* everything for sale, as price tags on a line. a tag swings on its hole */
 .price-list {
   grid-column: 1 / -1;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: space-between;
-  gap: 1rem var(--col);
-  margin: clamp(20px, 3vh, 34px) 0 0;
-  padding: 0.95rem 0 0;
-  border-top: 1px solid var(--hairline);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1vw, 24px);
+  margin: clamp(28px, 4.4vh, 56px) 0 0;
+  padding: 0;
 }
 
 .price-list li {
-  display: grid;
-  gap: 0.15rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  min-height: clamp(8.5rem, 9.4vw, 13rem);
+  padding: 1.1rem 1.3rem 1.2rem;
+  border-radius: clamp(22px, 1.9vw, 44px);
+  background: radial-gradient(circle at 50% 1.5rem, transparent 0.5rem, var(--tile-field) 0.54rem);
+  color: var(--ink);
+  transform: rotate(var(--hang, -1.2deg));
+  transform-origin: 50% 1.5rem;
+  transition: transform 420ms var(--ease-out);
+}
+
+.price-list li:nth-child(even) {
+  --hang: 1.4deg;
+}
+
+.price-list li:nth-child(3n) {
+  --hang: -0.4deg;
+}
+
+@media (hover: hover) {
+  .price-list li:hover {
+    transform: rotate(calc(var(--hang, -1.2deg) * -2.6));
+  }
 }
 
 .price-list a {
-  font-size: 0.95rem;
-  font-weight: 650;
+  color: var(--ink);
+  font-size: clamp(1.15rem, 1.35vw, 2rem);
+  font-weight: 740;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  text-decoration: none;
+}
+
+/* the whole tag is the link */
+.price-list a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.price-list a:focus-visible {
+  outline: none;
+}
+
+.price-list li:focus-within {
+  outline: 3px solid var(--rasp);
+  outline-offset: 3px;
 }
 
 .price-list span {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  line-height: 1.6;
-  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.35;
+  font-weight: 550;
+  color: var(--ink-2);
 }
 
-/* blocks butt against each other: no gaps, no rules between rows, the colours do it */
 .board-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -249,232 +264,28 @@
 /* a tile: one project                                                 */
 /* ------------------------------------------------------------------ */
 
+/* a phone's tile is one column: the line, the screen right after it, the words, the
+   toy, and the small print. the story and main stacks dissolve into it so the pieces
+   can interleave; wider screens place them below */
 .tile {
   display: grid;
   min-width: 0;
   align-content: start;
-  scroll-margin-top: 0.5rem;
-  padding-inline: var(--pad);
-}
-
-.tile > * {
-  min-width: 0;
-}
-
-.tile-name {
-  font-size: 1.02rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-}
-
-.tile-reach {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-/* the way in, quieter than the links in the words; the padding is a thumb's room and
-   the margin gives it back, so the hairline beside it stays where it was */
-.tile a.tile-reach {
-  margin-block: -0.9rem;
-  padding-block: 0.9rem;
-  color: var(--muted);
-  text-decoration-color: color-mix(in oklch, var(--muted) 45%, transparent);
-  transition: color 160ms var(--ease-out);
-}
-
-.tile a.tile-reach:hover {
-  color: var(--ink);
-}
-
-.tile-reach::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-}
-
-.tile-reach--live::before {
-  background: var(--rasp);
-}
-
-.tile-reach--source::before {
-  box-shadow: inset 0 0 0 1.5px var(--rasp);
-}
-
-.tile-reach--private::before {
-  box-shadow: inset 0 0 0 1.5px var(--faint);
-}
-
-.tile-line {
-  margin-top: 0.85rem;
-  font-size: clamp(1.4rem, 1.5vw, 2.1rem);
-  font-weight: 650;
-  line-height: 1.17;
-  letter-spacing: -0.025em;
-  max-width: 28ch;
-  text-wrap: balance;
-}
-
-.tile-detail {
-  font-size: 0.96rem;
-  line-height: 1.62;
-  color: var(--ink-2);
-  max-width: 62ch;
-  text-wrap: pretty;
-}
-
-.tile-fact > p {
-  margin-top: 0.85rem;
-  font-size: 0.92rem;
-  line-height: 1.52;
-  max-width: 44ch;
-}
-
-.tile-fact > :first-child:is(p) {
-  margin-top: 0;
-}
-
-.tile-use {
-  font-size: 0.82rem;
-  font-weight: 650;
-  color: var(--rasp-deep);
-}
-
-.tile-stack,
-.tile-when {
-  margin-top: 0.35rem;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  line-height: 1.8;
-  color: var(--muted);
-}
-
-.tile-links {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.4rem;
-  margin: 0.9rem 0 0;
-  padding: 0;
-  font-size: 0.95rem;
-  font-weight: 650;
-}
-
-/* links inside a block take its accent; the page's link rules use --rasp-deep too,
-   so this only pins the underline to the same colour */
-.tile a {
-  color: var(--rasp-deep);
-  text-decoration-color: color-mix(in oklch, var(--rasp-deep) 55%, transparent);
-}
-
-.tile a:hover {
-  color: var(--ink);
-}
-
-/* ------------------------------------------------------------------ */
-/* what is a picture and what is live                                  */
-/* ------------------------------------------------------------------ */
-
-/* a screenshot says it is a picture and the day it was taken; a toy says it is a
-   miniature, a live window says live, each in the mono small print before its words */
-.shot-stamp,
-.mini-stamp {
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0;
-  white-space: nowrap;
-  color: var(--ink);
-}
-
-.mini-stamp {
-  display: inline-block;
-  margin-right: 0.2em;
-  padding: 0.05rem 0.4rem;
-  font-weight: 500;
-  background: color-mix(in oklch, var(--ink) 12%, transparent);
-}
-
-/* live is the one stamp in the pen's colour */
-.tile-window .mini-stamp {
-  color: var(--on-pen);
-  background: var(--rasp);
-}
-
-/* ------------------------------------------------------------------ */
-/* screenshots: a seat and a press                                     */
-/* ------------------------------------------------------------------ */
-
-/* every screen on the board sits on a hard shadow in its block's deeper shade, the
-   red pen's offset. the screen is a button (it opens the viewer), so a press pushes
-   it into the shadow; the shadow itself never moves or animates, only the frame's
-   transform does, for the press alone */
-.tile .shot-seat {
-  display: block;
-  position: relative;
-  margin: 0 8px 8px 0;
-}
-
-.tile .shot-seat::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  transform: translate(8px, 8px);
-  background: var(--shadow);
-}
-
-.tile .shot-frame {
-  border-radius: 0;
-  box-shadow: 0 0 0 1px var(--hairline);
-  transition: transform 90ms var(--ease-out);
-}
-
-.tile .shot-frame:active {
-  transform: translate(7px, 7px);
-}
-
-.tile .shot figcaption {
-  margin-top: 0.7rem;
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  line-height: 1.7;
-}
-
-/* ------------------------------------------------------------------ */
-/* tile layouts                                                        */
-/* ------------------------------------------------------------------ */
-
-/* a phone's tile is one column: the line, then the screen right after it, the before
-   and after, the words, the toy or window, and the fact. the story and main stacks
-   dissolve into it so the pieces can interleave; wider screens place them below */
-.tile {
+  column-gap: var(--gap);
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    'head'
-    'shot'
-    'progress'
-    'detail'
-    'toy'
-    'fact'
-    'meta'
-    'spec';
+  grid-template-areas: 'head' 'shot' 'progress' 'detail' 'toy' 'meta' 'fact' 'spec';
+  /* the bottom keeps a string's reach free for the next block to hang into */
+  padding: calc(var(--sag) + var(--top)) var(--edge) calc(var(--under) + var(--bottom));
 }
 
-/* nákup's phone order: the line, the three phones, the words, then the toy */
 .tile--nakup {
-  grid-template-areas:
-    'head'
-    'phones'
-    'detail'
-    'toy'
-    'meta'
-    'spec';
+  grid-template-areas: 'head' 'phones' 'detail' 'toy' 'meta' 'spec';
+}
+
+.tile > *,
+.tile-story > *,
+.tile-main > * {
+  min-width: 0;
 }
 
 .tile-story,
@@ -492,10 +303,205 @@
 .tile-meta { grid-area: meta; }
 .tile-spec { grid-area: spec; }
 .tile-phones { grid-area: phones; }
+.tile-song { grid-area: song; }
 
-/* the fact sits under its own hairline, so a number never reads as part of the story */
-.tile-fact {
-  border-top: 1px solid var(--hairline);
+.tile-name {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  font-size: clamp(1.1rem, 1.15vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+/* the way in: a button, beside the name. a project that stays at home just says so */
+.tile-reach {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.2rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.tile a.tile-reach {
+  position: relative;
+  padding: 0 1.05rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--tile-field);
+  text-decoration: none;
+  transition: transform 180ms var(--ease-out);
+}
+
+/* a thumb's room around a button this small */
+.tile a.tile-reach::before {
+  content: '';
+  position: absolute;
+  inset: -0.3rem;
+}
+
+.tile a.tile-reach:hover {
+  color: var(--tile-field);
+  transform: translateY(-2px);
+}
+
+.tile a.tile-reach:active {
+  transform: scale(0.96);
+}
+
+.tile-line {
+  margin-top: 1rem;
+  font-size: clamp(1.9rem, 3.35vw, 5.4rem);
+  font-weight: 740;
+  line-height: 1.03;
+  letter-spacing: -0.046em;
+  max-width: 24ch;
+  text-wrap: balance;
+}
+
+.tile-detail {
+  font-size: clamp(1.02rem, 0.98vw, 1.32rem);
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+
+.tile-fact > p {
+  margin-top: 0.85rem;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  max-width: 44ch;
+}
+
+.tile-fact > :first-child:is(p) {
+  margin-top: 0;
+}
+
+.tile-use {
+  font-size: 0.98rem;
+  font-weight: 650;
+  color: var(--rasp-deep);
+}
+
+.tile-stack,
+.tile-when {
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.tile-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.tile a {
+  color: var(--rasp-deep);
+  text-decoration-color: color-mix(in oklch, var(--rasp-deep) 55%, transparent);
+}
+
+.tile a:hover {
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------ */
+/* what is a picture and what is live                                  */
+/* ------------------------------------------------------------------ */
+
+.shot-stamp,
+.mini-stamp {
+  white-space: nowrap;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.mini-stamp {
+  display: inline-block;
+  margin-right: 0.3em;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--ink) 13%, transparent);
+}
+
+/* live is the one stamp in the pen's colour */
+.tile-window .mini-stamp {
+  color: var(--on-pen);
+  background: var(--rasp);
+}
+
+.tile .mini-caption {
+  font-size: 0.95rem;
+}
+
+.tile .toy-mark {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* screenshots                                                         */
+/* ------------------------------------------------------------------ */
+
+.tile .shot-frame {
+  border-radius: clamp(12px, 1.25vw, 28px);
+  box-shadow: none;
+  transition: transform 320ms var(--ease-out);
+}
+
+@supports (corner-shape: squircle) {
+  .tile .shot-frame {
+    border-radius: clamp(20px, 2.1vw, 48px);
+    corner-shape: squircle;
+  }
+}
+
+@media (hover: hover) {
+  .tile .shot-frame:hover {
+    transform: scale(1.008);
+  }
+}
+
+.tile .shot-frame:active {
+  transform: scale(0.99);
+}
+
+.tile .shot figcaption {
+  margin-top: 0.8rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.shot-hint {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* a picture swings up into place the first time its block comes in, as if it was hung
+   on the string. transform only, once, and a block already on screen skips it */
+@media (prefers-reduced-motion: no-preference) {
+  .tile[data-arrival='waiting'] .tile-shot .shot-seat {
+    transform: translateY(90px) rotate(2.2deg);
+  }
+
+  .tile[data-arrival='arriving'] .tile-shot .shot-seat {
+    animation: hang 900ms cubic-bezier(0.2, 1.1, 0.3, 1) both;
+  }
+}
+
+@keyframes hang {
+  from { transform: translateY(90px) rotate(2.2deg); }
+  55% { transform: translateY(-6px) rotate(-0.5deg); }
+  to { transform: none; }
 }
 
 /* reserve the same space before and after the dancers arrive */
@@ -514,54 +520,24 @@
   margin-inline: auto;
 }
 
-@media (min-width: 1200px) {
-  #posable {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
-    align-items: center;
-  }
-
-  #posable .tile-head {
-    padding-top: 0;
-  }
-}
-
 /* ------------------------------------------------------------------ */
 /* a film: a section of its own                                        */
 /* ------------------------------------------------------------------ */
 
-/* on a phone: the line, the film right after it, then where to make one */
 .tile--film {
-  grid-template-areas:
-    'head'
-    'shot'
-    'meta'
-    'detail'
-    'song'
-    'fact'
-    'spec';
+  grid-template-areas: 'head' 'shot' 'meta' 'detail' 'song' 'fact' 'spec';
 }
 
-.tile-song {
-  grid-area: song;
-}
-
-/* the carol runs the width it is given: a few pixels a grain on a phone, a proper
-   square on a wide screen */
 .chart--song svg {
   width: 100%;
 }
 
-.tile--film .tile-fact {
-  border-top: 0;
-}
-
-/* no shelf header over it, so its line is a shelf's lede and its name a shelf's label */
 .tile--film .tile-line {
-  font-size: clamp(1.9rem, 4.7vw, 6.4rem);
-  font-weight: 680;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
-  max-width: 14ch;
+  font-size: clamp(2.6rem, 6.6vw, 11rem);
+  font-weight: 760;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  max-width: 12ch;
 }
 
 .tile--film .tile-shot {
@@ -569,22 +545,39 @@
   min-width: 0;
 }
 
+.tile--film .film-frame {
+  border-radius: clamp(26px, 2vw, 46px);
+  box-shadow: none;
+}
+
+.tile--film .film-press {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  background: #ffd84d;
+  color: #1b1a3a;
+}
+
+.tile--film .film-frame:is([data-state='playing'], [data-state='loading']) .film-press {
+  background: oklch(0.18 0.015 357 / 0.82);
+  color: oklch(0.97 0.004 357);
+}
+
 .film-small {
-  margin-top: 0.7rem;
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  line-height: 1.7;
+  margin-top: 0.8rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
   color: var(--muted);
 }
 
 .tile--film .tile-links {
   margin: 0 0 0.6rem;
-  font-size: 1.2rem;
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
 }
 
-/* a live window standing in for the picture */
 .tile-shot.tile-window .mini-stage {
   overflow: hidden;
+  border-radius: clamp(12px, 1.25vw, 28px);
 }
 
 /* ------------------------------------------------------------------ */
@@ -598,7 +591,7 @@
 }
 
 .progress-head {
-  font-size: 0.82rem;
+  font-size: 0.98rem;
   font-weight: 650;
   color: var(--ink);
 }
@@ -614,22 +607,9 @@
   align-items: end;
 }
 
-.tile .progress-pair .shot-seat {
-  margin: 0 5px 5px 0;
-}
-
-.tile .progress-pair .shot-seat::before {
-  transform: translate(5px, 5px);
-}
-
-.tile .progress-pair .shot-frame:active {
-  transform: translate(4px, 4px);
-}
-
 .progress-label {
   margin-top: 0.55rem;
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: 0.88rem;
   color: var(--muted);
 }
 
@@ -654,12 +634,12 @@
   align-items: start;
 }
 
-.tile-phone .shot-frame {
+.tile .tile-phone .shot-frame {
   border-radius: 20px;
 }
 
 @supports (corner-shape: squircle) {
-  .tile-phone .shot-frame {
+  .tile .tile-phone .shot-frame {
     border-radius: 34px;
     corner-shape: squircle;
   }
@@ -668,14 +648,6 @@
 /* a phone's screen is busy edge to edge: its greeting and avatar along the top, the
    input bar along the bottom. so its enlarge chip steps out of the screen and sits
    under the phone's bottom right corner, beside the caption */
-.tile .tile-phone .shot-seat {
-  margin: 0;
-}
-
-.tile .tile-phone .shot-seat::before {
-  display: none;
-}
-
 .tile-phone {
   position: relative;
 }
@@ -693,58 +665,6 @@
 
 .tile-phone figcaption {
   padding-right: 4.6rem;
-}
-
-/* ------------------------------------------------------------------ */
-/* the smaller rooms                                                   */
-/* ------------------------------------------------------------------ */
-
-.room-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.room-list li {
-  padding: 1rem 0 1.1rem;
-  border-bottom: 1px solid var(--hairline);
-  scroll-margin-top: 0.5rem;
-}
-
-.room-list li:first-child {
-  padding-top: 0.2rem;
-}
-
-.room-list h4 {
-  margin: 0 0 0.35rem;
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-}
-
-.room-list p {
-  font-size: 0.88rem;
-  line-height: 1.55;
-  color: var(--ink-2);
-}
-
-.room-archive {
-  margin-top: 1rem;
-  font-size: 0.86rem;
-}
-
-.room-archive summary {
-  cursor: pointer;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.room-archive ul {
-  margin: 0.7rem 0 0;
-  padding-left: 1.1rem;
-  display: grid;
-  gap: 0.5rem;
-  color: var(--ink-2);
 }
 
 /* ------------------------------------------------------------------ */
@@ -827,8 +747,7 @@
   justify-content: space-between;
   gap: 0.6rem;
   margin-top: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.8rem;
   line-height: 1.5;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -892,8 +811,7 @@
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.85rem;
   color: var(--muted);
 }
 
@@ -924,33 +842,100 @@
 }
 
 /* ------------------------------------------------------------------ */
+/* the smaller rooms                                                   */
+/* ------------------------------------------------------------------ */
+
+.tile--list {
+  display: block;
+}
+
+.room-list {
+  list-style: none;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 1.8rem var(--gap);
+}
+
+.room-list li {
+  scroll-margin-top: 1.5rem;
+}
+
+.room-list h4 {
+  margin: 0 0 0.45rem;
+  font-size: clamp(1.4rem, 1.7vw, 2.4rem);
+  font-weight: 740;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.room-list p {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 62ch;
+}
+
+.room-archive {
+  margin-top: 1.8rem;
+  font-size: 1rem;
+}
+
+.room-archive summary {
+  cursor: pointer;
+  width: fit-content;
+  min-height: 2.2rem;
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.room-archive ul {
+  margin: 0.7rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.6rem;
+  max-width: 78ch;
+  color: var(--ink-2);
+}
+
+/* ------------------------------------------------------------------ */
 /* sign-off                                                            */
 /* ------------------------------------------------------------------ */
 
+/* the last block is buzz's blue: a question answered, and a way to ask one */
 .signoff {
+  --bg: #2440dc;
+  --ink: #fffaf0;
+  --ink-2: #e6eafe;
+  --muted: #d3dafd;
+  --rasp-deep: #ffd84d;
+  --lit: #ffd84d;
+  --string: #ffd84d;
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr);
-  margin-inline: var(--pad);
-  scroll-margin-top: 0.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.4rem, 5vh, 5rem) var(--gap);
+  padding: calc(44px + clamp(48px, 9vh, 140px)) var(--edge) clamp(40px, 6vh, 90px);
+  color: var(--ink);
 }
 
 .signoff-col {
-  padding: clamp(48px, 7vh, 96px) var(--col) clamp(48px, 7vh, 96px);
   min-width: 0;
 }
 
-.signoff-col + .signoff-col {
-  border-left: 1px solid var(--hairline);
-}
-
 .signoff-hi h2 {
-  font-size: clamp(2.6rem, 4.4vw, 5rem);
+  font-size: clamp(5rem, 19vw, 34rem);
+  line-height: 0.8;
+  letter-spacing: -0.075em;
+  color: #ffd84d;
 }
 
 .signoff-lede {
-  margin-top: 1rem;
-  max-width: 40ch;
-  font-size: 1.1rem;
+  margin-top: clamp(1.6rem, 3vw, 4rem);
+  max-width: 30ch;
+  font-size: clamp(1.2rem, 1.7vw, 2.4rem);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  font-weight: 550;
 }
 
 .signoff-links {
@@ -959,41 +944,136 @@
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem 2.4rem;
+  gap: clamp(10px, 0.9vw, 20px);
 }
 
 .signoff-links a {
-  font-size: clamp(1.1rem, 1.5vw, 1.5rem);
+  display: grid;
+  place-items: center;
+  grid-auto-flow: column;
+  min-height: clamp(4rem, 5vw, 7.4rem);
+  padding: 0 clamp(1.3rem, 2vw, 3rem);
+  border-radius: clamp(22px, 1.9vw, 44px);
+  background: #fffaf0;
+  color: #1b1a3a;
+  font-size: clamp(1.02rem, 1.4vw, 2.1rem);
   font-weight: 700;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  transition: background-color 160ms, transform 180ms var(--ease-out);
+}
+
+.signoff-links a:hover {
+  background: #ffd84d;
+}
+
+.signoff-links a:active {
+  transform: scale(0.98);
+}
+
+.signoff :focus-visible {
+  outline-color: #ffd84d;
 }
 
 .signoff-hire {
   margin-top: 1.4rem;
-  font-size: 0.95rem;
+  font-size: clamp(1.05rem, 1.2vw, 1.7rem);
+  font-weight: 650;
 }
 
 .signoff-take {
-  margin-top: 0.9rem;
-  font-size: clamp(1.2rem, 1.3vw, 1.6rem);
+  margin-top: 0.7rem;
+  font-size: clamp(1.2rem, 1.35vw, 1.9rem);
   font-weight: 600;
   line-height: 1.25;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+  max-width: 26ch;
 }
 
 .signoff-sora {
   display: block;
-  width: 96px;
-  height: 96px;
-  margin-top: 1.6rem;
+  width: clamp(110px, 9vw, 200px);
+  height: auto;
+  margin-bottom: 1.2rem;
 }
 
 .signoff .colophon {
-  margin-top: 0.9rem;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  line-height: 1.9;
+  margin-top: 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  line-height: 1.55;
   color: var(--muted);
-  max-width: 52ch;
+  max-width: 48ch;
+}
+
+/* ------------------------------------------------------------------ */
+/* small screens: one column                                           */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 899px) {
+  .fusion {
+    --edge: 1.25rem;
+    --top: 1.6rem;
+    --bottom: 0.2rem;
+  }
+
+  .shelf-head {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.1rem;
+  }
+
+  .price-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 1rem;
+  }
+
+  .price-list li {
+    min-height: 9rem;
+    padding: 1rem;
+  }
+
+  .tile-shot {
+    margin-block: 1.4rem 1.5rem;
+  }
+
+  .tile--film .tile-shot {
+    margin-block: 1.4rem 1.3rem;
+  }
+
+  .tile-progress {
+    margin: 0 0 1.6rem;
+  }
+
+  .tile-play {
+    margin-top: 1.7rem;
+  }
+
+  .tile :is(.tile-meta, .tile-fact, .tile-song) {
+    margin-top: 1.4rem;
+  }
+
+  .tile--film .tile-meta {
+    margin: 0 0 1.3rem;
+  }
+
+  .tile-spec {
+    margin-top: 1.1rem;
+  }
+
+  /* the three phones become a strip you swipe, each one still big enough to read */
+  .tile-phones {
+    grid-template-columns: repeat(3, 220px);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-block: 1.4rem;
+    margin-inline: calc(var(--edge) * -1);
+    padding-inline: var(--edge);
+    scroll-padding-inline: var(--edge);
+  }
+
+  .tile-phones > li {
+    scroll-snap-align: start;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1001,128 +1081,128 @@
 /* ------------------------------------------------------------------ */
 
 @media (min-width: 900px) {
-  /* a tile with a toy or a window: the line and the story beside the screen (and
-     the before and after under it), then the notes beside the toy. rows, not two
-     loose stacks, so a long screen and a short story never leave a column empty */
-  :is(.tile--wide, .tile--full).tile--toy {
-    grid-template-columns: minmax(300px, 1fr) minmax(0, 2.15fr);
+  /* the line runs big across the left with the story hung at its foot on the right;
+     under them the picture takes two thirds and what you can do with it stands beside
+     it, with the small print under that. every other one is mirrored */
+  :is(.tile--wide, .tile--full) {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
     grid-template-areas:
-      'head shot'
+      'head detail'
+      'shot toy'
+      'shot meta'
+      'shot fact'
+      'shot spec';
+    grid-template-rows: auto auto auto auto 1fr;
+  }
+
+  :is(.tile--wide, .tile--full) .tile-detail {
+    align-self: end;
+  }
+
+  :is(.tile--wide, .tile--full) :is(.tile-shot, .tile-play) {
+    margin-top: clamp(28px, 4.4vh, 64px);
+  }
+
+  .tile :is(.tile-meta, .tile-fact) {
+    margin-top: 1.6rem;
+  }
+
+  .tile-spec {
+    margin-top: 1rem;
+  }
+
+  /* nothing to play with beside it: the story stands next to the picture instead */
+  .tile--plain {
+    grid-template-areas:
+      'head head'
+      'shot detail'
+      'shot meta'
+      'shot fact'
+      'shot spec';
+  }
+
+  .tile--plain .tile-line {
+    max-width: 32ch;
+  }
+
+  .tile--plain .tile-detail {
+    align-self: start;
+    margin-top: clamp(28px, 4.4vh, 64px);
+  }
+
+  /* then and now sit under the picture they are about */
+  .tile--progress {
+    grid-template-areas:
+      'head detail'
+      'shot toy'
+      'shot meta'
+      'progress fact'
+      'progress spec';
+    grid-template-rows: auto auto 1fr auto auto;
+  }
+
+  /* mirrored: the picture on the right */
+  :is(#oneset, #t3-code) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+  }
+
+  #t3-code {
+    grid-template-areas:
+      'head head'
       'detail shot'
-      'detail progress'
-      'notes toy';
-    grid-template-rows: auto 1fr auto auto;
+      'meta shot'
+      'fact shot'
+      'spec shot';
   }
 
-  :is(.tile--wide, .tile--full).tile--toy :is(.tile-head, .tile-detail, .tile-shot, .tile-progress, .tile-play) {
-    margin: 0;
-    padding-inline: var(--col);
+  /* oneset's setup sheet is nearly square and its four doors want the width */
+  #oneset {
+    grid-template-areas:
+      'head head'
+      'shot detail'
+      'shot meta'
+      'shot fact'
+      'shot spec'
+      'toy toy';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-rows: auto auto auto auto 1fr auto;
   }
 
-  :is(.tile--wide, .tile--full).tile--toy .tile-head {
-    padding-top: var(--top);
+  #oneset .tile-detail {
+    align-self: start;
+    margin-top: clamp(28px, 4.4vh, 64px);
   }
 
-  :is(.tile--wide, .tile--full).tile--toy .tile-detail {
-    padding-top: 1.1rem;
-    padding-bottom: var(--top);
-  }
-
-  :is(.tile--wide, .tile--full).tile--toy .tile-shot {
-    padding-top: var(--top);
-  }
-
-  :is(.tile--wide, .tile--full).tile--toy .tile-progress {
-    padding-top: 1.2rem;
-  }
-
-  :is(.tile--wide, .tile--full).tile--toy :is(.tile-shot, .tile-progress, .tile-play) {
-    border-left: 1px solid var(--hairline);
-  }
-
-  :is(.tile--wide, .tile--full).tile--toy .tile-play {
-    padding-block: var(--top) var(--bottom);
-  }
-
-  :is(.tile--wide, .tile--full).tile--toy .tile-notes {
-    grid-area: notes;
-    display: block;
-    min-width: 0;
-    padding: var(--top) var(--col) var(--bottom);
-    border-top: 1px solid var(--hairline);
-  }
-
-  :is(.tile--wide, .tile--full).tile--toy .tile-play {
-    border-top: 1px solid var(--hairline);
-  }
-
-  .tile--toy .tile-fact {
-    margin-top: 1.8rem;
-    padding-top: 1.2rem;
-  }
-
-  .tile--toy .tile-spec {
-    margin-top: 0.8rem;
-  }
-
-  /* a half, or the plain heavyweight below 1200px: the name and the line, the screen
-     across the tile, its window under it, then the words beside the notes */
-  :is(.tile--half, .tile--plain) {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  /* a half: the line, the screen across the tile, its window, then the words beside the notes */
+  .tile--half {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     grid-template-areas:
       'head head'
       'shot shot'
       'toy toy'
-      'detail fact'
       'detail meta'
+      'detail fact'
       'detail spec';
     grid-template-rows: auto auto auto auto auto 1fr;
   }
 
-  :is(.tile--half, .tile--plain) :is(.tile-head, .tile-detail, .tile-shot, .tile-play, .tile-meta, .tile-fact, .tile-spec) {
-    padding-inline: var(--col);
+  .tile--half .tile-shot {
+    margin-block: clamp(22px, 3.2vh, 44px) 1.6rem;
   }
 
-  :is(.tile--half, .tile--plain) .tile-head {
-    padding-top: var(--top);
+  .tile--half .tile-play {
+    margin-bottom: 1.6rem;
   }
 
-  :is(.tile--half, .tile--plain) .tile-shot {
-    padding-block: 1.3rem 1.4rem;
+  .tile--half .tile-meta {
+    margin-top: 0;
   }
 
-  :is(.tile--half, .tile--plain) .tile-play {
-    padding-bottom: 1.6rem;
-  }
-
-  :is(.tile--half, .tile--plain) .tile-detail {
-    padding-bottom: var(--bottom);
-  }
-
-  :is(.tile--half, .tile--plain) :is(.tile-fact, .tile-spec, .tile-meta) {
-    border-top: 0;
-    border-left: 1px solid var(--hairline);
-  }
-
-  :is(.tile--half, .tile--plain) .tile-meta {
-    padding-top: 1rem;
-  }
-
-  :is(.tile--half, .tile--plain) .tile-spec {
-    padding-top: 0.4rem;
-    padding-bottom: var(--bottom);
-  }
-
-  /* a half whose window is its picture: the window leads, nothing under it */
-  .tile--half .tile-shot.tile-window {
-    padding-block: 1.3rem 1.6rem;
-  }
-
-  /* nákup: the line across, the three phones beside the toy, the words under the phones */
+  /* nákup: the line, then the evening on three phones beside the list to play with */
   .tile--nakup {
-    grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
     grid-template-areas:
-      'head head'
+      'head toy'
       'phones toy'
       'detail toy'
       'meta toy'
@@ -1130,176 +1210,93 @@
     grid-template-rows: auto auto auto auto 1fr;
   }
 
-  .tile--nakup > * {
-    padding-inline: var(--col);
-  }
-
-  .tile--nakup .tile-head {
-    padding-top: var(--top);
-  }
-
   .tile--nakup .tile-phones {
-    padding-block: 1.4rem 1.2rem;
+    margin-block: clamp(24px, 3.6vh, 48px) 1.6rem;
   }
 
-  .tile--nakup .tile-meta {
-    padding-top: 0.9rem;
-  }
-
-  .tile--nakup .tile-spec {
-    padding-top: 0.4rem;
-    padding-bottom: var(--bottom);
-  }
-
-  .tile--nakup > .tile-play {
-    padding-block: 1.4rem var(--bottom);
-    border-left: 1px solid var(--hairline);
-  }
-
-  /* a film: the words in two columns under the line, the film down the right side at
-     a height a laptop shows whole */
+  /* a film: the line as big as it goes, the song under it, the film down the right side */
   .tile--film {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
     grid-template-areas:
       'head head shot'
       'song song shot'
+      'detail meta shot'
       'detail fact shot'
-      'meta spec shot';
-    grid-template-rows: auto 1fr auto auto;
+      'detail spec shot';
+    grid-template-rows: auto 1fr auto auto 1fr;
   }
 
-  .tile--film > * {
-    padding-inline: var(--col);
-  }
-
-  .tile--film .tile-head {
-    padding-block: var(--top) 1.4rem;
-  }
-
-  /* the chart takes the room between the line and the words, centred in what is left */
   .tile--film .tile-song {
     align-self: center;
-    padding-bottom: 1.6rem;
-  }
-
-  .tile--film .tile-shot {
-    width: calc(clamp(270px, 27vw, 460px) + 2 * var(--col));
-    padding-block: var(--top) var(--bottom);
-  }
-
-  .tile--film .tile-detail {
-    padding-bottom: 1.4rem;
-  }
-
-  .tile--film .tile-fact {
-    border-left: 1px solid var(--hairline);
+    padding-block: 1.6rem;
   }
 
   .tile--film .tile-meta {
-    padding-bottom: var(--bottom);
+    margin-top: 0;
   }
 
-  .tile--film .tile-spec {
-    border-left: 1px solid var(--hairline);
-    padding-bottom: var(--bottom);
+  .tile--film .tile-shot {
+    width: clamp(290px, min(29vw, 46svh), 640px);
   }
 
-  /* as many columns as there are rooms, up to three, so two rooms fill the row */
+  .tile--buzz {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    grid-template-areas:
+      'head toy'
+      'detail toy'
+      'meta toy'
+      'fact toy'
+      'spec toy';
+    grid-template-rows: auto auto auto auto 1fr;
+  }
+
+  .tile--buzz .tile-line {
+    font-size: clamp(2.4rem, 5.4vw, 8.6rem);
+    line-height: 1.04;
+    letter-spacing: -0.055em;
+    max-width: 12ch;
+  }
+
+  .tile--buzz .tile-detail {
+    margin-top: clamp(28px, 4.4vh, 64px);
+  }
+
+  .tile--progress .progress-pair {
+    max-width: 46rem;
+  }
+
   .room-list {
-    display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-    column-gap: var(--col);
   }
 
-  .room-list li:first-child {
-    padding-top: 1rem;
+  .signoff {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   }
 
-  .tile--list {
-    padding: var(--top) var(--edge) var(--bottom);
+  .signoff-hi {
+    grid-column: 1 / -1;
   }
 
-  .tile--list .room-list {
-    margin-top: 0.4rem;
+  .signoff-col:not(.signoff-hi) {
+    align-self: end;
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* from 1200px: pairs side by side, the plain one beside its story     */
-/* ------------------------------------------------------------------ */
-
 @media (min-width: 1200px) {
   .price-list {
-    grid-template-columns: repeat(6, auto);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
   .board-row--two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* a pair runs edge to edge too: the outer edges keep the board's edge, the seam
-     between the two blocks is just the two colours meeting */
-  .board-row--two > .tile:first-child {
-    padding-right: 0;
+  .board-row--two .tile-line {
+    font-size: clamp(1.9rem, 2.7vw, 4.3rem);
   }
 
-  .board-row--two > .tile:last-child {
-    padding-left: 0;
-  }
-
-  /* t3, with no toy, keeps the story beside a screen it is about as tall as */
-  .tile--plain {
-    grid-template-columns: minmax(360px, 0.9fr) minmax(0, 2.4fr);
-    grid-template-areas: none;
-    grid-template-rows: none;
-    align-items: start;
-  }
-
-  .tile--plain .tile-story,
-  .tile--plain .tile-main {
-    display: block;
-    min-width: 0;
-    padding: var(--top) var(--col) var(--bottom);
-  }
-
-  .tile--plain :is(.tile-head, .tile-detail, .tile-shot, .tile-meta, .tile-fact, .tile-spec) {
-    padding-inline: 0;
-  }
-
-  .tile--plain .tile-main {
-    align-self: stretch;
-  }
-
-  .tile--plain .tile-shot {
-    padding: 0;
-  }
-
-  .tile--plain .tile-detail,
-  .tile--plain .tile-meta {
-    margin-top: 1.1rem;
-    padding: 0;
-  }
-
-  .tile--plain .tile-fact {
-    margin-top: 1.8rem;
-    padding: 1.2rem 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--hairline);
-  }
-
-  .tile--plain .tile-spec {
-    margin-top: 0.8rem;
-    padding: 0;
-    border-left: 0;
-  }
-
-  .tile--plain .tile-meta {
-    border-left: 0;
-  }
-
-  /* nákup's evening in one row: the words, three phones, the list to play with */
   .tile--nakup {
-    grid-template-columns: minmax(280px, 1fr) auto minmax(340px, 400px);
+    grid-template-columns: minmax(0, 1fr) auto minmax(340px, 420px);
     grid-template-areas:
       'head phones toy'
       'detail phones toy'
@@ -1309,329 +1306,17 @@
   }
 
   .tile--nakup .tile-phones {
-    grid-template-columns: repeat(3, minmax(0, 190px));
-    padding-block: var(--top) var(--bottom);
+    grid-template-columns: repeat(3, minmax(0, clamp(150px, 11vw, 250px)));
+    margin-block: 0;
   }
 
   .tile--nakup .tile-detail {
-    padding-top: 1.1rem;
-  }
-
-  .tile--nakup > .tile-play {
-    padding-top: var(--top);
+    margin-top: 1.6rem;
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* a wide screen: the screens get big enough to read                   */
-/* ------------------------------------------------------------------ */
-
-@media (min-width: 1840px) {
-  /* beadside and the model map: the line and the story in a letter-wide column, the
-     screen at ~70% of the row beside it (≈1550px, where its own text reads), then the
-     same split mirrored under it: the toy as wide as the screen, and the notes (use
-     and links, the fact, the small print) in the letter-wide column beside it. each
-     row is one big thing and one column of words, so neither row has a half left
-     empty */
-  .tile--wide.tile--toy {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.85fr) minmax(0, 0.9fr) minmax(0, 0.9fr);
-    grid-template-areas:
-      'head shot shot shot'
-      'detail shot shot shot'
-      'toy toy toy notes';
-    grid-template-rows: auto 1fr auto;
-  }
-
-  /* beadside also has its then and now: they take the first quarter of the second
-     row, stacked, beside a narrower toy */
-  .tile--wide.tile--toy.tile--progress {
-    grid-template-areas:
-      'head shot shot shot'
-      'detail shot shot shot'
-      'progress toy toy notes';
-  }
-
-  /* tally's capture is 2560px of layout, so its screen spans the whole row: the line
-     and the story run across the top, then the toy and the notes share the row under
-     the screen the way beadside's do */
-  .tile--full.tile--toy {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.85fr) minmax(0, 0.9fr) minmax(0, 0.9fr);
-    grid-template-areas:
-      'head head detail detail'
-      'shot shot shot shot'
-      'toy toy toy notes';
-    grid-template-rows: auto auto auto;
-  }
-
-  .tile--wide.tile--toy .tile-detail {
-    padding-top: 1.1rem;
-    padding-bottom: var(--bottom);
-  }
-
-  .tile--full.tile--toy .tile-detail {
-    padding-top: var(--top);
-    padding-bottom: 1.2rem;
-  }
-
-  .tile--wide.tile--toy .tile-shot {
-    padding-block: var(--top) var(--bottom);
-  }
-
-  .tile--full.tile--toy .tile-shot {
-    padding-block: 1.4rem var(--bottom);
-    border-left: 0;
-  }
-
-  .tile--full.tile--toy .tile-play {
-    border-left: 0;
-  }
-
-  .tile--progress .tile-progress {
-    border-left: 0;
-  }
-
-  :is(.tile--wide, .tile--full).tile--toy :is(.tile-play, .tile-progress) {
-    padding-block: var(--top) var(--bottom);
-    border-top: 1px solid var(--hairline);
-  }
-
-  .tile--wide.tile--toy:not(.tile--progress) .tile-play {
-    border-left: 0;
-  }
-
-  .tile--progress .progress-pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* the notes read top down beside the toy, on its right now: how i use it and the
-     links, the fact under its own hairline, then the stack and the dates */
-  :is(.tile--wide, .tile--full).tile--toy .tile-notes {
-    border-left: 1px solid var(--hairline);
-  }
-
-  /* the halves get the room for three columns of words under the screen */
-  .tile--half {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.9fr);
-    grid-template-areas:
-      'head head head'
-      'shot shot shot'
-      'toy toy toy'
-      'detail fact spec'
-      'detail fact meta';
-    grid-template-rows: auto auto auto auto 1fr;
-  }
-
-  .tile--half .tile-fact {
-    padding-bottom: var(--bottom);
-  }
-
-  .tile--half .tile-spec {
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-
-  .tile--half .tile-meta {
-    padding-top: 0.9rem;
-    padding-bottom: var(--bottom);
-  }
-
-  .tile--plain {
-    grid-template-columns: minmax(400px, 0.9fr) minmax(0, 2.65fr);
-  }
-
-  .tile--nakup {
-    grid-template-columns: minmax(340px, 1fr) auto minmax(400px, 1fr);
-  }
-
-  .tile--nakup .tile-phones {
-    grid-template-columns: repeat(3, minmax(0, 250px));
-    border-inline: 1px solid var(--hairline);
-    padding-inline: var(--col);
-  }
-
-  .tile--nakup > .tile-play {
-    border-left: 0;
-  }
-}
-
-/* the setup sheet is nearly square. keep it beside the instructions and give
-   the working example the largest share of the row */
-@media (min-width: 900px) {
-  .tile--wide.tile--setup {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      'head shot'
-      'detail shot'
-      'notes shot'
-      'toy toy';
-    grid-template-rows: auto auto 1fr auto;
-  }
-
-  .tile--setup.tile--toy .tile-notes {
-    border-left: 0;
-    padding-top: 1.25rem;
-  }
-
-  .tile--setup.tile--toy .tile-shot {
-    padding-bottom: var(--bottom);
-    display: grid;
-    grid-template-columns: minmax(0, 36rem);
-    justify-content: center;
-    align-content: center;
-  }
-
-  .tile--setup.tile--toy .tile-play {
-    border-left: 0;
-  }
-}
-
-@media (min-width: 1840px) {
-  .tile--wide.tile--setup {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 2.25fr);
-    grid-template-areas:
-      'head shot toy'
-      'detail shot toy'
-      'notes shot toy';
-    grid-template-rows: auto auto 1fr;
-  }
-
-  .tile--setup.tile--toy:not(.tile--progress) .tile-play {
-    align-content: center;
-    border-top: 0;
-    border-left: 1px solid var(--hairline);
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* the sign-off as the width changes                                   */
-/* ------------------------------------------------------------------ */
-
-@media (max-width: 1839px) {
-  .signoff {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  }
-
-  .signoff-col:last-child {
-    grid-column: 1 / -1;
-    border-left: 0;
-    border-top: 1px solid var(--hairline);
-    padding-block: 1.6rem 2.4rem;
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* small screens: one column                                           */
-/* ------------------------------------------------------------------ */
-
-@media (max-width: 899px) {
-  .fusion {
-    --col: 0px;
-    --edge: 1.25rem;
-    --top: 2rem;
-    --bottom: 2.25rem;
-  }
-
-  .shelf-head {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0.9rem;
-    padding-top: 3rem;
-  }
-
-  .price-list {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0;
-    padding-top: 0;
-  }
-
-  .price-list li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    column-gap: 0.75rem;
-    min-height: 2.75rem;
-    padding-block: 0.35rem;
-    border-bottom: 1px solid var(--hairline);
-  }
-
-  .price-list a {
-    padding-block: 0.4rem;
-  }
-
-  .tile--film .tile-meta {
-    padding-block: 0 1.4rem;
-  }
-
-  .tile--film .tile-song {
-    padding-top: 1.2rem;
-    border-top: 1px solid var(--hairline);
-  }
-
-  .tile--film .tile-fact {
-    padding-top: 0.85rem;
-  }
-
-  .tile-head {
-    padding-top: var(--top);
-  }
-
-  .tile-shot {
-    padding-block: 1.2rem;
-  }
-
-  .tile-progress {
-    margin: 0 0 1.4rem;
-  }
-
-  .tile-play {
-    padding-bottom: 1.6rem;
-  }
-
-  .tile-detail {
-    padding-bottom: 1.2rem;
-  }
-
-  .tile-fact {
-    padding-top: 1.2rem;
-  }
-
-  .tile-meta {
-    padding-block: 1rem 0;
-  }
-
-  .tile-spec {
-    padding-bottom: var(--bottom);
-  }
-
-  /* the three phones become a strip you swipe, each one still big enough to read */
-  .tile-phones {
-    grid-template-columns: repeat(3, 220px);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-block: 1.2rem;
-    margin-inline: calc(var(--edge) * -1);
-    padding-inline: var(--edge);
-    scroll-padding-inline: var(--edge);
-  }
-
-  .tile-phones > li {
-    scroll-snap-align: start;
-  }
-
-  .tile--list {
-    padding-block: var(--top) var(--bottom);
-  }
-
-  .signoff {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .signoff-col + .signoff-col {
-    border-left: 0;
-    border-top: 1px solid var(--hairline);
-  }
-
-  .signoff-col {
-    padding-block: 2.2rem;
-  }
+.tile--buzz .mini-caption {
+  justify-content: center;
+  margin: 1.2rem auto 0;
+  max-width: 25rem;
 }

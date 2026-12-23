@@ -34,52 +34,6 @@
   padding-bottom: clamp(10px, 1.2vw, 22px);
 }
 
-.rp-dateline {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.rp-date-short {
-  display: none;
-}
-
-.rp-grounds {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.15rem;
-  font-size: 0.8rem;
-}
-
-.rp-grounds-label {
-  color: var(--muted);
-  margin-right: 0.5rem;
-  font-weight: 600;
-}
-
-.rp-grounds button {
-  font: 600 0.8rem/1 var(--font-sans);
-  color: var(--muted);
-  background: none;
-  border: 0;
-  padding: 0.5rem 0.6rem;
-  cursor: pointer;
-  border-bottom: 2px solid transparent;
-  transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
-  white-space: nowrap;
-}
-
-.rp-grounds button:is(:hover, :focus-visible) {
-  color: var(--ink);
-}
-
-.rp-grounds button[aria-pressed='true'] {
-  color: var(--ink);
-  border-bottom-color: var(--rasp);
-}
-
 /* a phone's stand-in for the margin, which is a scroll away there */
 .rp-status {
   display: none;
@@ -898,30 +852,6 @@
 
   /* the date arrives after hydration; its column is a set width so the switcher
      beside it does not rewrap when it does */
-  .rp-dateline {
-    flex: 0 0 9.6rem;
-    min-height: 2lh;
-  }
-
-  .rp-date-long {
-    display: none;
-  }
-
-  .rp-date-short {
-    display: inline;
-  }
-
-  .rp-grounds {
-    flex: 1 1 0;
-  }
-
-  .rp-grounds-label {
-    display: none;
-  }
-
-  .rp-grounds button {
-    padding: 0.45rem 0.4rem;
-  }
 
   .rp-status {
     display: flex;
@@ -993,15 +923,6 @@
   .rp-bar {
     display: block;
     padding-bottom: 0.25rem;
-  }
-
-  .rp-dateline {
-    min-height: 1lh;
-  }
-
-  .rp-grounds button {
-    flex: 1;
-    min-height: 44px;
   }
 
   /* leave a line for the pen between a two-line tagline and the paragraph */

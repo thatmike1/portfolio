@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { applyGround, GROUNDS } from "../../lib/grounds";
 import { inPlay } from "../../lib/red-pen/deck";
 import { LINES } from "../../lib/red-pen/lines";
-import { GroundSwitcher, RedPen } from "./red-pen";
+import { GroundSwitcher } from "../page-bar";
+import { RedPen } from "./red-pen";
 import { startScene } from "./scene";
 
 /** jsdom has no matchMedia; the first screen only asks it about reduced motion */
@@ -169,7 +170,7 @@ describe("what the review of 4 dec 2026 found", () => {
         // wait for the question to be asked, then pick obsidian in the switcher while mike walks over
         for (let i = 0; i < 300 && !root.querySelector(".rp-chip"); i++) await vi.advanceTimersByTimeAsync(100);
         expect(root.querySelector(".rp-chip")).not.toBeNull();
-        const obsidian = [...root.querySelectorAll<HTMLElement>(".rp-grounds button")].find((b) => b.textContent === "obsidian");
+        const obsidian = [...root.querySelectorAll<HTMLElement>(".pb-grounds button")].find((b) => b.textContent === "obsidian");
         expect(obsidian).toBeDefined();
         applyGround("obsidian");
         const stored = vi.spyOn(localStorage, "setItem");

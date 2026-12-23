@@ -13,10 +13,12 @@ import type {
     ShelfItem,
     ShowcaseProject,
 } from "../lib/showcase";
+import { BuzzPhone } from "./buzz/buzz-phone";
 import { FilmPlayer } from "./film-player";
 import { LazyMini } from "./minis/lazy-mini";
 import { CommitPiles, DiffGrains, FontMaps, GrooveGrains, PricePiles, RadioDial, SongGrains } from "./pixel-charts";
 import { ShowcaseImage } from "./showcase-image";
+import { StringEdge } from "./strings/string-edge";
 import { WINDOWS } from "./windows";
 import type { LiveWindow } from "./windows";
 import "./board.css";
@@ -212,8 +214,9 @@ const SIZES = {
 
 type Variant = "wide" | "full" | "half";
 
-/** the project's hue, for the colour blocking board.css paints */
-const hued = (project: Project) => ({ "--tile-hue": project.hue }) as CSSProperties;
+/** the project's hue and its block's flat colour, for the tokens board.css makes of them */
+const painted = (project: ShowcaseProject) =>
+    ({ "--tile-hue": project.hue, "--tile-field": project.field.colour }) as CSSProperties;
 
 /** a toy or a live window, mounted near the viewport behind a slot of its height */
 function Play({ play, live, className }: { play: Toy; live: boolean; className: string }) {
@@ -293,9 +296,10 @@ function Tile({
     const play = toy ?? live;
     const plays = Boolean(play) && Boolean(lead);
     const setup = project.id === "oneset";
+    const [ref, arrival] = useArrival<HTMLElement>(0.12);
     const size = setup ? "setup" : variant === "wide" && !plays ? "plain" : variant;
     const classes = [
-        "tile",
+        "tile strung",
         `tile--${variant}`,
         plays ? "tile--toy" : variant === "wide" ? "tile--plain" : "",
         setup ? "tile--setup" : "",
@@ -305,10 +309,13 @@ function Tile({
         <article
             className={classes.join(" ")}
             id={project.id}
+            ref={ref}
+            data-arrival={arrival}
             aria-labelledby={`name-${project.id}`}
-            data-tone="dark"
-            style={hued(project)}
+            data-tone={project.field.tone}
+            style={painted(project)}
         >
+            <StringEdge />
             <div className="tile-story">
                 <header className="tile-head">
                     <Name project={project} />
@@ -365,12 +372,13 @@ function PhonesTile({ project }: { project: ShowcaseProject }) {
     const toy = TOYS[project.id];
     return (
         <article
-            className="tile tile--nakup"
+            className="tile strung tile--nakup"
             id={project.id}
             aria-labelledby={`name-${project.id}`}
-            data-tone="dark"
-            style={hued(project)}
+            data-tone={project.field.tone}
+            style={painted(project)}
         >
+            <StringEdge />
             <header className="tile-head">
                 <Name project={project} />
                 <p className="tile-line">
@@ -413,12 +421,13 @@ function FilmTile({ project }: { project: FilmProject }) {
     const { film, shots } = project;
     return (
         <article
-            className="tile tile--film"
+            className="tile strung tile--film"
             id={project.id}
             aria-labelledby={`name-${project.id}`}
-            data-tone="dark"
-            style={hued(project)}
+            data-tone={project.field.tone}
+            style={painted(project)}
         >
+            <StringEdge />
             <header className="tile-head">
                 <Name project={project} heading="h2" />
                 <p className="tile-line">
@@ -444,6 +453,50 @@ function FilmTile({ project }: { project: FilmProject }) {
     );
 }
 
+/**
+ * buzz's tile: the story, and the phone itself with made-up questions on it. nothing
+ * here leads to the real one, which is mine alone
+ */
+function BuzzTile({ project }: { project: ShowcaseProject }) {
+    return (
+        <article
+            className="tile strung tile--buzz"
+            id={project.id}
+            aria-labelledby={`name-${project.id}`}
+            data-tone={project.field.tone}
+            style={painted(project)}
+        >
+            <StringEdge />
+            <header className="tile-head">
+                <Name project={project} />
+                <p className="tile-line">
+                    <Marked line={project.line} />
+                </p>
+            </header>
+            <p className="tile-detail">{project.detail}</p>
+            <figure className="mini tile-play tile-toy" aria-label="a working miniature of buzz, with made-up questions">
+                <BuzzPhone />
+                <figcaption className="mini-caption">
+                    <span>
+                        <span className="mini-stamp">miniature</span> <b>try it:</b> answer a made-up question for me.
+                        you can pluck the string under it, too.
+                    </span>
+                </figcaption>
+            </figure>
+            <div className="tile-fact">
+                <p>{project.fact}</p>
+            </div>
+            <div className="tile-meta">
+                <p className="tile-use">{project.use}</p>
+            </div>
+            <div className="tile-spec">
+                <p className="tile-stack">{project.stack}</p>
+                <p className="tile-when">{project.when}</p>
+            </div>
+        </article>
+    );
+}
+
 function Room({ item }: { item: ShelfItem }) {
     return (
         <>
@@ -460,16 +513,18 @@ function Room({ item }: { item: ShelfItem }) {
 
 /** the hue of the smaller rooms' block: a quiet warm grey, so the rooms read as the shelf's end */
 const ROOMS_HUE = 70;
+const ROOMS_FIELD = "#e7dbc4";
 
 /** the smaller things, then the archive folded away under them */
 function Rooms({ rooms, archive }: { rooms: ShelfItem[]; archive: ShelfItem[] }) {
     return (
         <section
-            className="tile tile--list"
+            className="tile strung tile--list"
             aria-labelledby="smaller-label"
-            data-tone="dark"
-            style={{ "--tile-hue": ROOMS_HUE } as CSSProperties}
+            data-tone="light"
+            style={{ "--tile-hue": ROOMS_HUE, "--tile-field": ROOMS_FIELD } as CSSProperties}
         >
+            <StringEdge />
             <h3 className="tile-name" id="smaller-label">
                 <span>smaller rooms</span>
             </h3>
@@ -505,6 +560,7 @@ export type Row =
     | { kind: "halves"; projects: ShowcaseProject[] }
     | { kind: "phones"; project: ShowcaseProject }
     | { kind: "film"; project: FilmProject }
+    | { kind: "buzz"; project: ShowcaseProject }
     | { kind: "rooms"; rooms: ShelfItem[]; archive: ShelfItem[] };
 
 /**
@@ -526,6 +582,8 @@ export function shelfRows(shelf: ShelfData["id"]): Row[] {
             rows.push({ kind: "phones", project: asTile(project) });
         } else if (size === "film") {
             rows.push({ kind: "film", project: asFilm(project) });
+        } else if (size === "buzz") {
+            rows.push({ kind: "buzz", project: asTile(project) });
         } else {
             let list = rows.find((row) => row.kind === "rooms");
             if (!list) rows.push((list = { kind: "rooms", rooms: [], archive: [] }));
@@ -563,6 +621,12 @@ function ShelfRow({ row, priority }: { row: Row; priority: boolean }) {
                     <FilmTile project={row.project} />
                 </div>
             );
+        case "buzz":
+            return (
+                <div className="board-row">
+                    <BuzzTile project={row.project} />
+                </div>
+            );
         case "rooms":
             return (
                 <div className="board-row">
@@ -577,7 +641,11 @@ function PriceList() {
     return (
         <ul className="price-list">
             {FOR_SALE.map((project) => (
-                <li key={project.id}>
+                <li
+                    key={project.id}
+                    data-tone={project.field?.tone}
+                    style={{ "--tile-hue": project.hue, "--tile-field": project.field?.colour } as CSSProperties}
+                >
                     <a href={`#${project.id}`}>{project.name}</a>
                     <span>{project.price}</span>
                 </li>
@@ -598,7 +666,8 @@ function Shelf({ shelf, first }: { shelf: ShelfData; first: boolean }) {
             aria-label={head ? undefined : shelf.label}
         >
             {head ? (
-                <header className="shelf-head">
+                <header className="shelf-head strung">
+                    <StringEdge />
                     <h2 className="board-label" id={`${shelf.id}-label`}>
                         <span>{shelf.label}</span>
                         <span className="board-count">{head.count}</span>
@@ -627,6 +696,7 @@ function rowKey(row: Row): string {
         case "tile":
         case "phones":
         case "film":
+        case "buzz":
             return row.project.id;
         case "halves":
             return row.projects.map((p) => p.id).join("+");

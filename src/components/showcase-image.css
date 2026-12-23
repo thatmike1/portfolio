@@ -30,7 +30,7 @@
   text-decoration: none;
 }
 
-:is(:root[data-theme='dark'], [data-tone='dark']) .shot-frame {
+:is(:root[data-theme='dark'], [data-tone='dark']) .shot-frame:not([data-tone='light'] *) {
   box-shadow:
     0 0 0 1px var(--hairline),
     0 14px 40px -18px oklch(0 0 0 / 0.6);

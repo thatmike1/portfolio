@@ -262,6 +262,11 @@ body,
   min-height: 100%;
 }
 
+/* a big screen is read from further away: the reader's own size, a fifth larger by 2560px */
+html {
+  font-size: clamp(100%, 62.5% + 0.36vw, 125%);
+}
+
 body {
   margin: 0;
   background: var(--bg);
