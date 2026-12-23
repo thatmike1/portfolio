@@ -1,8 +1,8 @@
 /*
  * the margin line. on paper a margin is a red rule; here it is a string. it hangs
- * still, it buzzes when an agent needs me, and
- * a visitor can pluck it. it runs down the page beside the sheet on a wide screen and
- * across it on a phone. nothing is drawn unless it is ringing or being pulled
+ * still, it buzzes when an agent needs me, and a visitor can pluck it. it runs down
+ * the page beside the sheet on a wide screen and across it on a phone. nothing is
+ * drawn unless it is ringing or being pulled
  */
 
 const MODES = 6;
@@ -17,7 +17,9 @@ export type MarginString = {
 export function createString(svg: SVGSVGElement, still: boolean): MarginString {
     const line = svg.querySelector<SVGPathElement>("[data-line]");
     const field = svg.querySelector<SVGPathElement>("[data-field]");
-    if (!line || !field) throw new Error("red pen: the margin string has no line");
+    const grab = svg.querySelector<SVGPathElement>("[data-grab]");
+    const sheet = svg.querySelector<SVGPathElement>("[data-sheet]");
+    if (!line || !field || !grab || !sheet) throw new Error("red pen: the margin string has no line");
     const amp = new Float64Array(MODES + 1);
     let struck = 0;
     let loudest = 0;
@@ -31,20 +33,26 @@ export function createString(svg: SVGSVGElement, still: boolean): MarginString {
         if (pull) return s < pull.along ? (pull.off * s) / pull.along : (pull.off * (length - s)) / (length - pull.along);
         let y = 0;
         for (let n = 1; n <= MODES; n++)
-            y += amp[n] * Math.exp(-seconds * (2.4 + n * 0.8)) * Math.cos(seconds * 34 * n) * Math.sin((n * Math.PI * s) / length);
+            y += amp[n] * Math.exp(-seconds * (1.5 + n * 0.6)) * Math.cos(seconds * 30 * n) * Math.sin((n * Math.PI * s) / length);
         return y;
     };
     function draw(now: number) {
         frame = 0;
         const seconds = (now - struck) / 1000;
-        const ringing = loudest * Math.exp(-seconds * 3.2) > 0.25;
+        const ringing = loudest * Math.exp(-seconds * 2.1) > 0.3;
         let d = "";
+        // where the string leans over the panel, the paper comes with it
+        let paper = down ? `M${depth / 2} 0` : `M0 ${depth / 2}`;
         for (let i = 0; i <= PARTS; i++) {
             const s = (length * i) / PARTS;
             const off = depth / 2 + (pull || ringing ? offset(s, seconds) : 0);
             d += `${i ? "L" : "M"}${(down ? off : s).toFixed(1)} ${(down ? s : off).toFixed(1)}`;
+            const lean = Math.max(depth / 2, off);
+            paper += `L${(down ? lean : s).toFixed(1)} ${(down ? s : lean).toFixed(1)}`;
         }
+        sheet?.setAttribute("d", `${paper}Z`);
         line?.setAttribute("d", d);
+        grab?.setAttribute("d", d);
         field?.setAttribute("d", down ? `${d}L${depth} ${length}L${depth} 0Z` : `${d}L${length} ${depth}L0 ${depth}Z`);
         if (ringing && !pull) next();
     }
@@ -58,8 +66,10 @@ export function createString(svg: SVGSVGElement, still: boolean): MarginString {
         depth = down ? width : height;
         draw(performance.now());
     }
-    function ring(off: number, where: number) {
+    function ring(pulled: number, where: number) {
         if (still) return next();
+        const most = depth / 2 - 3;
+        const off = Math.min(most, Math.max(-most, pulled));
         const p = Math.min(0.9, Math.max(0.1, where));
         for (let n = 1; n <= MODES; n++)
             amp[n] = ((2 * off) / (n * n * Math.PI * Math.PI * p * (1 - p))) * Math.sin(n * Math.PI * p);
@@ -113,6 +123,8 @@ export function createString(svg: SVGSVGElement, still: boolean): MarginString {
             svg.removeEventListener("pointerup", onUp);
             svg.removeEventListener("pointercancel", onUp);
             line.removeAttribute("d");
+            grab.removeAttribute("d");
+            sheet.removeAttribute("d");
             field.removeAttribute("d");
         },
     };

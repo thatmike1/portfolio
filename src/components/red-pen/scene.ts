@@ -656,7 +656,10 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
                     dryUp(slash);
                 }
                 if (ink) dryUp(ink);
-            } else if (!ink) {
+                // my headline is itself again, so what it was made to say goes on the record under it
+                mark.draft.textContent = line.draft;
+            }
+            if (!ink || line.act === "caps") {
                 const box = boxOf(mark.draft, mark.el);
                 const place = boxOf(mark.el);
                 const points = strikePoints(box);
@@ -982,9 +985,11 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         void askEl.offsetWidth;
         root.classList.add("is-asking");
         calm.inert = true;
-        later(() => {
-            if (asked === ask) string.pluck(24);
-        }, 230);
+        // the panel arrives against the string: twice, the way a phone buzzes
+        for (const [ms, pull, where] of [[200, 38, 0.36], [560, -30, 0.58]] as const)
+            later(() => {
+                if (asked === ask) string.pluck(pull, where);
+            }, ms);
         return ask;
     }
     async function closeAsk() {
@@ -993,7 +998,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         asked = null;
         calmTurn += 1;
         renderCalm();
-        string.pluck(-13, 0.6);
+        string.pluck(-18, 0.6);
         await sleep(420);
         askEl.hidden = true;
         askEl.replaceChildren();

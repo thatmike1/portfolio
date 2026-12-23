@@ -232,7 +232,9 @@ export function RedPen() {
 
                 <svg className="rp-string" data-rp="string" aria-hidden="true">
                     <path data-field="" />
+                    <path data-sheet="" />
                     <path data-line="" />
+                    <path data-grab="" />
                 </svg>
             </aside>
 

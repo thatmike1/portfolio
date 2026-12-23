@@ -820,14 +820,23 @@
   z-index: 3;
   top: 0;
   bottom: 0;
-  left: -26px;
-  width: 52px;
+  left: -44px;
+  width: 88px;
   height: 100%;
+  pointer-events: none;
+}
+
+/* only the line itself can be pulled, so the sheet beside it stays free to draw on */
+.rp-string [data-grab] {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 26;
+  pointer-events: stroke;
   cursor: grab;
   touch-action: pan-y;
 }
 
-.rp-string:active {
+.rp-string [data-grab]:active {
   cursor: grabbing;
 }
 
@@ -840,6 +849,10 @@
 
 .rp-string [data-field] {
   fill: transparent;
+}
+
+.rp-string [data-sheet] {
+  fill: var(--bg);
 }
 
 .rp.is-asking .rp-string [data-field] {
