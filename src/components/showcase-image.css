@@ -10,7 +10,7 @@
   min-width: 0;
 }
 
-/* the seat the frame sits in; the board gives it a hard shadow to be pressed into */
+/* the seat the frame sits in; the board swings it up into place */
 .shot-seat {
   display: block;
 }

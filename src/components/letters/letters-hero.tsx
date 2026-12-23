@@ -50,6 +50,9 @@ function goTo(id: string) {
     const node = document.getElementById(id);
     if (!node) return;
     node.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" });
+    // a keyboard carries on from where the page went
+    if (!node.hasAttribute("tabindex")) node.setAttribute("tabindex", "-1");
+    node.focus({ preventScroll: true });
     history.replaceState(history.state, "", `#${id}`);
 }
 
@@ -57,7 +60,7 @@ function goTo(id: string) {
  * buzz's question, over the whole first screen. the colour floods out of the full stop,
  * and the three answers each do what they say
  */
-function Ask({ from, onClose }: { from: { x: number; y: number } | null; onClose: () => void }) {
+function Ask({ from, onClose, onGo }: { from: { x: number; y: number } | null; onClose: () => void; onGo: (id: string) => void }) {
     const heading = useRef<HTMLHeadingElement>(null);
     useEffect(() => {
         if (from) heading.current?.focus({ preventScroll: true });
@@ -67,10 +70,6 @@ function Ask({ from, onClose }: { from: { x: number; y: number } | null; onClose
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
     }, [from, onClose]);
-    const answer = (id: string) => () => {
-        onClose();
-        goTo(id);
-    };
     return (
         <section
             className="ask"
@@ -89,15 +88,15 @@ function Ask({ from, onClose }: { from: { x: number; y: number } | null; onClose
                 </h2>
                 <div className="ask-answers">
                     <a href="/hire">i'm hiring</a>
-                    <button type="button" onClick={answer("things-i-made")}>
+                    <button type="button" onClick={() => onGo("things-i-made")}>
                         show me what you make
                     </button>
-                    <button type="button" onClick={() => answer(BLOCKS[Math.floor(Math.random() * BLOCKS.length)])()}>
+                    <button type="button" onClick={() => onGo(BLOCKS[Math.floor(Math.random() * BLOCKS.length)])}>
                         pick one for me
                     </button>
                 </div>
                 <p className="ask-small">
-                    this is <a href="#buzz" onClick={onClose}>buzz</a>, the screen my agents use to ask me things.
+                    this is <a href="#buzz">buzz</a>, the screen my agents use to ask me things.
                 </p>
             </div>
         </section>
@@ -180,6 +179,11 @@ export function LettersHero({ asking: startAsking = false }: { asking?: boolean 
         setAsking(false);
         window.setTimeout(() => stop.current?.focus({ preventScroll: true }), 0);
     }, []);
+
+    const go = (id: string) => {
+        setAsking(false);
+        goTo(id);
+    };
 
     const on = (index: number) => ({
         onPointerEnter: (event: ReactPointerEvent) => {
@@ -288,7 +292,7 @@ export function LettersHero({ asking: startAsking = false }: { asking?: boolean 
                     </div>
                 </div>
             </div>
-            {asking ? <Ask from={from} onClose={close} /> : null}
+            {asking ? <Ask from={from} onClose={close} onGo={go} /> : null}
         </header>
     );
 }

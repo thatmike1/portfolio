@@ -56,7 +56,7 @@ export function ShowcaseImage({
 
     return (
         <figure className={className ? `shot ${className}` : "shot"}>
-            {/* the seat is the hard shadow the frame sits on; a press pushes the frame into it */}
+            {/* the seat carries the entrance, so the frame's own press and hover stay free */}
             <span className="shot-seat">
                 <a
                     href={image.src}

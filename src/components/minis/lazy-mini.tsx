@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from "react";
-import type { ComponentType, LazyExoticComponent, ReactNode } from "react";
+import type { ComponentType, CSSProperties, LazyExoticComponent, ReactNode } from "react";
 import { useArrival } from "../../lib/arrival";
 import "./lazy-mini.css";
 
@@ -65,7 +65,7 @@ export function LazyMini({ toy: Toy, label, minHeight, caption, stamp, className
                     {caption}
                 </span>
             </figcaption>
-            <div className="mini-stage" ref={slot} style={{ minHeight }}>
+            <div className="mini-stage" ref={slot} style={{ "--slot": minHeight } as CSSProperties}>
                 {near ? <Suspense fallback={placeholder}>{<Toy />}</Suspense> : placeholder}
             </div>
         </figure>

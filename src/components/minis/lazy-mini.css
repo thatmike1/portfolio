@@ -11,6 +11,7 @@
 
 .mini-stage {
   container-type: inline-size;
+  min-height: var(--slot);
 }
 
 /* the slot before the toy arrives: the same footprint, a quiet tint, one grain, no spinner */
