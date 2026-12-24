@@ -508,6 +508,59 @@ a:hover {
   }
 }
 
+/* bright or dark, picked in the switcher (turnGround in lib/grounds.ts): the page in its
+   new colours comes up over the old one behind a string, like a sheet of the pile */
+.ground-string {
+  position: fixed;
+  z-index: 100;
+  inset: 0 0 auto;
+  height: 6px;
+  background: var(--rasp);
+  pointer-events: none;
+  view-transition-name: ground-string;
+}
+
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: ground-rise 620ms cubic-bezier(0.3, 0, 0.15, 1) both;
+}
+
+::view-transition-old(ground-string) {
+  display: none;
+}
+
+::view-transition-new(ground-string) {
+  animation: none;
+}
+
+::view-transition-group(ground-string) {
+  animation: ground-lead 620ms cubic-bezier(0.3, 0, 0.15, 1) both;
+}
+
+@keyframes ground-rise {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes ground-lead {
+  from {
+    transform: translateY(100vh);
+  }
+
+  to {
+    transform: translateY(-6px);
+  }
+}
+
 .hero,
 .footer {
   scroll-margin-top: 1.5rem;

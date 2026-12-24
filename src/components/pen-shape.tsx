@@ -1,4 +1,4 @@
-/** the pen itself, one drawing for mine, for the button that hands it over and for the one in the margin */
+/** the pen itself, one drawing for mine, for the button that hands it over and for the one at the edge of the screen */
 export function PenShape() {
     return (
         <svg className="rp-pen-shape" viewBox="0 0 44 44" aria-hidden="true">

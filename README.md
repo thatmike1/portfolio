@@ -41,7 +41,7 @@ pnpm run facts    # re-read the board's numbers off the projects (src/lib/board-
 - `src/routes/index.tsx` — the homepage: the red pen, then the board; `src/routes/hire.tsx` — the recruiter page
 - `src/components/board.tsx` — the shelves and tiles; `sky-report.tsx` — the sky column; `pixel-charts.tsx` — the grain charts
 - `src/components/minis/` — the four try-it toys, each its own lazy chunk
-- `src/components/scrolling/` — two ways to scroll on trial, and the switch between them (DESIGN.md)
+- `src/components/pile/` — the way the page scrolls: blocks that slide over each other, and the pen at the edge that opens the outline
 - `scripts/board-facts.mjs` — reads every number the board states off the projects, dated
 - `src/lib/showcase.ts` — every project fact both pages show
 - `scripts/showcase-images.mjs` — master screenshots in, webp ladder + `src/lib/showcase-images-generated.ts` out; commit both

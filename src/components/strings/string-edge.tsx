@@ -1,11 +1,18 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { reducedMotion } from "../../lib/arrival";
 import { REACH, RING, createSway, createWave, heldAt, stringPath } from "../../lib/string-wave";
 import type { Held } from "../../lib/string-wave";
+import { GLASS, hooks, lights } from "../../lib/lights";
+import { lightsAreUp } from "../../lib/season";
 import "./string-edge.css";
 
 /** half the drawing's height; the rest line runs through the middle. string-edge.css holds the same number */
 export const MID = 44;
+
+/** the christmas lights: how far apart they hang on a phone and on a big screen */
+const APART = [56, 104];
+/** px a millisecond: how fast a pluck runs along the string, turning every light it passes to its next colour */
+const RUNS = 1.1;
 
 /** the points along a string that say whether it has moved enough to draw again */
 const PEEK = [0.13, 0.31, 0.5, 0.72, 0.89];
@@ -96,6 +103,9 @@ function part(string: Live) {
 export function StringEdge({ pluck }: { pluck?: number }) {
     const ref = useRef<SVGSVGElement>(null);
     const ring = useRef<((x: number, h: number) => void) | null>(null);
+    const hang = useRef<(() => void) | null>(null);
+    // known after the page is up: the server can't tell what day it is for a page it cached
+    const [lit, setLit] = useState(false);
 
     useEffect(() => {
         const svg = ref.current;
@@ -111,6 +121,27 @@ export function StringEdge({ pluck }: { pluck?: number }) {
         let frame = 0;
         /** where a loose string was last drawn, at a few points along it */
         let drawn: number[] | null = null;
+        let bulbs: SVGPathElement[] = [];
+        let spots: number[] = [];
+        let size = 1;
+        let turns = 0;
+        let struckAt = 0;
+        /** the lights hang where the string is */
+        const light = (y: ((x: number) => number) | null) => {
+            if (!bulbs.length) return;
+            const run = (performance.now() - struck) * RUNS;
+            const { back, glass } = lights(spots, MID, y, (i) => i + turns - (Math.abs(spots[i] - struckAt) > run ? 1 : 0), size);
+            bulbs[0].setAttribute("d", back);
+            glass.forEach((d, i) => bulbs[i + 1].setAttribute("d", d));
+        };
+        hang.current = () => {
+            bulbs = [...svg.querySelectorAll<SVGPathElement>(".string-lights path")];
+            const phone = window.innerWidth < 900;
+            size = phone ? 0.86 : window.innerWidth < 1700 ? 1 : 1.25;
+            spots = hooks(width, APART[phone ? 0 : 1]);
+            drawn = null;
+            light(null);
+        };
 
         const draw = () => {
             frame = 0;
@@ -130,7 +161,9 @@ export function StringEdge({ pluck }: { pluck?: number }) {
             const seen = !pull && (ringing || swaying) ? PEEK.map((p) => loose(p * width)) : null;
             const moved = !seen || !drawn || seen.some((y, i) => Math.abs(y - (drawn as number[])[i]) > 0.7);
             if (moved) {
-                const d = stringPath(width, MID, pull ? (x) => heldAt(pull, x, width) : seen ? loose : null, ringing || pull ? 48 : 20);
+                const y = pull ? (x: number) => heldAt(pull, x, width) : seen ? loose : null;
+                const d = stringPath(width, MID, y, ringing || pull ? 48 : 20);
+                light(y);
                 line.setAttribute("d", d);
                 ground.setAttribute("d", `${d}V${MID * 2 + 1}H0Z`);
                 drawn = seen;
@@ -144,6 +177,8 @@ export function StringEdge({ pluck }: { pluck?: number }) {
             if (reducedMotion()) return;
             wave.release(x, h, width);
             struck = performance.now();
+            struckAt = x;
+            turns++;
             next();
         };
         ring.current = release;
@@ -206,9 +241,11 @@ export function StringEdge({ pluck }: { pluck?: number }) {
         io.observe(svg);
         const ro = new ResizeObserver(() => {
             width = svg.clientWidth || 1;
+            hang.current?.();
             next();
         });
         ro.observe(svg);
+        setLit(lightsAreUp(new Date(), window.location.search));
         draw();
         return () => {
             io.disconnect();
@@ -216,8 +253,11 @@ export function StringEdge({ pluck }: { pluck?: number }) {
             part(me);
             cancelAnimationFrame(frame);
             ring.current = null;
+            hang.current = null;
         };
     }, []);
+
+    useEffect(() => hang.current?.(), [lit]);
 
     useEffect(() => {
         if (pluck) ring.current?.((ref.current?.clientWidth ?? 600) * 0.31, 34);
@@ -229,6 +269,14 @@ export function StringEdge({ pluck }: { pluck?: number }) {
         <svg className="string-edge" ref={ref} aria-hidden="true" focusable="false">
             <path className="string-ground" d={`M0 ${MID}H9999V${MID * 2 + 1}H0Z`} />
             <path className="string-line" d={`M0 ${MID}H9999`} />
+            {lit ? (
+                <g className="string-lights">
+                    <path />
+                    {GLASS.map((colour) => (
+                        <path key={colour} fill={colour} />
+                    ))}
+                </g>
+            ) : null}
         </svg>
     );
 }

@@ -90,6 +90,20 @@ export function applyGround(id: GroundId): void {
 }
 
 /**
+ * the same, seen happening: the new page comes up over the old one from the foot of the
+ * screen behind a string, like every block does (styles.css, ground-rise). a browser
+ * without view transitions, or somebody who asked for less motion, gets it at once
+ */
+export function turnGround(id: GroundId): void {
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (id === readGround() || still || !document.startViewTransition) return applyGround(id);
+    const string = document.createElement("div");
+    string.className = "ground-string";
+    document.body.append(string);
+    document.startViewTransition(() => applyGround(id)).finished.finally(() => string.remove());
+}
+
+/**
  * the script that runs in the head before first paint, so a saved ground never
  * flashes the default first. built from the list, so a new ground needs no edit here.
  * a retired ground is moved to its stand-in and the stand-in is saved

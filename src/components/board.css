@@ -1134,6 +1134,25 @@
   max-width: 48ch;
 }
 
+.signoff-top {
+  margin-top: 1rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffd84d;
+  font: 700 clamp(1.05rem, 1.2vw, 1.7rem) / 1 var(--font-sans);
+  letter-spacing: -0.03em;
+  text-decoration: underline;
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.signoff-top:hover {
+  color: #fffaf0;
+}
+
 /* ------------------------------------------------------------------ */
 /* small screens: one column                                           */
 /* ------------------------------------------------------------------ */
@@ -1141,7 +1160,7 @@
 @media (max-width: 899px) {
   .fusion {
     --edge: 1.25rem;
-    --top: 1.6rem;
+    --top: 2.3rem;
     --bottom: 0.2rem;
   }
 

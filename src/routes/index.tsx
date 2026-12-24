@@ -1,15 +1,24 @@
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { LightboxProvider } from "../components/lightbox";
 import { Board, Tried } from "../components/board";
 import { RedPen } from "../components/red-pen/red-pen";
-import { Margin } from "../components/scrolling/margin";
-import { Signed } from "../components/scrolling/signed";
-import { Sheets } from "../components/scrolling/sheets";
-import { ScrollingSwitch } from "../components/scrolling/switch";
+import { Outline } from "../components/pile/outline";
+import { Pile } from "../components/pile/pile";
+import { Signed } from "../components/pile/signed";
 import { StringEdge } from "../components/strings/string-edge";
 import { DAY_JOB } from "../lib/day-job";
+import { toTop } from "../lib/go-to";
+import { lightsAreUp } from "../lib/season";
 
 export const Route = createFileRoute("/")({ component: Home });
+
+/** while the christmas lights are up, when they come down. the server doesn't know the day, so it's said once the page is */
+function LightsNote() {
+    const [up, setUp] = useState(false);
+    useEffect(() => setUp(lightsAreUp(new Date(), window.location.search)), []);
+    return up ? " the lights come down after three kings." : null;
+}
 
 /**
  * the front page: the red pen's first screen (my words, with scripted agents drafting
@@ -76,15 +85,17 @@ export function Home() {
                                 the agents at the top are scripted, and none of their drafts made
                                 it in. the lines are strings, in case you got this far without
                                 plucking one.
+                                <LightsNote />
                                 <br />© 2026 michal pšenčík · czechia
                             </p>
+                            <button type="button" className="signoff-top" onClick={toTop}>
+                                back to the top
+                            </button>
                         </section>
                     </footer>
-
-                    <Margin />
                 </div>
-                <Sheets />
-                <ScrollingSwitch />
+                <Pile />
+                <Outline />
             </main>
         </LightboxProvider>
     );

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { GROUNDS, applyGround, onGround, readGround } from "../lib/grounds";
+import { GROUNDS, onGround, readGround, turnGround } from "../lib/grounds";
 import type { GroundId } from "../lib/grounds";
 import "./page-bar.css";
 
@@ -49,7 +49,7 @@ export function GroundSwitcher() {
     return (
         <div className="pb-grounds" role="group" aria-label="the look of the page">
             {GROUNDS.map((g) => (
-                <button key={g.id} type="button" aria-pressed={ground === g.id} onClick={() => applyGround(g.id)}>
+                <button key={g.id} type="button" aria-pressed={ground === g.id} onClick={() => turnGround(g.id)}>
                     {g.label}
                 </button>
             ))}

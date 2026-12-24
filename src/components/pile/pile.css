@@ -1,0 +1,104 @@
+/*
+ * the pile: the first screen and every block after it stop when they have been read and
+ * the next one slides over, string first. a sticky box only sticks inside its parent, so
+ * the shelves, the board and the field step out of the way and every sheet is a child of
+ * the page. a buried one goes back into the flow, which is above the screen
+ */
+[data-pile] :is(.field, .board, .shelf) {
+  display: contents;
+}
+
+@media (max-width: 899px) {
+  [data-pile] .board-row {
+    display: contents;
+  }
+}
+
+/* these are set on every sheet at once. not inherited, so that's a word to twenty boxes
+   and not to everything in them */
+@property --pin {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --from {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --to {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --drift {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.sheet {
+  position: sticky;
+  top: var(--pin);
+}
+
+/* the same for the box a block comes in: only its colour and what's on it take a press */
+.sheet:not(.rp) {
+  pointer-events: none;
+}
+
+.sheet[data-buried] {
+  position: relative;
+  top: auto;
+}
+
+/*
+ * paper doesn't stop dead: the sheet brakes, then keeps drifting a little under the one
+ * coming over it, and goes into its shade. both hang off the scroll itself, so the
+ * browser moves them without a line of script; one that can't do that has the sheets
+ * stop where they stop. so does a big screen: moving and shading that much of it cost
+ * firefox a third of its frames at 2560 (24 dec 2026).
+ * --from, --to and --drift come from pile.tsx
+ */
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 899px) {
+    .sheet[data-near] {
+      animation: pile-brake cubic-bezier(0.1, 0.6, 0.45, 0.85) both;
+      animation-timeline: scroll(root block);
+      animation-range: var(--from) var(--to);
+    }
+
+    .sheet[data-near]::after {
+      --from: inherit;
+      --to: inherit;
+      content: '';
+      position: absolute;
+      z-index: 9;
+      inset: 0;
+      background: #17103a;
+      pointer-events: none;
+      animation: pile-shade linear both;
+      animation-timeline: scroll(root block);
+      animation-range: var(--from) var(--to);
+    }
+  }
+}
+
+@keyframes pile-brake {
+  to {
+    transform: translateY(var(--drift));
+  }
+}
+
+@keyframes pile-shade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 0.5;
+  }
+}

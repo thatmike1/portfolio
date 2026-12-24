@@ -12,6 +12,13 @@
   position: relative;
   isolation: isolate;
   margin-top: calc(var(--sag) * -2);
+  /* the clear strip over the string belongs to the block above, and so does a press on it */
+  pointer-events: none;
+}
+
+.strung::before,
+:where(.strung) > :where(*) {
+  pointer-events: auto;
 }
 
 /* the block's colour, below the string's swing. a plain rectangle on purpose: the same
@@ -48,4 +55,10 @@
   .string-line {
     stroke-width: 5;
   }
+}
+
+/* from christmas eve to three kings (src/lib/season.ts) lights hang from every string.
+   flat glass on a dark back, no glow: they have to be seen on every colour there is */
+.string-lights path:first-child {
+  fill: #1b1330;
 }
