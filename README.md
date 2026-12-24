@@ -18,9 +18,24 @@ pnpm run dev      # http://localhost:3000
 pnpm run build    # production build into .output/
 pnpm test         # vitest
 pnpm run images <masters-dir>   # rebuild public/showcase/ and its manifest from master screenshots
+pnpm run refresh <project-id>   # retake a project's pictures from its live page
+pnpm run stale                  # list the pictures whose live page looks different now
 pnpm run film <film.mp4>   # replace the film in barkestra's block, and its still
 pnpm run facts    # re-read the board's numbers off the projects (src/lib/board-facts.json)
 ```
+
+## when a project's site changes
+
+```bash
+pnpm run stale                      # every picture with a recipe, or: pnpm run stale tapeline messscribe
+pnpm run refresh tapeline           # all of its pictures, or only one: pnpm run refresh tapeline tapeline-collection
+```
+
+`stale` opens the live pages and says which no longer look like their picture. it changes nothing, and leaves the two side by side in a temp folder with the differences marked. it leaves out what moves and what a recipe ignores, like model map's rankings, so new numbers there and small changes like a button's colour go unnoticed.
+
+`refresh` retakes the pictures, rebuilds their webp files and dates them today. then it shows each new picture's path with its alt text and caption: look at the picture and fix the words in `src/lib/showcase.ts` when they no longer describe it. it never writes words, commits or publishes.
+
+how each picture is taken is in `scripts/picture-recipes.mjs`. when a redesign breaks a recipe, the command says which step failed; fix it there. the same file lists the projects done by hand and why. both commands need chrome, or `PICTURES_CHROME` with the path of another chromium.
 
 ## structure
 
@@ -45,6 +60,7 @@ pnpm run facts    # re-read the board's numbers off the projects (src/lib/board-
 - `scripts/board-facts.mjs` — reads every number the board states off the projects, dated
 - `src/lib/showcase.ts` — every project fact both pages show
 - `scripts/showcase-images.mjs` — master screenshots in, webp ladder + `src/lib/showcase-images-generated.ts` out; commit both
+- `scripts/pictures.mjs`, `scripts/picture-recipes.mjs`, `scripts/picture-compare.mjs` — retaking those pictures from the live pages, and telling when one is old
 - `src/components/showcase-image.tsx`, `src/components/lightbox.tsx` — a screenshot on the page, and the viewer it opens
 - `src/styles.css` — design tokens + global styling; components carry their own css
 - `PRODUCT.md` / `DESIGN.md` — design system context

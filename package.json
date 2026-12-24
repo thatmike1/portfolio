@@ -12,6 +12,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "images": "node scripts/showcase-images.mjs",
+    "refresh": "node scripts/pictures.mjs refresh",
+    "stale": "node scripts/pictures.mjs stale",
     "facts": "node scripts/board-facts.mjs",
     "profile": "node scripts/profile-readme.mjs",
     "film": "node scripts/barkestra-film.mjs"
@@ -40,6 +42,7 @@
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.0.1",
     "jsdom": "^28.1.0",
+    "playwright-core": "^1.66.1",
     "sharp": "^0.35.5",
     "typescript": "7.0.2",
     "vite": "^8.4.2",
