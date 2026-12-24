@@ -1,214 +1,153 @@
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import type { CSSProperties } from "react";
+import { reducedMotion } from "../../lib/arrival";
+import { addItem, aim, doors, nextItem, seed } from "./oneset-list";
+import type { Door, Entry, Grocery } from "./oneset-list";
+import { useSlide } from "./use-slide";
 import "./oneset-mini.css";
 
-/**
- * one action, written once, reached through four doors: the app's own page, an agent
- * over mcp, the cli the app serves, and a script with curl. every add runs the same
- * item.add, the list on the page grows, and the change stream says which door it came
- * through, the way oneset's stream does ({ action, door }). the cli is a thin file over
- * the http door, so it and curl both say "http". nothing leaves the browser: no server,
- * no agent; the calls and answers have the shape oneset's doors give them, each on one line
- */
-
-type Who = "you" | "agent" | "cli" | "curl";
-type Item = { id: number; name: string; who: Who };
-type Door = Exclude<Who, "you">;
-
-/** the wire name of the door each one comes in through, as the change event carries it */
-const WIRE: Record<Who, "http" | "mcp"> = { you: "http", agent: "mcp", cli: "http", curl: "http" };
-
-/** what each door adds next, in order; a door that runs out says so */
-const NEXT: Record<Door, string[]> = {
-    agent: ["lemons", "coffee beans", "honey"],
-    cli: ["rice", "tomatoes", "onions"],
-    curl: ["apples", "flour", "salt"],
-};
-
-/** the list as the page first draws it: one add through each door, the agent's last */
-const SEED: Item[] = [
-    { id: 1, name: "rye bread", who: "you" },
-    { id: 2, name: "eggs", who: "cli" },
-    { id: 3, name: "butter", who: "curl" },
-    { id: 4, name: "oat milk", who: "agent" },
-];
-
-const ADDRESS = "localhost:3000";
-const json = (value: unknown) => JSON.stringify(value);
-
-/** one call through a door and its answer, the way that door gives it */
-function Call({ door, item }: { door: Door; item: Item }) {
-    const { id, name } = item;
-    const result = { id, name, done: false };
-    if (door === "agent") {
-        return (
-            <div className="os-call">
-                <p className="os-say">add {name} to the list</p>
-                <p>
-                    <span className="os-dim">tool</span> item_add {json({ name })}
-                </p>
-                <p className="os-out">{json(result)}</p>
-            </div>
-        );
-    }
-    if (door === "cli") {
-        return (
-            <div className="os-call">
-                <p>
-                    <span className="os-dim">$</span> groceries item.add --name {name.includes(" ") ? `"${name}"` : name}
-                </p>
-                <p className="os-out">{json(result)}</p>
-            </div>
-        );
-    }
+function Food({ name }: { name: Grocery }) {
     return (
-        <div className="os-call">
-            <p>
-                <span className="os-dim">$</span> curl {ADDRESS}/api/actions/item.add{" "}
-                <span className="os-keep">-d '{json({ name })}'</span>
-            </p>
-            <p className="os-out">{json({ result })}</p>
-        </div>
+        <svg viewBox="0 0 80 80" aria-hidden="true" fill="var(--os-paper)" stroke="currentColor"
+            strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+            {name === "oat milk" && (
+                <g transform="rotate(-9 40 40)">
+                    <path d="M25 5h31v8l9 13v47H15V26l10-13z" />
+                    <path d="M15 26h31l10-13 9 13v47H46V26" fill="var(--bg)" />
+                    <path d="M25 13h31M15 26h31M25 9h31" />
+                    <path d="M27 64l9-29" />
+                    <path d="M30 54q-10-2-8-12 9 4 8 12M31 58q3-10 10-10 0 9-10 10M33 44q-3-7 5-12 2 9-5 12" fill="currentColor" stroke="none" />
+                    <path d="M52 62h7m-7 5h7" />
+                </g>
+            )}
+            {name === "lemons" && (
+                <>
+                    <path d="M15 41Q5 16 24 11q12-4 22 12Q18 19 15 41Z" fill="currentColor" />
+                    <path d="M13 51C9 32 29 17 51 24Q67 17 66 34C77 57 50 76 29 68Q11 75 13 51Z" fill="var(--amber)" />
+                    <path d="M23 45q3-9 12-11m-12 19h.5" stroke="var(--os-paper)" />
+                </>
+            )}
+            {name === "coffee" && (
+                <g transform="rotate(8 40 40)">
+                    <path d="M18 7h44v9l6 54H12l6-54zM18 16h44" />
+                    <path d="M15 30h50l2 28H13z" fill="currentColor" />
+                    <ellipse cx="40" cy="44" rx="8" ry="12" transform="rotate(38 40 44)" />
+                    <path d="M47 34c-12 1-3 17-14 20" fill="none" />
+                </g>
+            )}
+            {name === "pears" && (
+                <>
+                    <path d="M39 21Q34 10 43 4M42 17Q48 2 63 8 57 21 42 17" fill="currentColor" />
+                    <path d="M40 20C22 20 30 33 17 45C0 77 76 86 65 49C61 37 53 38 53 30Q51 20 40 20Z" fill="var(--bg)" />
+                    <path d="M25 49q-6 10 4 14" stroke="var(--os-paper)" />
+                </>
+            )}
+        </svg>
     );
 }
 
-const DOORS: Array<{ door: Door; label: string; wire: string }> = [
-    { door: "agent", label: "an agent", wire: "mcp · POST /mcp" },
-    { door: "cli", label: "a terminal", wire: "cli · GET /cli/groceries.mjs" },
-    { door: "curl", label: "a script", wire: "http · POST /api/actions/item.add" },
-];
-
-/** the newest entry of a scrolling log, brought into view inside it, never the page */
-function toFoot(node: HTMLElement | null) {
-    if (node) node.scrollTop = node.scrollHeight;
+function DoorMark({ door }: { door: Door }) {
+    return (
+        <svg viewBox="0 0 36 32" aria-hidden="true" stroke="currentColor" strokeWidth="2.7" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            {door === "page" && <path d="M4 5h28v22H4zM4 12h28M9 8.5h.2M14 8.5h.2" />}
+            {door === "chatgpt" && <path d="M12 24Q3 23 3 14Q3 4 17 4t15 10q0 10-12 10l-9 5zM11 14h.3m6.6 0h.3m6.6 0h.3" />}
+            {door === "terminal" && <path d="m6 7 9 9-9 9m11 0h13" />}
+            {door === "api" && <path d="M13 4c-9 0 0 12-9 12 9 0 0 12 9 12M23 4c9 0 0 12 9 12-9 0 0 12-9 12" />}
+        </svg>
+    );
 }
 
 export default function OnesetMini() {
-    // the one list every door writes to; each door's log and what it adds next are read off it
-    const [items, setItems] = useState<Item[]>(SEED);
-    const [draft, setDraft] = useState("");
-    const root = useRef<HTMLDivElement>(null);
+    const rack = useRef<HTMLDivElement>(null);
+    const [list, setList] = useState<Entry[]>(seed);
+    const [target, setTarget] = useState(1.5);
+    const [drag, setDrag] = useState<number | null>(null);
+    const [fall, setFall] = useState<Door | null>(null);
+    const { position, door } = aim(drag ?? target);
+    const count = list[0].id;
+    const total = seed.length + count;
+    const grocery = nextItem(count);
 
-    const heard = items[items.length - 1];
-    const through = (door: Door) => items.filter((item) => item.who === door);
-    const nextFor = (door: Door) => NEXT[door][through(door).length - 1];
+    function drop(through: Door) {
+        if (fall) return;
+        setTarget(doors.indexOf(through) + 0.5);
+        if (reducedMotion()) setList((items) => addItem(items, through));
+        else setFall(through);
+    }
 
-    // whatever just landed scrolls into view inside its own box
     useEffect(() => {
-        root.current?.querySelectorAll<HTMLElement>(".os-list, .os-term").forEach(toFoot);
-    }, [items]);
+        if (!fall) return;
+        const timer = window.setTimeout(() => {
+            setList((items) => addItem(items, fall));
+            setFall(null);
+        }, 490);
+        return () => window.clearTimeout(timer);
+    }, [fall]);
 
-    // the one action: every door ends up here, and the stream tells the page which one.
-    // it reads the list it is handed, not the last render's, so two quick presses add two
-    // different things with two ids, the way a server would mint them
-    const itemAdd = (who: Who, pick: (all: Item[]) => string | undefined) =>
-        setItems((all) => {
-            const name = pick(all);
-            return name ? [...all, { id: all[all.length - 1].id + 1, name, who }] : all;
-        });
+    function over(dx: number) {
+        return aim(target + (dx / rack.current!.clientWidth) * doors.length);
+    }
 
-    const knock = (door: Door) =>
-        itemAdd(door, (all) => NEXT[door][all.filter((item) => item.who === door).length - 1]);
-
-    const onSubmit = (event: FormEvent) => {
-        event.preventDefault();
-        const name = draft.trim().toLowerCase().slice(0, 32);
-        if (!name) return;
-        itemAdd("you", () => name);
-        setDraft("");
-    };
-
-    const reset = () => {
-        setItems(SEED);
-        setDraft("");
-    };
-
-    const touched = items.length !== SEED.length;
+    const slide = useSlide((_: Door, dx) => setDrag(over(dx).position), (_, dx) => {
+        setDrag(null);
+        if (dx !== null) drop(over(dx).door);
+    });
 
     return (
-        <div className="os-mini" ref={root}>
-            <p className="os-def">
-                <span className="os-dim">written once:</span> defineAction({"{"} name: "item.add", input:{" "}
-                z.object({"{"} name: z.string() {"}"}), run {"}"})
-            </p>
-
-            <section className="os-page" aria-label="the app's own page">
-                <p className="os-head">
-                    <span>the page</span>
-                    <span className="os-wire">/actions.js</span>
-                </p>
-                <div className="os-app">
-                    <p className="os-app-name">groceries</p>
-                    <form className="os-add" onSubmit={onSubmit}>
-                        <input
-                            value={draft}
-                            onChange={(e) => setDraft(e.target.value)}
-                            placeholder="add something"
-                            aria-label="add something to the list"
-                            maxLength={32}
-                        />
-                        <button type="submit" disabled={!draft.trim()}>
-                            add
+        <div className="os-mini">
+            <div className="os-machine" ref={rack} data-drag={drag !== null} data-fall={!!fall} data-played={!!count}>
+                {!count && <span className="os-hint" aria-hidden={!!fall || drag !== null || target !== 1.5}>slide to add</span>}
+                <button
+                    className="os-pick"
+                    data-door={door}
+                    type="button"
+                    style={{ "--lane": position - 0.5 } as CSSProperties}
+                    aria-disabled={!!fall}
+                    aria-label={`add ${grocery} via ${door}. use left and right to pick a door.`}
+                    {...(!fall && slide(door, () => drop(door)))}
+                    onKeyDown={(e) => {
+                        if (fall || drag !== null || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+                        e.preventDefault();
+                        setTarget(aim(target + (e.key === "ArrowRight" ? 1 : -1)).position);
+                    }}
+                >
+                    <span className="os-load" key={count}>
+                        <Food name={grocery} />
+                        {grocery}
+                    </span>
+                </button>
+                <div className="os-doors">
+                    {doors.map((name) => (
+                        <button
+                            key={name}
+                            type="button"
+                            className="os-door"
+                            data-open={door === name}
+                            aria-label={`add ${grocery} via ${name}`}
+                            aria-disabled={!!fall}
+                            onClick={() => drop(name)}
+                        >
+                            <span><DoorMark door={name} /></span>
+                            {name}
                         </button>
-                    </form>
-                    <ul className="os-list">
-                        {items.map((item) => (
-                            <li key={item.id} className={item.id > SEED.length ? "is-new" : undefined}>
-                                <span>{item.name}</span>
-                                <small className={`os-who os-who--${item.who}`}>{item.who}</small>
+                    ))}
+                </div>
+                <div className="os-paper">
+                    <div className="os-title">shopping list <span>{total}</span></div>
+                    <ol key={count}>
+                        {list.map((item) => (
+                            <li key={item.id}>
+                                <Food name={item.name} />
+                                {item.name}
+                                <span>via {item.door}</span>
                             </li>
                         ))}
-                    </ul>
+                    </ol>
                 </div>
-            </section>
-
-            <section className="os-doors" aria-label="the same action through the other doors">
-                {DOORS.map(({ door, label, wire }) => {
-                    const name = nextFor(door);
-                    return (
-                        <div className="os-door" key={door} data-door={door}>
-                            <p className="os-head">
-                                <span>{label}</span>
-                                <span className="os-wire">{wire}</span>
-                            </p>
-                            {/* every call made through this door; narrow layouts show the last one */}
-                            <div className="os-term">
-                                {through(door).map((item) => (
-                                    <Call key={item.id} door={door} item={item} />
-                                ))}
-                            </div>
-                            <button type="button" className="os-knock" onClick={() => knock(door)} disabled={!name}>
-                                {name ? `add ${name}` : "nothing left to add"}
-                            </button>
-                        </div>
-                    );
-                })}
-            </section>
-
-            <div className="os-stream">
-                <p className="os-head">
-                    <span>the change stream</span>
-                    <span className="os-wire">GET /api/actions/stream</span>
-                </p>
-                <p className="os-event" aria-live="polite" key={heard.id}>
-                    <span className="os-dim">change</span> {json({ action: "item.add", door: WIRE[heard.who] })}
-                    <span className="os-note">
-                        {" "}
-                        · {heard.name}, from {heard.who === "you" ? "you on the page" : DOORS.find((d) => d.door === heard.who)?.label}
-                    </span>
-                </p>
-                {/* always in the row, so it showing up moves nothing; out of reach until there is something to undo */}
-                <button
-                    type="button"
-                    className="os-reset"
-                    onClick={reset}
-                    data-on={touched}
-                    tabIndex={touched ? 0 : -1}
-                    aria-hidden={!touched}
-                >
-                    start over
-                </button>
             </div>
+            <span className="visually-hidden" role="status">
+                {count > 0 && `${list[0].name} added via ${list[0].door}. ${total} on the list.`}
+            </span>
         </div>
     );
 }
