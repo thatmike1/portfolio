@@ -6,7 +6,7 @@ import { asFilm, asRoom, asTile, FOR_SALE, HIRE_ALSO, HIRE_PICKS, PROJECTS, SHEL
 import type { Project } from "./showcase";
 
 const SHOWN = PROJECTS.filter((p) => p.shown);
-const TILE_SIZES = ["wide", "full", "half", "phones", "film", "buzz"];
+const TILE_SIZES = ["tile", "phones", "film", "buzz"];
 
 /** every piece of copy a project carries, links' labels included, minus urls and images */
 function copyOf(value: unknown): string[] {

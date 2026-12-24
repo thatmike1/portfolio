@@ -95,7 +95,7 @@ export function ShowcaseImage({
                 <figcaption>
                     {stamp ? <span className="shot-stamp">{stamp}</span> : null}
                     {stamp && shot.caption ? " " : null}
-                    {shot.caption}
+                    {shot.caption ? <span className="shot-says">{shot.caption}</span> : null}
                 </figcaption>
             ) : null}
         </figure>

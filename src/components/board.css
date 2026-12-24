@@ -213,7 +213,7 @@
   grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
   column-gap: var(--gap);
   align-items: end;
-  padding: calc(44px + clamp(40px, 5.6vh, 88px)) var(--edge) calc(88px + clamp(20px, 2.6vh, 40px));
+  padding: calc(44px + clamp(28px, 4vh, 60px)) var(--edge) calc(88px + clamp(10px, 1.6vh, 24px));
 }
 
 .shelf-head .board-label {
@@ -226,7 +226,7 @@
 }
 
 .shelf-lede {
-  font-size: clamp(2.1rem, 4.3vw, 7rem);
+  font-size: clamp(2rem, 3.2vw, 5.2rem);
   font-weight: 740;
   line-height: 1.02;
   letter-spacing: -0.048em;
@@ -240,8 +240,8 @@
 
 /* the longest of them, a size down so it's still one breath */
 #different-itches .shelf-lede {
-  font-size: clamp(1.9rem, 3.5vw, 5.8rem);
-  max-width: 33ch;
+  font-size: clamp(1.8rem, 2.8vw, 4.6rem);
+  max-width: 38ch;
 }
 
 .shelf-sub {
@@ -258,7 +258,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(10px, 1vw, 24px);
-  margin: clamp(28px, 4.4vh, 56px) 0 0;
+  margin: clamp(22px, 3.2vh, 44px) 0 0;
   padding: 0;
 }
 
@@ -268,8 +268,8 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: 0.3rem;
-  min-height: clamp(8.5rem, 9.4vw, 13rem);
-  padding: 1.1rem 1.3rem 1.2rem;
+  min-height: clamp(7rem, 7vw, 9.4rem);
+  padding: 2.5rem 1.3rem 1.1rem;
   border-radius: clamp(22px, 1.9vw, 44px);
   background: radial-gradient(circle at 50% 1.5rem, transparent 0.5rem, var(--tile-field) 0.54rem);
   color: var(--ink);
@@ -377,7 +377,26 @@
 .tile-more { grid-area: more; }
 
 .tile-more {
-  display: none;
+  position: relative;
+  z-index: 1;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  font: 650 0.95rem/1.2 var(--font-sans);
+  color: var(--ink);
+  background: color-mix(in oklch, var(--ink) 12%, var(--bg));
+  cursor: pointer;
+}
+
+.tile-more:active {
+  transform: scale(0.97);
+}
+
+.tile-more:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .tile-name {
@@ -1005,14 +1024,14 @@
 }
 
 .signoff-hi h2 {
-  font-size: clamp(5rem, 19vw, 34rem);
+  font-size: clamp(5rem, 14vw, 25rem);
   line-height: 0.8;
   letter-spacing: -0.075em;
   color: #ffd84d;
 }
 
 .signoff-lede {
-  margin-top: clamp(2.6rem, 5vw, 8.4rem);
+  margin-top: clamp(2.2rem, 3.4vw, 5.6rem);
   max-width: 30ch;
   font-size: clamp(1.2rem, 1.7vw, 2.4rem);
   line-height: 1.3;
@@ -1201,28 +1220,7 @@
   }
 
   .tile-more {
-    display: block;
-    position: relative;
-    z-index: 1;
-    justify-self: start;
-    min-height: 44px;
     margin-top: 0.5rem;
-    padding: 0.55rem 1.1rem;
-    border: 0;
-    border-radius: 999px;
-    font: 650 0.95rem/1.2 var(--font-sans);
-    color: var(--ink);
-    background: color-mix(in oklch, var(--ink) 12%, var(--bg));
-    cursor: pointer;
-  }
-
-  .tile-more:active {
-    transform: scale(0.97);
-  }
-
-  .tile-more:focus-visible {
-    outline: 3px solid var(--ink);
-    outline-offset: 3px;
   }
 
   .tile[data-open] .tile-more {
@@ -1328,193 +1326,178 @@
 /* a laptop and up                                                     */
 /* ------------------------------------------------------------------ */
 
+/* two or three projects to a row, and each block lays itself out by its own width: the
+   cell it stands in is what's measured, never the window. narrow is a third of the
+   screen, wide is two thirds of it on a big one */
 @media (min-width: 900px) {
-  /* the line runs big across the left with the story hung at its foot on the right;
-     under them the picture takes two thirds and what you can do with it stands beside
-     it, with the small print under that. every other one is mirrored */
-  :is(.tile--wide, .tile--full) {
-    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-    grid-template-areas:
-      'head detail'
-      'shot toy'
-      'shot meta'
-      'shot fact'
-      'shot spec';
-    grid-template-rows: auto auto auto auto 1fr;
+  .board-row[data-count] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  :is(.tile--wide, .tile--full) .tile-detail {
+  .board-cell:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .board-cell {
+    container: block / inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .board .tile {
+    --edge: clamp(24px, 2.4vw, 60px);
+    --gap: clamp(18px, 1.7vw, 42px);
+    --top: clamp(20px, 2.6vh, 40px);
+  }
+
+  /* the first block of a row stands on the page's own edge */
+  .board-cell:first-child > .tile {
+    padding-left: clamp(24px, 3.4vw, 84px);
+  }
+
+  .tile-line {
+    margin-top: 0.7rem;
+    font-size: clamp(1.7rem, 2.15vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.044em;
+    max-width: 26ch;
+  }
+
+  .tile-detail {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .tile-fact > p,
+  .tile-use {
+    font-size: 0.94rem;
+  }
+
+  .tile .mini-caption,
+  .tile .shot figcaption {
+    font-size: 0.84rem;
+  }
+
+  .tile :is(.tile-detail, .tile-meta, .tile-fact, .tile-spec, .tile-progress, .tile-shot, .tile-play) {
+    margin-top: 1.15rem;
+  }
+
+  /* narrow: the look across the block, the words under it */
+  .tile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'shot' 'detail' 'meta' 'fact' 'spec' 'more' 'rest';
+    grid-template-rows: auto auto auto auto auto auto 1fr;
+  }
+
+  .tile-more {
     align-self: end;
+    margin-top: 1.1rem;
   }
 
-  :is(.tile--wide, .tile--full) :is(.tile-shot, .tile-play) {
-    margin-top: clamp(28px, 4.4vh, 64px);
-  }
-
-  .tile :is(.tile-meta, .tile-fact) {
-    margin-top: 1.6rem;
-  }
-
-  .tile-spec {
-    margin-top: 1rem;
-  }
-
-  /* nothing to play with beside it: the story stands next to the picture instead */
-  .tile--plain {
+  /* something to play with is the look, and the picture stands small beside the words */
+  .tile--toy {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
     grid-template-areas:
       'head head'
-      'shot detail'
-      'shot meta'
-      'shot fact'
-      'shot spec';
-  }
-
-  .tile--plain .tile-line {
-    max-width: 32ch;
-  }
-
-  .tile--plain .tile-detail {
-    align-self: start;
-    margin-top: clamp(28px, 4.4vh, 64px);
-  }
-
-  /* then and now sit under the picture they are about */
-  .tile--progress {
-    grid-template-areas:
-      'head detail'
-      'shot toy'
-      'shot meta'
-      'progress fact'
-      'progress spec';
-    grid-template-rows: auto auto 1fr auto auto;
-  }
-
-  /* mirrored: the picture on the right */
-  :is(#oneset, #t3-code) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
-  }
-
-  #t3-code {
-    grid-template-areas:
-      'head head'
-      'detail shot'
-      'meta shot'
-      'fact shot'
-      'spec shot';
-  }
-
-  /* oneset's setup sheet is nearly square and its four doors want the width */
-  #oneset {
-    grid-template-areas:
-      'head head'
-      'shot detail'
-      'shot meta'
-      'shot fact'
-      'shot spec'
-      'toy toy';
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-    grid-template-rows: auto auto auto auto 1fr auto;
-  }
-
-  #oneset .tile-detail {
-    align-self: start;
-    margin-top: clamp(28px, 4.4vh, 64px);
-  }
-
-  /* a half: the line, the screen across the tile, its window, then the words beside the notes */
-  .tile--half {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    grid-template-areas:
-      'head head'
-      'shot shot'
       'toy toy'
-      'detail meta'
-      'detail fact'
-      'detail spec';
-    grid-template-rows: auto auto auto auto auto 1fr;
+      'shot detail'
+      'shot meta'
+      'fact fact'
+      'progress progress'
+      'spec spec'
+      'more more';
+    grid-template-rows: auto auto auto auto auto auto auto 1fr;
   }
 
-  .tile--half .tile-shot {
-    margin-block: clamp(22px, 3.2vh, 44px) 1.6rem;
+  .tile--buzz {
+    grid-template-areas: 'head' 'toy' 'detail' 'fact' 'meta' 'spec' 'more';
+    grid-template-rows: auto auto auto auto auto auto 1fr;
   }
 
-  .tile--half .tile-play {
-    margin-bottom: 1.6rem;
-  }
-
-  .tile--half .tile-meta {
-    margin-top: 0;
-  }
-
-  /* nákup: the line, then the evening on three phones beside the list to play with */
   .tile--nakup {
-    grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
-    grid-template-areas:
-      'head toy'
-      'phones toy'
-      'detail toy'
-      'meta toy'
-      'spec toy';
-    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'phones' 'detail' 'toy' 'meta' 'spec' 'more';
   }
 
   .tile--nakup .tile-phones {
-    margin-block: clamp(24px, 3.6vh, 48px) 1.6rem;
+    margin-top: 1.2rem;
+    grid-template-columns: repeat(3, minmax(0, 170px));
+  }
+
+  /* two phones, both a size down from the real thing */
+  .tile--buzz .bz {
+    height: 33rem;
+  }
+
+  .tile--nakup .nk-list {
+    max-height: 15rem;
+  }
+
+  /* a live window with no picture of its own runs the width of the block */
+  .tile--window .tile-shot {
+    margin-top: 1.3rem;
+  }
+
+  /* a picture this small says it's a picture and when; the rest of its caption is in the viewer */
+  .tile--toy .shot-says,
+  .tile--nakup .tile-phone :is(figcaption, .shot-hint) {
+    display: none;
+  }
+
+  .tile--toy .tile-shot .shot-hint {
+    right: 0.4rem;
+    bottom: 0.4rem;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.72rem;
+  }
+
+  /* folded: what it is, its look, one fact and the way in. the rest of the story and
+     the small print are a press away, in place */
+  .tile:not([data-open], .tile--list) :is(.tile-rest, .tile-spec, .tile-progress),
+  .tile[data-open] .more-toy,
+  .more-toy {
+    display: none;
+  }
+
+  .tile--progress .progress-pair {
+    max-width: 34rem;
   }
 
   /* a film: the line as big as it goes, the song under it, the film down the right side */
-  .tile--film {
+  .board .tile--film {
+    --edge: clamp(24px, 3.4vw, 84px);
+    --gap: clamp(22px, 2.6vw, 64px);
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
     grid-template-areas:
       'head head shot'
       'song song shot'
       'detail meta shot'
       'detail fact shot'
-      'detail spec shot';
+      'more spec shot';
     grid-template-rows: auto 1fr auto auto auto;
+  }
+
+  .tile--film .tile-line {
+    font-size: clamp(2.6rem, 5.2vw, 8.4rem);
   }
 
   .tile--film .tile-song {
     align-self: center;
-    padding-block: 1.6rem;
+    padding-block: 1.2rem;
+    max-width: 62rem;
   }
 
-  .tile--film .tile-meta {
+  .tile--film :is(.tile-meta, .tile-detail) {
     margin-top: 0;
   }
 
   .tile--film .tile-shot {
-    width: clamp(290px, min(29vw, 46svh), 640px);
-  }
-
-  .tile--buzz {
-    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-    grid-template-areas:
-      'head toy'
-      'detail toy'
-      'meta toy'
-      'fact toy'
-      'spec toy';
-    grid-template-rows: auto auto auto auto 1fr;
-  }
-
-  .tile--buzz .tile-line {
-    font-size: clamp(2.4rem, 5.4vw, 8.6rem);
-    line-height: 1.04;
-    letter-spacing: -0.055em;
-    max-width: 12ch;
-  }
-
-  .tile--buzz .tile-detail {
-    margin-top: clamp(28px, 4.4vh, 64px);
-  }
-
-  .tile--progress .progress-pair {
-    max-width: 46rem;
+    margin-top: 0;
+    width: clamp(240px, min(20vw, 35svh), 460px);
   }
 
   .room-list {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
 
   .signoff {
@@ -1531,36 +1514,106 @@
   }
 }
 
+/* half of a laptop, two thirds of one, or half of a big screen: two columns */
+@container block (min-width: 43rem) {
+  .tile {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-areas:
+      'head head'
+      'shot detail'
+      'shot meta'
+      'fact spec'
+      'fact more';
+    grid-template-rows: auto auto 1fr auto auto;
+  }
+
+  .tile--window {
+    grid-template-areas:
+      'head head'
+      'shot shot'
+      'detail meta'
+      'fact spec'
+      'more more';
+    grid-template-rows: auto auto auto auto 1fr;
+  }
+
+  .tile--buzz {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    grid-template-areas:
+      'head toy'
+      'detail toy'
+      'meta toy'
+      'fact toy'
+      'spec toy'
+      'more toy';
+    grid-template-rows: auto auto auto auto auto 1fr;
+  }
+
+  .tile--buzz .tile-play {
+    margin-top: 0;
+  }
+
+  .tile--toy {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas:
+      'head head'
+      'toy shot'
+      'toy detail'
+      'toy meta'
+      'toy fact'
+      'progress progress'
+      'spec more';
+    grid-template-rows: auto auto auto auto 1fr auto auto;
+  }
+
+  .tile-line {
+    font-size: clamp(1.8rem, 2.45vw, 3.9rem);
+    max-width: 30ch;
+  }
+
+  .tile--nakup {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+    grid-template-areas:
+      'head toy'
+      'phones toy'
+      'detail toy'
+      'meta toy'
+      'spec toy'
+      'more toy';
+    grid-template-rows: auto auto auto auto auto 1fr;
+  }
+
+  .tile--nakup .tile-play {
+    margin-top: 0;
+  }
+}
+
+/* two thirds of a big screen: the toy, the picture and the words side by side */
+@container block (min-width: 70rem) {
+  .tile--toy {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.95fr);
+    grid-template-areas:
+      'head head head'
+      'toy shot detail'
+      'toy shot meta'
+      'toy shot fact'
+      'toy progress spec'
+      'toy progress more';
+    grid-template-rows: auto auto auto auto auto 1fr;
+  }
+}
+
 @media (min-width: 1200px) {
   .price-list {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
-  .board-row--two {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .board-row[data-count] {
+    grid-template-columns: var(--cols);
   }
 
-  .board-row--two .tile-line {
-    font-size: clamp(1.9rem, 2.7vw, 4.3rem);
-  }
-
-  .tile--nakup {
-    grid-template-columns: minmax(0, 1fr) auto minmax(340px, 420px);
-    grid-template-areas:
-      'head phones toy'
-      'detail phones toy'
-      'meta phones toy'
-      'spec phones toy';
-    grid-template-rows: auto auto auto 1fr;
-  }
-
-  .tile--nakup .tile-phones {
-    grid-template-columns: repeat(3, minmax(0, clamp(150px, 11vw, 250px)));
-    margin-block: 0;
-  }
-
-  .tile--nakup .tile-detail {
-    margin-top: 1.6rem;
+  .board-cell:last-child:nth-child(odd) {
+    grid-column: auto;
   }
 }
 

@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Board, shelfRows } from "./board";
-import { PROJECTS } from "../lib/showcase";
+import { PROJECTS, SHELVES } from "../lib/showcase";
 import { FACTS } from "../lib/facts";
 import { ageOn, nextSky, rainingAfter, SkyColumn, skyBandAfter } from "./sky-report";
 import type { Sky } from "./sky-report";
@@ -24,19 +24,15 @@ const html = () => renderToString(createElement(Board));
 
 /** the ids of every row on a shelf, the way shelfRows lays them out */
 const rowIds = (shelf: string) =>
-    shelfRows(shelf as never).map((row) => {
-        switch (row.kind) {
-            case "tile":
-            case "phones":
-            case "film":
-            case "buzz":
-                return row.project.id;
-            case "halves":
-                return row.projects.map((p) => p.id).join("+");
-            case "rooms":
-                return `rooms(${[...row.rooms, ...row.archive].map((r) => r.id).join(",")})`;
-        }
-    });
+    shelfRows(shelf as never).map((row) =>
+        row
+            .map((block) =>
+                block.kind === "rooms"
+                    ? `rooms(${[...block.rooms, ...block.archive].map((r) => r.id).join(",")})`
+                    : block.project.id,
+            )
+            .join("+"),
+    );
 
 describe("the board", () => {
     it("shows every project at once, nothing behind a tab or a hidden panel", () => {
@@ -49,7 +45,7 @@ describe("the board", () => {
         }
     });
 
-    it("folds every project behind a button only a phone shows, with all of it still in the page", () => {
+    it("folds every project behind a button, with all of it still in the page", () => {
         const { container } = render(createElement(Board));
         const tiles = [...container.querySelectorAll<HTMLElement>("article.tile")];
         expect(tiles.length).toBeGreaterThan(14);
@@ -72,29 +68,32 @@ describe("the board", () => {
         }
     });
 
-    it("lays each shelf out exactly as the list says, halves in pairs and the rooms gathered", () => {
+    it("lays each shelf out exactly as the list says, side by side until a row is full", () => {
         expect(rowIds("barkestra-film")).toEqual(["barkestra"]);
-        expect(rowIds("paid")).toEqual(["nexiflow", "good-cookie+tapeline", "messscribe+apify-actors"]);
-        expect(rowIds("the-desk")).toEqual(["beadside", "oneset", "tally", "t3-code", "buzz"]);
-        expect(rowIds("the-choosers")).toEqual(["model-map", "font-tinder+diskzokej"]);
+        expect(rowIds("paid")).toEqual(["nexiflow+good-cookie", "tapeline+messscribe+apify-actors"]);
+        expect(rowIds("the-desk")).toEqual(["beadside+oneset", "tally+t3-code+buzz"]);
+        expect(rowIds("the-choosers")).toEqual(["model-map+font-tinder+diskzokej"]);
         expect(rowIds("different-itches")).toEqual([
-            "nakup",
-            "canisee+breakbeat",
-            "powder-lab",
-            "posable",
-            "rooms(ssscribe,reader,on-task,cc-bench,aw-watcher-git)",
+            "nakup+canisee",
+            "breakbeat+powder-lab",
+            "posable+rooms(ssscribe,reader,on-task,cc-bench,aw-watcher-git)",
         ]);
     });
 
-    it("gives every tile the size its entry asks for", () => {
-        const page = html();
-        const CLASS = { wide: "tile--wide", full: "tile--full", half: "tile--half", phones: "tile--nakup", film: "tile--film", buzz: "tile--buzz" };
-        // the class list may wrap onto attributes in any order; read it off the article
-        for (const project of SHOWN) {
-            const size = project.place!.size;
-            if (size === "room" || size === "archive") continue;
-            const tag = page.match(new RegExp(`<article class="([^"]+)" id="${project.id}"`));
-            expect(tag?.[1].split(" "), project.id).toContain(CLASS[size]);
+    it("fills every row, so no block stands beside a hole", () => {
+        for (const shelf of SHELVES)
+            for (const row of shelfRows(shelf.id)) expect(row.reduce((sum, block) => sum + block.span, 0), shelf.id).toBe(6);
+    });
+
+    it("shows what a project is before anything is unfolded, in whole sentences", () => {
+        const { container } = render(createElement(Board));
+        for (const tile of container.querySelectorAll<HTMLElement>("article.tile")) {
+            const all = tile.querySelector(".tile-detail")!;
+            const rest = all.querySelector(".tile-rest")?.textContent ?? "";
+            const first = all.textContent!.slice(0, all.textContent!.length - rest.length);
+            expect(first, tile.id).toMatch(/[.!?]$/);
+            expect(first.length, tile.id).toBeGreaterThanOrEqual(60);
+            expect(first.length, tile.id).toBeLessThan(260);
         }
     });
 
@@ -112,11 +111,11 @@ describe("the board", () => {
         const font = PROJECTS.find((p) => p.id === "font-tinder")!;
         const before = font.place!;
         try {
-            // first on the shelf: it leads, alone in its row of halves, and diskzokej is left alone too
+            // first on the shelf: it leads the row
             font.place = { ...before, order: 5 };
-            expect(rowIds("the-choosers")).toEqual(["font-tinder", "model-map", "diskzokej"]);
-            // made wide: it gets a row of its own
-            font.place = { ...before, size: "wide" };
+            expect(rowIds("the-choosers")).toEqual(["font-tinder+model-map+diskzokej"]);
+            // given the whole row, it stands alone and the others wrap around it
+            font.place = { ...before, span: 6 };
             expect(rowIds("the-choosers")).toEqual(["model-map", "font-tinder", "diskzokej"]);
         } finally {
             font.place = before;
