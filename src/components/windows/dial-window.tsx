@@ -1,25 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { FACTS, count, day } from "../../lib/facts";
 import { checkDial } from "./relay";
 import type { DialData } from "./relay";
+import { signal, tune } from "./dial-signal";
 import "./dial-window.css";
-
-/**
- * a window into diskzokej's dial: the real dial's lanes and stations as it stands
- * right now, drawn small, with a needle you drag or arrow along. it reads the dial
- * through the portfolio's own relay (/api/dial; the radio itself cannot be framed
- * and sends no cors headers) and shows what the radio knows about the station under
- * the needle: what it is playing, how many are listening. it makes no sound: the
- * tile's own link is the way to listen. when the relay cannot answer, it draws the
- * lanes as the facts script last counted them and says the date.
- */
 
 type Lane = { id: string; name: string; note: string; count: number };
 type Station = {
     lane: number;
     name: string | null;
-    source: string;
     listeners: number | null;
     now: { artist: string; title: string } | null;
     blurb: string;
@@ -32,7 +22,7 @@ function fromFacts(): View {
     const stations: Station[] = [];
     lanes.forEach((lane, i) => {
         for (let k = 0; k < lane.count; k++)
-            stations.push({ lane: i, name: null, source: "", listeners: null, now: null, blurb: "" });
+            stations.push({ lane: i, name: null, listeners: null, now: null, blurb: "" });
     });
     return { lanes, stations, live: false };
 }
@@ -44,14 +34,11 @@ function fromLive(data: DialData): View {
         for (const s of data.stations) {
             if (s.lane !== lane.id) continue;
             lane.count++;
-            stations.push({ lane: i, name: s.name, source: s.source, listeners: s.listeners, now: s.now, blurb: s.blurb });
+            stations.push({ lane: i, name: s.name, listeners: s.listeners, now: s.now, blurb: s.blurb });
         }
     });
     return { lanes, stations, live: true, readAt: data.readAt };
 }
-
-/** the gap between two lanes, in stations */
-const GAP = 1.6;
 
 const time = (iso: string) => {
     const d = new Date(iso);
@@ -60,10 +47,13 @@ const time = (iso: string) => {
 
 export default function DialWindow() {
     const [view, setView] = useState<View>(fromFacts);
-    const [tried, setTried] = useState(false);
     const [at, setAt] = useState(0);
-    const scale = useRef<HTMLDivElement>(null);
-    const dragging = useRef(false);
+    const [position, setPosition] = useState(0);
+    const [turning, setTurning] = useState(false);
+    const drag = useRef<{ id: number; x: number; y: number; start: number } | null>(null);
+    const touched = useRef(false);
+    const dial = useRef<HTMLDivElement>(null);
+    const trace = useRef<SVGPathElement>(null);
 
     useEffect(() => {
         const abort = new AbortController();
@@ -80,155 +70,159 @@ export default function DialWindow() {
                     next.stations.forEach((s, i) => {
                         if ((s.listeners ?? -1) > (next.stations[best].listeners ?? -1)) best = i;
                     });
-                    setAt(best);
+                    // a slow reply must not send a visitor back to the start
+                    if (!touched.current) {
+                        setAt(best);
+                        setPosition(best);
+                    } else {
+                        const last = next.stations.length - 1;
+                        setAt((n) => Math.min(n, last));
+                        setPosition((n) => Math.min(n, last));
+                    }
                 }
-                setTried(true);
             })
-            .catch(() => {
-                if (!abort.signal.aborted) setTried(true);
-            });
+            .catch(() => {}); // keep the dated lanes if the relay is down
         return () => abort.abort();
     }, []);
 
     const { lanes, stations } = view;
-    // each station's place along the scale, 0..1, with a gap between lanes
-    const places = useMemo(() => {
-        const span = stations.length + GAP * (lanes.length - 1);
-        return stations.map((s, i) => (i + 0.5 + s.lane * GAP) / span);
-    }, [lanes, stations]);
-    const laneSpans = useMemo(
-        () =>
-            lanes.map((_, li) => {
-                const own = places.filter((_, i) => stations[i].lane === li);
-                const half = 0.5 / (stations.length + GAP * (lanes.length - 1));
-                return { from: own[0] - half, to: own[own.length - 1] + half };
-            }),
-        [lanes, places, stations],
-    );
-
-    const here = stations[Math.min(at, stations.length - 1)];
+    const last = stations.length - 1;
+    const index = Math.round(position);
+    const here = stations[index];
     const lane = lanes[here.lane];
-    const inLane = stations.slice(0, at + 1).filter((s) => s.lane === here.lane).length;
+    const inLane = index - stations.findIndex((s) => s.lane === here.lane) + 1;
+    const name = here.name ?? `station ${inLane} of ${lane.count}`;
+    const now = here.now ? `${here.now.artist} · ${here.now.title}` : here.blurb;
+    const { line, staticDots } = signal(lane.name, position, 0);
+    const description = view.live ? now || "no track listed" : `${stations.length} stations in ${lanes.length} lanes`;
 
-    const nearest = (clientX: number) => {
-        const rect = scale.current?.getBoundingClientRect();
-        if (!rect) return at;
-        const u = (clientX - rect.left) / rect.width;
-        let best = 0;
-        for (let i = 1; i < places.length; i++) if (Math.abs(places[i] - u) < Math.abs(places[best] - u)) best = i;
-        return best;
-    };
+    useEffect(() => {
+        if (turning || !touched.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const path = trace.current!;
+        const start = performance.now();
+        let frame: number;
+        const tick = (time: number) => {
+            const t = Math.min(1, Math.max(0, time - start) / 1100);
+            const ring = 2.5 * Math.sin(t * 13) * (1 - t) ** 2;
+            path.setAttribute("d", signal(lane.name, position, ring).line);
+            if (t < 1) frame = requestAnimationFrame(tick);
+        };
+        const observer = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) {
+                cancelAnimationFrame(frame);
+                path.setAttribute("d", line);
+            }
+        });
+        observer.observe(dial.current!);
+        frame = requestAnimationFrame(tick);
+        return () => {
+            observer.disconnect();
+            cancelAnimationFrame(frame);
+        };
+    }, [turning, lane.name, position, line]);
 
-    const onDown = (e: PointerEvent<HTMLDivElement>) => {
-        dragging.current = true;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        setAt(nearest(e.clientX));
-    };
-    const onMove = (e: PointerEvent<HTMLDivElement>) => {
-        if (dragging.current) setAt(nearest(e.clientX));
-    };
-    const onUp = () => {
-        dragging.current = false;
-    };
-
-    const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-        const last = stations.length - 1;
-        const laneStart = (li: number) => stations.findIndex((s) => s.lane === li);
-        let next: number | null = null;
-        if (e.key === "ArrowRight" || e.key === "ArrowUp") next = Math.min(last, at + 1);
-        if (e.key === "ArrowLeft" || e.key === "ArrowDown") next = Math.max(0, at - 1);
-        if (e.key === "PageUp") next = here.lane < lanes.length - 1 ? laneStart(here.lane + 1) : last;
-        if (e.key === "PageDown") next = here.lane > 0 ? laneStart(here.lane - 1) : 0;
-        if (e.key === "Home") next = 0;
-        if (e.key === "End") next = last;
-        if (next === null) return;
-        e.preventDefault();
+    const land = (n: number) => {
+        touched.current = true;
+        drag.current = null;
+        const next = Math.min(last, Math.max(0, Math.round(n)));
         setAt(next);
+        setPosition(next);
+        setTurning(false);
     };
 
-    const valueText = here.name ? `${here.name}, ${lane.name}` : `${lane.name}, station ${inLane} of ${lane.count}`;
+    const down = (e: PointerEvent<HTMLDivElement>) => {
+        if (!e.isPrimary || e.button !== 0) return;
+        touched.current = true;
+        drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, start: at };
+        e.currentTarget.setPointerCapture(e.pointerId);
+        setTurning(true);
+    };
+    const move = (e: PointerEvent<HTMLDivElement>) => {
+        const d = drag.current;
+        if (d?.id !== e.pointerId) return;
+        const next = tune(d.start, e.clientX - d.x, stations.length);
+        setPosition(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? Math.round(next) : next);
+    };
+    const release = (e: PointerEvent<HTMLDivElement>) => {
+        const d = drag.current;
+        if (d?.id !== e.pointerId) return;
+        const dx = e.clientX - d.x;
+        if (Math.abs(e.clientY - d.y) > Math.max(8, Math.abs(dx))) return land(at);
+        const rect = e.currentTarget.getBoundingClientRect();
+        const step = e.clientX < rect.left + rect.width / 2 ? -1 : 1;
+        land(Math.abs(dx) < 5 ? at + step : tune(d.start, dx, stations.length));
+    };
+    const key = (e: KeyboardEvent<HTMLDivElement>) => {
+        const start = (i: number) => stations.findIndex((s) => s.lane === i);
+        switch (e.key) {
+            case "Home": land(0); break;
+            case "End": land(last); break;
+            case "PageUp": land(here.lane + 1 < lanes.length ? start(here.lane + 1) : last); break;
+            case "PageDown": land(start(Math.max(0, here.lane - 1))); break;
+            case "ArrowUp":
+            case "ArrowRight": land(at + 1); break;
+            case "ArrowDown":
+            case "ArrowLeft": land(at - 1); break;
+            case "Enter": land(at === last ? 0 : at + 1); break;
+            default: return;
+        }
+        e.preventDefault();
+    };
 
     return (
         <div className="dial-window">
-            <div className="dial-readout" aria-live="polite">
-                <p className="dial-lane">
-                    <span className="dial-lane-name">{lane.name}</span>
-                    <span className="dial-lane-note">{lane.note}</span>
+            <div className="dial-readout" aria-hidden="true">
+                <p className="dial-lane"><b>{lane.name}</b> · {lane.note}</p>
+                <p className="dial-station" key={name}
+                    style={{ fontSize: `clamp(1.3rem, ${Math.min(12, 164 / name.length)}cqi, 3.2rem)` }}>
+                    {name}
                 </p>
-                <p className="dial-station">{here.name ?? `station ${inLane} of ${lane.count}`}</p>
-                <p className="dial-now">
-                    {here.now ? (
-                        <>
-                            <span className="dial-label">on now</span> {here.now.artist}, “{here.now.title}”
-                        </>
-                    ) : here.blurb ? (
-                        here.blurb.toLowerCase()
-                    ) : view.live ? (
-                        "the station isn't saying what it plays"
-                    ) : (
-                        "names and what's playing come with the live dial"
-                    )}
-                </p>
-                <p className="dial-meta">
-                    {here.listeners !== null ? `${count(here.listeners)} listening · ` : ""}
-                    {here.source || (view.live ? "" : `${count(stations.length)} stations in ${lanes.length} lanes`)}
-                </p>
+                <p className="dial-now">{description}</p>
             </div>
-
             <div
+                ref={dial}
                 className="dial-scale"
-                ref={scale}
                 role="slider"
                 tabIndex={0}
-                aria-label="the dial, quiet on the left to loud on the right"
+                aria-label="tune the radio, quiet on the left to loud on the right"
                 aria-valuemin={1}
                 aria-valuemax={stations.length}
-                aria-valuenow={at + 1}
-                aria-valuetext={valueText}
-                onPointerDown={onDown}
-                onPointerMove={onMove}
-                onPointerUp={onUp}
-                onPointerCancel={onUp}
-                onKeyDown={onKey}
+                aria-valuenow={index + 1}
+                aria-valuetext={`${name}, ${lane.name}`}
+                data-turning={turning}
+                onPointerDown={down}
+                onPointerMove={move}
+                onPointerUp={release}
+                onLostPointerCapture={(e) => { if (drag.current?.id === e.pointerId) land(at); }}
+                onKeyDown={key}
             >
-                <div className="dial-ticks" aria-hidden="true">
-                    {stations.map((s, i) => (
-                        <span
-                            key={i}
-                            className={`dial-tick${s.lane % 2 ? " is-alt" : ""}${s.lane === here.lane ? " is-lane" : ""}`}
-                            style={{ left: `${(places[i] * 100).toFixed(3)}%` }}
-                        />
-                    ))}
-                </div>
-                <span
-                    className="dial-needle"
-                    aria-hidden="true"
-                    style={{ transform: `translateX(${(places[at] * 100).toFixed(3)}cqw)` }}
-                />
-                <div className="dial-lanes" aria-hidden="true">
-                    {lanes.map((l, li) => (
-                        <span
-                            key={l.id}
-                            className={`dial-lane-mark${li === here.lane ? " is-on" : ""}`}
-                            style={{
-                                left: `${(laneSpans[li].from * 100).toFixed(3)}%`,
-                                width: `${((laneSpans[li].to - laneSpans[li].from) * 100).toFixed(3)}%`,
-                            }}
-                        >
-                            <span>{l.name}</span>
-                        </span>
-                    ))}
+                <svg className="dial-signal" viewBox="0 0 640 160" preserveAspectRatio="none" aria-hidden="true">
+                    <path ref={trace} d={line} fill="none" stroke="currentColor" strokeWidth="4" vectorEffect="non-scaling-stroke" />
+                    <path d={staticDots} fill="currentColor" />
+                </svg>
+                <div className="dial-disc" aria-hidden="true">
+                    <svg viewBox="0 0 200 200" style={{ transform: `rotate(${position * 22.5}deg)` }}>
+                        <circle cx="100" cy="100" r="100" fill="var(--ink)" />
+                        {[48, 52, 59, 62, 65, 72, 76, 80, 90, 94].map((r) => (
+                            <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="var(--bg)" opacity=".37" />
+                        ))}
+                        <circle cx="100" cy="100" r="42" fill="var(--bg)" />
+                        <circle cx="100" cy="100" r="6" fill="var(--ink)" />
+                        <circle cx="100" cy="29" r="14" fill="var(--bg)" />
+                    </svg>
+                    <svg className="dial-arrows" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="3.5">
+                        <path d="M80 91l-9 9 9 9M120 91l9 9-9 9" />
+                    </svg>
                 </div>
             </div>
-
-            <p className="dial-status">
-                <span className="dial-dot" data-live={view.live} aria-hidden="true" />
-                {view.live
-                    ? `live from the dial, read at ${time(view.readAt)}.`
-                    : tried
-                      ? `the live dial didn't answer, so these are the lanes as i counted them on ${day(FACTS.radio.readOn)}.`
-                      : `the lanes as i counted them on ${day(FACTS.radio.readOn)}, while the live dial loads.`}
-            </p>
+            <div className="dial-status">
+                <span>{index + 1} / {stations.length}</span>
+                {here.listeners !== null && <span>{count(here.listeners)} listening</span>}
+                <span>{view.live ? `live at ${time(view.readAt)}` : `saved dial · ${day(FACTS.radio.readOn)}`}</span>
+            </div>
+            <span className="visually-hidden" aria-live="polite">
+                {turning ? "" : `${name}, ${lane.name}, ${description}`}
+            </span>
         </div>
     );
 }
