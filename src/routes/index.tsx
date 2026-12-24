@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LightboxProvider } from "../components/lightbox";
-import { Board } from "../components/board";
+import { Board, Tried } from "../components/board";
 import { RedPen } from "../components/red-pen/red-pen";
 import { DAY_JOB } from "../lib/day-job";
 
@@ -22,7 +22,10 @@ function Home() {
 
                     <footer className="signoff" id="say-hi">
                         <section className="signoff-col signoff-hi" aria-labelledby="hi-heading">
-                            <h2 id="hi-heading">say hi</h2>
+                            <h2 id="hi-heading">
+                                <Tried over="say hi" ink={4} />
+                                say hi
+                            </h2>
                             <p className="signoff-lede">
                                 no contact form, i'm one guy. email me or poke around the github.
                             </p>
