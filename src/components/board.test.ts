@@ -201,7 +201,7 @@ describe("the board", () => {
     it("leaves the toys out of the server render, so they cost nothing until someone gets near", () => {
         const page = html();
         expect(page).toContain("mini-wait");
-        expect(page).not.toContain("tally-chart");
+        expect(page).not.toContain("tally-track");
         expect(page).not.toContain("bs-composer");
         expect(page).not.toContain("nk-sheet");
     });
@@ -280,17 +280,20 @@ describe("nákup's quantity parser", () => {
 });
 
 describe("tally miniature", () => {
-    it("scrubs the block by keyboard and comes back to now on escape", () => {
-        render(createElement(TallyMini));
-        const chart = screen.getByRole("slider");
-        expect(chart.getAttribute("aria-valuenow")).toBe("59");
-        fireEvent.keyDown(chart, { key: "Home" });
-        expect(chart.getAttribute("aria-valuenow")).toBe("0");
-        fireEvent.keyDown(chart, { key: "ArrowRight" });
-        fireEvent.keyDown(chart, { key: "ArrowRight" });
-        expect(chart.getAttribute("aria-valuetext")).toMatch(/^09:10: 1%/);
-        fireEvent.keyDown(chart, { key: "Escape" });
-        expect(chart.getAttribute("aria-valuenow")).toBe("59");
+    it("splits the meter by session and puts it back with the keyboard", () => {
+        vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
+        vi.stubGlobal("matchMedia", () => ({ matches: true }));
+        try {
+            render(createElement(TallyMini));
+            const track = screen.getByRole("slider");
+            expect(track.getAttribute("aria-valuetext")).toContain("59%");
+            fireEvent.keyDown(track, { key: "ArrowRight" });
+            expect(track.getAttribute("aria-valuetext")).toBe("cart 50%, settings 27%, map 20%, notes 3%");
+            fireEvent.keyDown(track, { key: "Enter" });
+            expect(track.getAttribute("aria-valuenow")).toBe("0");
+        } finally {
+            vi.unstubAllGlobals();
+        }
     });
 });
 
