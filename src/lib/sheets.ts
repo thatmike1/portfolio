@@ -31,5 +31,12 @@ export function buried(sheets: ReadonlyArray<Sheet>, scroll: number, slack = 0):
     });
 }
 
+/**
+ * where to scroll so something `down` px into a sheet can be seen: a third of the way
+ * down the screen, or further down it if that would have the next sheet come over it
+ */
+export const seenAt = (sheet: Sheet, down: number, view: number) =>
+    Math.min(sheet.top + down - view * 0.35, sheet.top - pinAt(sheet, view));
+
 /** where to scroll so a sheet is seen from its string down */
 export const seenFrom = (sheet: Sheet) => sheet.top + sheet.string - 24;

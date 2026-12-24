@@ -193,6 +193,8 @@
 }
 
 .board-count {
+  min-width: 0;
+  text-align: right;
   font-size: 0.9rem;
   font-weight: 500;
 }
@@ -206,6 +208,12 @@
 .signoff {
   /* a jump lands with the string in view, not cut in half by the top of the window */
   scroll-margin-top: -20px;
+}
+
+/* the first block hangs 88px out of the top of these two, and it's what a jump is for */
+.board,
+.shelf:has(> .board-row:first-child) {
+  scroll-margin-top: 68px;
 }
 
 .shelf-head {

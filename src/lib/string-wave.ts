@@ -100,14 +100,12 @@ export function createSway(): Sway {
     };
 }
 
-const STEPS = 48;
-
-/** the string as an svg path in a box `width` wide whose rest line is at `mid`. at rest it is one straight line */
-export function stringPath(width: number, mid: number, y: ((x: number) => number) | null): string {
+/** the string as an svg path in a box `width` wide whose rest line is at `mid`, in `steps` straight pieces. at rest it is one */
+export function stringPath(width: number, mid: number, y: ((x: number) => number) | null, steps = 48): string {
     if (!y) return `M0 ${mid}H${width}`;
     let d = "";
-    for (let i = 0; i <= STEPS; i++) {
-        const x = (width * i) / STEPS;
+    for (let i = 0; i <= steps; i++) {
+        const x = (width * i) / steps;
         d += `${i ? "L" : "M"}${x.toFixed(1)} ${(mid + y(x)).toFixed(2)}`;
     }
     return d;

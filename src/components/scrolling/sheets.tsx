@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { followHashes, setWay } from "../../lib/go-to";
 import { onScrolling, readScrolling } from "../../lib/scrolling";
-import { buried, pinAt, seenFrom } from "../../lib/sheets";
+import { buried, pinAt, seenAt, seenFrom } from "../../lib/sheets";
 import type { Sheet } from "../../lib/sheets";
 import "./sheets.css";
 
@@ -47,10 +47,14 @@ function runSheets(field: HTMLElement): () => void {
     });
     // a keyboard going back up the page lands in a sheet that is under others
     const onFocus = (event: FocusEvent) => {
-        const i = sheetOf(event.target as Element);
+        const target = event.target as Element;
+        const i = sheetOf(target);
         const next = sheets[i + 1];
-        if (i < 0 || !next || next.top - window.scrollY > window.innerHeight * 0.5) return;
-        window.scrollTo({ top: seenFrom(sheets[i]), behavior: "instant" });
+        if (i < 0 || !next) return;
+        const box = target.getBoundingClientRect();
+        if (box.bottom < next.top + next.string - window.scrollY - 8) return;
+        const down = box.top - nodes[i].getBoundingClientRect().top;
+        window.scrollTo({ top: seenAt(sheets[i], down, window.innerHeight), behavior: "instant" });
     };
 
     const sizes = new ResizeObserver(measure);

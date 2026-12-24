@@ -7,6 +7,9 @@ import "./string-edge.css";
 /** half the drawing's height; the rest line runs through the middle. string-edge.css holds the same number */
 export const MID = 44;
 
+/** the points along a string that say whether it has moved enough to draw again */
+const PEEK = [0.13, 0.31, 0.5, 0.72, 0.89];
+
 type Live = {
     /** the string's box on screen right now */
     rect: () => DOMRect;
@@ -25,6 +28,9 @@ const live = new Set<Live>();
 let lastY: number | null = null;
 let lastX = -1;
 let lastTop = 0;
+let lastScroll = 0;
+/** px a millisecond */
+const FLUNG = 2.6;
 function onMove(event: PointerEvent) {
     lastX = event.clientX;
     if (event.pointerType === "touch") return;
@@ -59,12 +65,17 @@ function join(string: Live) {
 function onScroll() {
     lastY = null;
     const dy = window.scrollY - lastTop;
+    const now = performance.now();
+    const pace = Math.abs(dy) / Math.max(8, now - lastScroll);
     lastTop = window.scrollY;
+    lastScroll = now;
     // further than a screen in one go is a jump to somewhere else, not a scroll
     const far = Math.abs(dy) > window.innerHeight;
     for (const string of live) {
         string.let();
-        if (!far) string.drag(dy, lastX);
+        // nobody can see a string bend in a page flung past this fast, and nine of them
+        // redrawn every frame cost a big screen one frame in seven. they swing as it slows
+        if (!far && pace < FLUNG) string.drag(dy, lastX);
     }
 }
 function part(string: Live) {
@@ -98,6 +109,8 @@ export function StringEdge({ pluck }: { pluck?: number }) {
         let held: Held | null = null;
         let struck = -Infinity;
         let frame = 0;
+        /** where a loose string was last drawn, at a few points along it */
+        let drawn: number[] | null = null;
 
         const draw = () => {
             frame = 0;
@@ -112,9 +125,16 @@ export function StringEdge({ pluck }: { pluck?: number }) {
                 const y = (ringing ? wave.at(x, t, width) : 0) + (swaying ? sway.at(x, width) : 0);
                 return Math.max(-REACH, Math.min(REACH, y));
             };
-            const d = stringPath(width, MID, pull ? (x) => heldAt(pull, x, width) : ringing || swaying ? loose : null);
-            line.setAttribute("d", d);
-            ground.setAttribute("d", `${d}V${MID * 2 + 1}H0Z`);
+            // nine strings can be in view on a big screen, and under a steady scroll each one
+            // just leans: one that has hardly moved since it was drawn is not drawn again
+            const seen = !pull && (ringing || swaying) ? PEEK.map((p) => loose(p * width)) : null;
+            const moved = !seen || !drawn || seen.some((y, i) => Math.abs(y - (drawn as number[])[i]) > 0.7);
+            if (moved) {
+                const d = stringPath(width, MID, pull ? (x) => heldAt(pull, x, width) : seen ? loose : null, ringing || pull ? 48 : 20);
+                line.setAttribute("d", d);
+                ground.setAttribute("d", `${d}V${MID * 2 + 1}H0Z`);
+                drawn = seen;
+            }
             if ((ringing || swaying) && live.has(me)) frame = requestAnimationFrame(draw);
         };
         const next = () => {

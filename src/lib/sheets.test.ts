@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buried, pinAt, seenFrom } from "./sheets";
+import { buried, pinAt, seenAt, seenFrom } from "./sheets";
 import type { Sheet } from "./sheets";
 
 const VIEW = 800;
@@ -27,6 +27,19 @@ describe("the pile of sheets", () => {
         expect(buried(PILE, 456)).toEqual([false, false, false, false]);
         expect(buried(PILE, 457)).toEqual([true, false, false, false]);
         expect(buried(PILE, 5000)).toEqual([true, true, true, false]);
+    });
+
+    it("brings something a keyboard landed on out from under the next sheet", () => {
+        for (const sheet of PILE.slice(0, 3)) {
+            const next = PILE[PILE.indexOf(sheet) + 1];
+            for (const down of [60, sheet.height / 2, sheet.height - 140]) {
+                const y = seenAt(sheet, down, VIEW);
+                // where it is drawn: where the page puts it, or where its sheet has stopped
+                const at = Math.max(sheet.top - y, pinAt(sheet, VIEW)) + down;
+                expect(at).toBeGreaterThanOrEqual(0);
+                expect(at + 44).toBeLessThanOrEqual(next.top + next.string - y);
+            }
+        }
     });
 
     it("goes to a sheet with its string in view", () => {

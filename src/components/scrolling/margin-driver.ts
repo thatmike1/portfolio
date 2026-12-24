@@ -68,6 +68,8 @@ export function runMargin(root: HTMLElement, still: boolean): () => void {
     let lastScroll = 0;
     let pace = 0;
     let here = -2;
+    /** a project picked in the list: it's the one being read once the page has got there, until it moves on */
+    let picked: { i: number; y: number; there: boolean } | null = null;
 
     function measure() {
         const top = window.scrollY;
@@ -89,7 +91,14 @@ export function runMargin(root: HTMLElement, still: boolean): () => void {
 
     /** where the reader is: which knots are behind, which one is now, and where that puts the pen */
     function read() {
-        const now = reading(window.scrollY + window.innerHeight * EYE, reached, end);
+        let now = reading(window.scrollY + window.innerHeight * EYE, reached, end);
+        if (picked) {
+            const near = Math.abs(window.scrollY - picked.y) < 60;
+            if (near) picked.there = true;
+            // three projects can share a row, and the page stops at the same place for all of them
+            if (near) now = { here: picked.i, on: 0 };
+            else if (picked.there) picked = null;
+        }
         goal = penAt(now, knots, height - 18);
         if (now.here === here) return;
         here = now.here;
@@ -250,6 +259,13 @@ export function runMargin(root: HTMLElement, still: boolean): () => void {
         return errand;
     }
 
+    function onPick(event: MouseEvent) {
+        const i = links.indexOf((event.target as Element).closest("a") as HTMLAnchorElement);
+        if (i < 0) return;
+        const block = document.getElementById(links[i].dataset.stop ?? "");
+        if (block) picked = { i, y: block.getBoundingClientRect().top + window.scrollY + 20, there: false };
+    }
+
     function onScroll() {
         const now = performance.now();
         const dy = window.scrollY - lastTop;
@@ -333,6 +349,7 @@ export function runMargin(root: HTMLElement, still: boolean): () => void {
     sizes.observe(field);
     sizes.observe(inner);
     window.addEventListener("scroll", onScroll, { passive: true });
+    root.addEventListener("click", onPick);
     measure();
     if (still) settle();
 
@@ -343,6 +360,7 @@ export function runMargin(root: HTMLElement, still: boolean): () => void {
         write(1);
         sizes.disconnect();
         window.removeEventListener("scroll", onScroll);
+        root.removeEventListener("click", onPick);
         cancelAnimationFrame(frame);
         for (const node of field.querySelectorAll<HTMLElement>("em[data-arrival], .tried")) {
             node.style.removeProperty("--pen-gets-there");
