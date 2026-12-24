@@ -202,7 +202,7 @@ describe("the board", () => {
         const page = html();
         expect(page).toContain("mini-wait");
         expect(page).not.toContain("tally-chart");
-        expect(page).not.toContain("bs-composer");
+        expect(page).not.toContain("bs-tracks");
         expect(page).not.toContain("nk-sheet");
     });
 
@@ -295,17 +295,15 @@ describe("tally miniature", () => {
 });
 
 describe("beadside miniature", () => {
-    it("flags the bead with your note, then lets the next session answer and clear the flag", () => {
+    it("hands a note to the next agent, then lets the visitor change the sign", () => {
         vi.useFakeTimers();
         render(createElement(BeadsideMini));
-        fireEvent.click(screen.getByRole("button", { name: /^a\. round per order/ }));
-        expect(screen.getByText("your note, still unread")).toBeTruthy();
-        act(() => {
-            vi.advanceTimersByTime(4000);
-        });
-        expect(screen.getByText(/going with a/)).toBeTruthy();
-        expect(screen.queryByText("your note, still unread")).toBeNull();
-        fireEvent.click(screen.getByRole("button", { name: "start over" }));
-        expect(screen.getByRole("button", { name: /^a\. round per order/ })).toBeTruthy();
+        for (const sign of ["teapot", "teacup"]) {
+            fireEvent.click(screen.getByRole("button", { name: new RegExp(sign) }));
+            expect(screen.getByRole("status").textContent).toContain("note sent");
+            act(() => { vi.advanceTimersByTime(600); });
+            expect(screen.getByRole("status").textContent).toContain(`read your note first and put a ${sign}`);
+            fireEvent.click(screen.getByRole("button", { name: /again/ }));
+        }
     });
 });
