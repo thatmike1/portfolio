@@ -120,7 +120,7 @@ export const SHOWCASE_IMAGES = {
         placeholder: "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAwAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JQBYdhaD1YPoAAP7uflYQ/JJJHwm7DvztWx9nza/oxwubGEiAAA==",
         color: "#561048",
     },
-    // fonts-swipe-2560x1440.png
+    // fonts.png
     fonts: {
         src: "/showcase/fonts-2560.webp",
         width: 2560,
@@ -162,8 +162,8 @@ export const SHOWCASE_IMAGES = {
         width: 2560,
         height: 1440,
         srcSet: "/showcase/models-frontier-480.webp 480w, /showcase/models-frontier-800.webp 800w, /showcase/models-frontier-1200.webp 1200w, /showcase/models-frontier-1600.webp 1600w, /showcase/models-frontier-2000.webp 2000w, /showcase/models-frontier-2560.webp 2560w",
-        placeholder: "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAABwAwCdASoYAA4APu1iqU2ppaQiMAgBMB2JaQDLLC0Lf/hXwAAA/u/lgoHNjsOrKyVCAAAA",
-        color: "#201c18",
+        placeholder: "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAABwAwCdASoYAA4APu1iqU2tJaQiMAgBoB2JaQDLLC0Lf/hXwAAA/u/jg6hV+m+bRSxTSAAA",
+        color: "#211c19",
     },
     // models.png
     models: {
@@ -171,8 +171,8 @@ export const SHOWCASE_IMAGES = {
         width: 2560,
         height: 1440,
         srcSet: "/showcase/models-480.webp 480w, /showcase/models-800.webp 800w, /showcase/models-1200.webp 1200w, /showcase/models-1600.webp 1600w, /showcase/models-2000.webp 2000w, /showcase/models-2560.webp 2560w",
-        placeholder: "data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAAAwAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JaQDGfC0Hch1QAP7vv5ibJW60H8ODEAA=",
-        color: "#201b18",
+        placeholder: "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAABQAwCdASoYAA4APu1iqU2ppaQiMAgBMB2JaQDGfC0HqKzUgAD+78EXPnqoUT3qm34AAA==",
+        color: "#201c19",
     },
     // nakup-2-she-adds-390x844-3x.png
     "nakup-adds": {
@@ -288,7 +288,7 @@ export const SHOWCASE_IMAGES = {
         width: 2560,
         height: 1440,
         srcSet: "/showcase/tapeline-480.webp 480w, /showcase/tapeline-800.webp 800w, /showcase/tapeline-1200.webp 1200w, /showcase/tapeline-1600.webp 1600w, /showcase/tapeline-2000.webp 2000w, /showcase/tapeline-2560.webp 2560w",
-        placeholder: "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JZQCw7CHUwpDz6K6q5McAAP7kPRzZmK89Ij6ZQHe/d/HVm0Q78uqDX20pCO0YLaazyJRZA9EkEcBaMQe+gAAA",
+        placeholder: "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADwAwCdASoYAA4APu1iqU2ppaQiMAgBMB2JZQCdMoADSyIiwFaMECSAAP7c9EcCLActSvaXxP+THdpQQfi7cGHdvxumkdTSP/CTFfMvVxRc1UUsXZy/ySByy8AAAA==",
         color: "#43284c",
     },
 } as const satisfies Record<string, ResponsiveImage>;
