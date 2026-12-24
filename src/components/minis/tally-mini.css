@@ -20,7 +20,8 @@
 }
 
 .tally-stage path:nth-child(3) {
-  fill: color-mix(in oklch, var(--ink) 57%, var(--bg));
+  /* a colour of its own beside the block's three; it stands on indigo in both looks */
+  fill: oklch(0.8 0.115 178);
 }
 
 .tally-stage path:last-child {

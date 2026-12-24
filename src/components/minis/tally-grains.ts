@@ -1,9 +1,9 @@
-// one square per percent of the usage, not per point of the five-hour limit
+// one square per percent of what was used, as the screenshot rounds it: 50, 27, 20 and 2, so 99
 export const sessions = [
     { name: "cart", share: 50 },
     { name: "settings", share: 27 },
     { name: "map", share: 20 },
-    { name: "notes", share: 3 },
+    { name: "notes", share: 2 },
 ];
 
 const meter = [
@@ -15,7 +15,7 @@ const meter = [
     "0000011 0000011 000110110",
     "0000011 0000011 001101001",
     "1100011 1100011 011001001",
-    "0111110 0111110 110000110",
+    "0111110 0111110 100000110",
 ];
 
 const pixels = meter.flatMap((line, y) =>
@@ -32,7 +32,7 @@ const seats = Array.from({ length: 60 }, (_, i) => {
 let next = 0;
 export const grains = sessions.flatMap(({ share }, session) =>
     seats.slice(0, share).map(({ column, row }, i) => {
-        // a stride coprime to 100 mixes all three glyphs into every pile
+        // a stride coprime to 99 mixes all three glyphs into every pile
         const start = pixels[(next++ * 37) % pixels.length];
         return {
             start,

@@ -287,7 +287,7 @@ describe("tally miniature", () => {
             const track = screen.getByRole("slider");
             expect(track.getAttribute("aria-valuetext")).toContain("59%");
             fireEvent.keyDown(track, { key: "ArrowRight" });
-            expect(track.getAttribute("aria-valuetext")).toBe("cart 50%, settings 27%, map 20%, notes 3%");
+            expect(track.getAttribute("aria-valuetext")).toBe("cart 50%, settings 27%, map 20%, notes 2%");
             fireEvent.keyDown(track, { key: "Enter" });
             expect(track.getAttribute("aria-valuenow")).toBe("0");
         } finally {

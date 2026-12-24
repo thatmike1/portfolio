@@ -27,12 +27,12 @@ export type LiveWindow = {
 export const WINDOWS: Record<"diskzokej" | "breakbeat" | "posable" | "powder-lab" | "model-map", LiveWindow> = {
     diskzokej: {
         toy: lazy(() => import("./dial-window")),
-        label: "a live window into diskzokej's dial: its lanes and stations right now, with a needle to move",
-        minHeight: "17rem",
+        label: "a live window into diskzokej's dial: a record to spin through the stations that are on right now",
+        minHeight: "23rem",
         caption: (
             <>
-                <b>try it:</b> drag the needle or use the arrow keys. it's my radio's real dial as it
-                stands right now, what's on and who's listening; it makes no sound.
+                <b>try it:</b> spin the record and see what my radio sounds like. the real dial, right
+                now, without a sound.
             </>
         ),
     },

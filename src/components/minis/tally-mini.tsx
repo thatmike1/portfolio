@@ -3,7 +3,7 @@ import type { KeyboardEvent, PointerEvent } from "react";
 import { flight, grains, sessions } from "./tally-grains";
 import "./tally-mini.css";
 
-const meter = "59% of my five-hour limit used by 11:20";
+const meter = "59% of my five-hour limit used by 11:30";
 const split = sessions.map(({ name, share }) => `${name} ${share}%`).join(", ");
 
 export default function TallyMini() {
@@ -15,6 +15,7 @@ export default function TallyMini() {
     const target = useRef(0);
 
     useEffect(() => {
+        if (typeof IntersectionObserver === "undefined") return () => cancelAnimationFrame(frame.current);
         const observer = new IntersectionObserver(([entry]) => {
             if (!entry.isIntersecting) {
                 cancelAnimationFrame(frame.current);
@@ -98,7 +99,7 @@ export default function TallyMini() {
                     {paths.map((d, i) => <path key={i} d={d} />)}
                 </svg>
                 <div className="tally-answer">
-                    <span style={{ opacity: before }}>of my five-hour limit gone by 11:20</span>
+                    <span style={{ opacity: before }}>of my five-hour limit gone by 11:30</span>
                     <div className="tally-split" style={{ opacity: after }}>
                         {sessions.map(({ name, share }) => (
                             <span key={name}><b>{share}%</b>{name}</span>

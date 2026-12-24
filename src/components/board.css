@@ -1638,7 +1638,11 @@
 }
 
 #tally .mini-stage {
-  min-height: 45.2rem;
+  min-height: 22rem;
+}
+
+#diskzokej .mini-stage {
+  min-height: 23rem;
 }
 
 #model-map .mini-stage {
@@ -1682,9 +1686,5 @@
 @media (min-width: 1840px) {
   #beadside .mini-stage {
     min-height: 31rem;
-  }
-
-  #tally .mini-stage {
-    min-height: 41.4rem;
   }
 }

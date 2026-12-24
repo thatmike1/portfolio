@@ -50,7 +50,8 @@ export default function DialWindow() {
     const [at, setAt] = useState(0);
     const [position, setPosition] = useState(0);
     const [turning, setTurning] = useState(false);
-    const drag = useRef<{ id: number; x: number; y: number; start: number } | null>(null);
+    const drag = useRef<{ id: number; x: number; y: number; start: number; last: number; when: number; pace: number } | null>(null);
+    const spinning = useRef(0);
     const touched = useRef(false);
     const dial = useRef<HTMLDivElement>(null);
     const trace = useRef<SVGPathElement>(null);
@@ -82,7 +83,10 @@ export default function DialWindow() {
                 }
             })
             .catch(() => {}); // keep the dated lanes if the relay is down
-        return () => abort.abort();
+        return () => {
+            abort.abort();
+            cancelAnimationFrame(spinning.current);
+        };
     }, []);
 
     const { lanes, stations } = view;
@@ -97,7 +101,8 @@ export default function DialWindow() {
     const description = view.live ? now || "no track listed" : `${stations.length} stations in ${lanes.length} lanes`;
 
     useEffect(() => {
-        if (turning || !touched.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (turning || !touched.current || typeof IntersectionObserver === "undefined") return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const path = trace.current!;
         const start = performance.now();
         let frame: number;
@@ -130,10 +135,28 @@ export default function DialWindow() {
         setTurning(false);
     };
 
+    /** let go while it's moving: the record has weight, so it runs on and slows down into a station */
+    const spin = (from: number, pace: number) => {
+        const to = Math.min(last, Math.max(0, Math.round(from + pace * 260)));
+        if (Math.abs(to - from) < 0.6 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return land(from);
+        drag.current = null;
+        const took = 420 + Math.min(16, Math.abs(to - from)) * 70;
+        const began = performance.now();
+        const tick = (now: number) => {
+            const t = Math.min(1, Math.max(0, now - began) / took);
+            if (t === 1) return land(to);
+            setPosition(from + (to - from) * (1 - (1 - t) ** 3));
+            spinning.current = requestAnimationFrame(tick);
+        };
+        spinning.current = requestAnimationFrame(tick);
+    };
+
     const down = (e: PointerEvent<HTMLDivElement>) => {
         if (!e.isPrimary || e.button !== 0) return;
         touched.current = true;
-        drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, start: at };
+        // a hand on a spinning record stops it where it is
+        cancelAnimationFrame(spinning.current);
+        drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, start: position, last: e.clientX, when: e.timeStamp, pace: 0 };
         e.currentTarget.setPointerCapture(e.pointerId);
         setTurning(true);
     };
@@ -141,6 +164,11 @@ export default function DialWindow() {
         const d = drag.current;
         if (d?.id !== e.pointerId) return;
         const next = tune(d.start, e.clientX - d.x, stations.length);
+        // stations a millisecond, smoothed over the last few moves
+        const passed = Math.max(1, e.timeStamp - d.when);
+        d.pace = d.pace * 0.5 + ((e.clientX - d.last) / 10 / passed) * 0.5;
+        d.last = e.clientX;
+        d.when = e.timeStamp;
         setPosition(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? Math.round(next) : next);
     };
     const release = (e: PointerEvent<HTMLDivElement>) => {
@@ -150,10 +178,13 @@ export default function DialWindow() {
         if (Math.abs(e.clientY - d.y) > Math.max(8, Math.abs(dx))) return land(at);
         const rect = e.currentTarget.getBoundingClientRect();
         const step = e.clientX < rect.left + rect.width / 2 ? -1 : 1;
-        land(Math.abs(dx) < 5 ? at + step : tune(d.start, dx, stations.length));
+        if (Math.abs(dx) < 5) return land(Math.round(d.start) + step);
+        // held still before letting go, it stays put
+        spin(tune(d.start, dx, stations.length), e.timeStamp - d.when > 80 ? 0 : d.pace);
     };
     const key = (e: KeyboardEvent<HTMLDivElement>) => {
         const start = (i: number) => stations.findIndex((s) => s.lane === i);
+        cancelAnimationFrame(spinning.current);
         switch (e.key) {
             case "Home": land(0); break;
             case "End": land(last); break;
