@@ -16,7 +16,7 @@
   box-shadow: 0 0 0 1px var(--hairline);
 }
 
-:is(:root[data-theme='dark'], [data-tone='dark']) .bs-mini:not([data-tone='light'] *) {
+:is(:root[data-theme='dark'], [data-tone='dark']) .bs-mini {
   --agent: oklch(0.78 0.1 262);
   --flag-bg: color-mix(in oklch, var(--rasp) 26%, var(--bg));
 }
@@ -164,7 +164,7 @@
   font-weight: 600;
 }
 
-:is(:root[data-theme='dark'], [data-tone='dark']) .bs-lane:not([data-tone='light'] *) {
+:is(:root[data-theme='dark'], [data-tone='dark']) .bs-lane {
   color: oklch(0.8 0.11 70);
 }
 

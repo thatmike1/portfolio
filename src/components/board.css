@@ -18,18 +18,24 @@
 /* ------------------------------------------------------------------ */
 
 /*
- * a block is its own flat colour, `field` on the project's entry, and it's the same
- * one on every ground. data-tone says whether that colour takes dark ink or light,
- * and the tokens below are the page's own (styles.css) redefined for it, so text,
- * charts, miniatures and live windows inside a block read its colours without
- * knowing they're in one. a dark variant of anything in here keys off
- * [data-tone='dark'], never the root's theme
+ * a block is its own flat colour, `field` on the project's entry: one for the bright
+ * page and a deep one for the dark page. data-tone says whether the bright one takes
+ * dark ink or light; on the dark page every block takes light. the tokens below are
+ * the page's own (styles.css) redefined for the block, so text, charts, miniatures
+ * and live windows inside it read its colours without knowing they're in one. a dark
+ * variant of anything in here keys off
+ * :is(:root[data-theme='dark'], [data-tone='dark']), the page or the block
  */
 .board [data-tone] {
+  --tile-field: var(--field);
   color: var(--ink);
   --bg: var(--tile-field);
   --mark: transparent;
   --accent: var(--rasp-deep);
+}
+
+:root[data-ground='dark'] .board [data-tone] {
+  --tile-field: var(--field-dark);
 }
 
 .board [data-tone='light'] {
@@ -49,7 +55,7 @@
   --on-pen: oklch(0.99 0.01 95);
 }
 
-.board [data-tone='dark'] {
+:is(.board [data-tone='dark'], :root[data-ground='dark'] .board [data-tone]) {
   color-scheme: dark;
   --surface: color-mix(in oklch, white 10%, var(--tile-field));
   --ink: oklch(0.985 0.012 95);
@@ -66,6 +72,19 @@
   /* the pen keeps its pink on a dark block */
   --pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 6.8C22 4.4 64 2.7 112 2.9 152 3.1 180 3.9 200 5 178 6.7 150 7 108 7.3 66 7.7 30 8.6 1 9.6Z' fill='oklch(0.74 0.19 357)'/%3E%3C/svg%3E");
   --on-pen: oklch(0.2 0.06 357);
+}
+
+/* on the dark page a block's line is written in the project's own bright colour, so it is
+   the same project with the lights off. one that is dark on the bright page too has no
+   bright colour to lend, and takes a pale tint of its hue */
+:root[data-ground='dark'] .board [data-tone] {
+  --head: var(--field);
+  --lit: var(--head);
+  --rasp-deep: var(--head);
+}
+
+:root[data-ground='dark'] .board [data-tone='dark'] {
+  --head: oklch(0.9 0.075 var(--tile-hue));
 }
 
 /* ------------------------------------------------------------------ */
@@ -409,6 +428,7 @@
 }
 
 .tile-line {
+  color: var(--head, inherit);
   margin-top: 1rem;
   font-size: clamp(1.9rem, 3.35vw, 5.4rem);
   font-weight: 740;
@@ -974,6 +994,10 @@
   gap: clamp(2.4rem, 5vh, 5rem) var(--gap);
   padding: calc(44px + clamp(48px, 9vh, 140px)) var(--edge) clamp(40px, 6vh, 90px);
   color: var(--ink);
+}
+
+:root[data-ground='dark'] .signoff {
+  --bg: #131f73;
 }
 
 .signoff-col {

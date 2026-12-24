@@ -194,7 +194,7 @@ describe("the board", () => {
     it("carries each project's hue on its tile, for the colour blocking", () => {
         const page = html();
         for (const project of SHOWN.filter((p) => !["room", "archive"].includes(p.place!.size))) {
-            expect(page, project.id).toMatch(new RegExp(`id="${project.id}"[^>]*style="--tile-hue:${project.hue};--tile-field:${project.field!.colour}"`));
+            expect(page, project.id).toMatch(new RegExp(`id="${project.id}"[^>]*style="--tile-hue:${project.hue};--field:${project.field!.colour};--field-dark:${project.field!.dark}"`));
         }
     });
 

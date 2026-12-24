@@ -36,7 +36,7 @@ export function Dateline() {
 }
 
 /**
- * the ground switcher: what the page is written on. the pick is on the root
+ * the ground switcher: bright or dark. the pick is on the root
  * before first paint (the head script), so the pressed button is only known after
  * hydration; until then none is, and nothing on the page depends on it
  */
@@ -47,10 +47,7 @@ export function GroundSwitcher() {
         return onGround(setGround);
     }, []);
     return (
-        <div className="pb-grounds" role="group" aria-label="the ground of the page">
-            <span className="pb-grounds-label" aria-hidden="true">
-                ground
-            </span>
+        <div className="pb-grounds" role="group" aria-label="the look of the page">
             {GROUNDS.map((g) => (
                 <button key={g.id} type="button" aria-pressed={ground === g.id} onClick={() => applyGround(g.id)}>
                     {g.label}

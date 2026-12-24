@@ -1,14 +1,13 @@
 /**
- * the grounds: what the page is written on. the visitor picks one in the
- * switcher at the top of the first screen (or by answering the agents' question
- * about it) and the pick is kept for the next visit.
+ * the grounds: the page is bright or dark. the visitor picks in the switcher at the
+ * top of the first screen (or by answering the agents' question about it) and the
+ * pick is kept for the next visit.
  *
  * this list is the one place a ground is named. its colours are the block of the
  * same name in src/styles.css (`:root[data-ground='…']`), and a test checks that
- * every ground here has a block there and that every block defines the same tokens.
- * to drop a ground, delete its line here and its block there, and say in RETIRED
- * where a visitor who had picked it lands; to make another the default, change
- * DEFAULT_GROUND.
+ * both have a block there defining the same tokens. a project's own two colours are
+ * `field` on its entry in showcase.ts. RETIRED says where a visitor lands who had
+ * picked a ground that is gone; to make dark the default, change DEFAULT_GROUND.
  */
 export type Ground = {
     id: string;
@@ -21,28 +20,31 @@ export type Ground = {
 };
 
 export const GROUNDS = [
-    { id: "paper", label: "paper", scheme: "light", note: "the default: the warm white sheet, an orange headline (mike's pick, 4 dec 2026), navy small print" },
-    { id: "aubergine", label: "aubergine", scheme: "dark", note: "black-plum printer's ink with eggshell type and an almost neon raspberry mark (codex, from the grounds lab)" },
-    { id: "obsidian", label: "obsidian", scheme: "dark", note: "gallery-black with bone-white type and electric violet chip shadows (gemini neon, from the grounds lab)" },
+    { id: "bright", label: "bright", scheme: "light", note: "the default: the warm white sheet, an orange headline (mike's pick, 4 dec 2026), and the projects in their bright colours" },
+    { id: "dark", label: "dark", scheme: "dark", note: "the same page with the lights off: near-black, and the projects in the deep version of the same colours" },
 ] as const satisfies ReadonlyArray<Ground>;
 
 export type GroundId = (typeof GROUNDS)[number]["id"];
 
-export const DEFAULT_GROUND: GroundId = "paper";
+export const DEFAULT_GROUND: GroundId = "bright";
 
 /** the localStorage key the pick is kept under */
 export const GROUND_KEY = "ground";
 
 /**
  * grounds that were offered once and are gone, and where a visitor who picked one
- * lands instead: the closest of the three by mood. anything else unknown lands on
+ * lands instead: the light ones on bright, the others on dark (paper, aubergine and
+ * obsidian became these two on 24 dec 2026). anything else unknown lands on
  * the default. the head script reads this, and rewrites the saved pick on the way
  */
 export const RETIRED: Readonly<Record<string, GroundId>> = {
-    night: "obsidian",
-    cobalt: "aubergine",
-    pad: "paper",
-    bottle: "paper",
+    paper: "bright",
+    pad: "bright",
+    bottle: "bright",
+    aubergine: "dark",
+    obsidian: "dark",
+    night: "dark",
+    cobalt: "dark",
 };
 
 export const isGround = (v: unknown): v is GroundId =>

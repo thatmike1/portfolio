@@ -112,16 +112,24 @@ describe("the project list", () => {
         // the inks are board.css's own; its light tone tints them with the tile's hue
         const css = readFileSync(join(process.cwd(), "src/components/board.css"), "utf8");
         const inks = (tone: string) => {
-            const block = css.slice(css.indexOf(`.board [data-tone='${tone}'] {`)).split("\n}")[0];
+            const block = css.slice(css.indexOf(`.board [data-tone='${tone}']`)).split("\n}")[0];
             return [...block.matchAll(/--(ink|ink-2|muted|rasp-deep): ([^;]+);/g)].map((m) => [m[1], m[2]] as const);
         };
         for (const project of SHOWN.filter((p) => TILE_SIZES.includes(p.place!.size))) {
-            const { colour, tone } = project.field!;
-            const named = inks(tone);
-            expect(named).toHaveLength(4);
-            for (const [name, ink] of named) {
-                const ratio = contrast(ink.replace("var(--tile-hue)", String(project.hue)), colour);
-                expect(ratio, `${project.id} ${name} ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(4.5);
+            const { colour, dark, tone } = project.field!;
+            // on the dark page every block takes light ink, and its line and links wear its
+            // bright colour, or a tint of its hue where the bright page's block is dark too
+            const lent = tone === "light" ? colour : css.match(/--head: (oklch\([^;]+\));/)![1];
+            const pages = [
+                ["bright", colour, inks(tone)],
+                ["dark", dark, inks("dark").map(([name, ink]) => [name, name === "rasp-deep" ? lent : ink] as const)],
+            ] as const;
+            for (const [page, field, named] of pages) {
+                expect(named).toHaveLength(4);
+                for (const [name, ink] of named) {
+                    const ratio = contrast(ink.replace("var(--tile-hue)", String(project.hue)), field);
+                    expect(ratio, `${project.id} ${page} ${name} ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(4.5);
+                }
             }
         }
     });

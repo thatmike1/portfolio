@@ -19,25 +19,28 @@ function tokensOf(ground: string): Map<string, string> {
 }
 
 describe("the grounds", () => {
-    it("defaults to paper, and offers aubergine and obsidian beside it", () => {
-        expect(DEFAULT_GROUND).toBe("paper");
-        expect(GROUNDS.map((g) => g.id)).toEqual(["paper", "aubergine", "obsidian"]);
+    it("is bright by default, and dark beside it", () => {
+        expect(DEFAULT_GROUND).toBe("bright");
+        expect(GROUNDS.map((g) => g.id)).toEqual(["bright", "dark"]);
     });
 
     it("sends every retired ground to one that exists, and none of them is still offered", () => {
-        expect(RETIRED).toEqual({ night: "obsidian", cobalt: "aubergine", pad: "paper", bottle: "paper" });
+        expect(RETIRED).toEqual({
+            paper: "bright", pad: "bright", bottle: "bright",
+            aubergine: "dark", obsidian: "dark", night: "dark", cobalt: "dark",
+        });
         for (const [gone, to] of Object.entries(RETIRED)) {
             expect(isGround(gone), gone).toBe(false);
             expect(isGround(to), to).toBe(true);
         }
     });
 
-    it("has a block in styles.css for every ground, each defining the same tokens as paper", () => {
-        const paper = [...tokensOf("paper").keys()].filter((k) => !k.startsWith("--font") && k !== "--ease-out").sort();
-        expect(paper.length).toBeGreaterThan(25);
+    it("has a block in styles.css for every ground, each defining the same tokens as bright", () => {
+        const bright = [...tokensOf("bright").keys()].filter((k) => !k.startsWith("--font") && k !== "--ease-out").sort();
+        expect(bright.length).toBeGreaterThan(25);
         for (const ground of GROUNDS) {
             const mine = [...tokensOf(ground.id).keys()].filter((k) => !k.startsWith("--font") && k !== "--ease-out").sort();
-            expect(mine, ground.id).toEqual(paper);
+            expect(mine, ground.id).toEqual(bright);
         }
     });
 
@@ -91,22 +94,22 @@ describe("picking a ground", () => {
     });
 
     it("puts the ground and its light-or-dark on the root and remembers it", () => {
-        applyGround("aubergine");
-        expect(document.documentElement.dataset.ground).toBe("aubergine");
+        applyGround("dark");
+        expect(document.documentElement.dataset.ground).toBe("dark");
         expect(document.documentElement.dataset.theme).toBe("dark");
-        expect(localStorage.getItem(GROUND_KEY)).toBe("aubergine");
-        expect(readGround()).toBe("aubergine");
-        applyGround("paper");
+        expect(localStorage.getItem(GROUND_KEY)).toBe("dark");
+        expect(readGround()).toBe("dark");
+        applyGround("bright");
         expect(document.documentElement.dataset.theme).toBe("light");
     });
 
     it("tells whoever is listening, until they stop", () => {
         const heard = vi.fn();
         const stop = onGround(heard);
-        applyGround("obsidian");
+        applyGround("dark");
         stop();
-        applyGround("paper");
-        expect(heard.mock.calls).toEqual([["obsidian"]]);
+        applyGround("bright");
+        expect(heard.mock.calls).toEqual([["dark"]]);
     });
 
     it("still switches when storage is closed", () => {
@@ -116,37 +119,37 @@ describe("picking a ground", () => {
                 throw new Error("denied");
             },
         });
-        applyGround("obsidian");
-        expect(readGround()).toBe("obsidian");
+        applyGround("dark");
+        expect(readGround()).toBe("dark");
     });
 
-    it("reads paper off a root nobody has set, or one set to nonsense", () => {
-        expect(readGround()).toBe("paper");
+    it("reads bright off a root nobody has set, or one set to nonsense", () => {
+        expect(readGround()).toBe("bright");
         document.documentElement.dataset.ground = "plaid";
-        expect(readGround()).toBe("paper");
+        expect(readGround()).toBe("bright");
         expect(isGround("plaid")).toBe(false);
     });
 
-    it("the head script restores a saved ground, and falls back to paper on anything else", () => {
+    it("the head script restores a saved ground, and falls back to bright on anything else", () => {
         const boot = () => new Function(GROUND_INIT)();
-        localStorage.setItem(GROUND_KEY, "obsidian");
+        localStorage.setItem(GROUND_KEY, "dark");
         boot();
-        expect(document.documentElement.dataset.ground).toBe("obsidian");
+        expect(document.documentElement.dataset.ground).toBe("dark");
         expect(document.documentElement.dataset.theme).toBe("dark");
         for (const junk of ["plaid", "constructor", "__proto__", ""]) {
             localStorage.setItem(GROUND_KEY, junk);
             boot();
-            expect(document.documentElement.dataset.ground, junk).toBe("paper");
+            expect(document.documentElement.dataset.ground, junk).toBe("bright");
             expect(document.documentElement.dataset.theme, junk).toBe("light");
         }
         localStorage.clear();
         boot();
-        expect(document.documentElement.dataset.ground).toBe("paper");
+        expect(document.documentElement.dataset.ground).toBe("bright");
     });
 
     it("the head script moves a visitor off a retired ground and saves where they landed", () => {
         const boot = () => new Function(GROUND_INIT)();
-        for (const [gone, to] of [["night", "obsidian"], ["cobalt", "aubergine"], ["pad", "paper"], ["bottle", "paper"]]) {
+        for (const [gone, to] of Object.entries(RETIRED)) {
             localStorage.setItem(GROUND_KEY, gone);
             boot();
             expect(document.documentElement.dataset.ground, gone).toBe(to);
@@ -162,7 +165,7 @@ describe("picking a ground", () => {
             },
         });
         new Function(GROUND_INIT)();
-        expect(document.documentElement.dataset.ground).toBe("obsidian");
+        expect(document.documentElement.dataset.ground).toBe("dark");
         expect(document.documentElement.dataset.theme).toBe("dark");
     });
 });

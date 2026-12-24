@@ -17,12 +17,6 @@
   font-size: 0.8rem;
 }
 
-.pb-grounds-label {
-  color: var(--muted);
-  margin-right: 0.5rem;
-  font-weight: 600;
-}
-
 .pb-grounds button {
   font: 600 0.8rem/1 var(--font-sans);
   color: var(--muted);
@@ -45,8 +39,7 @@
 }
 
 @media (max-width: 899px) {
-  .pb-date-long,
-  .pb-grounds-label {
+  .pb-date-long {
     display: none;
   }
 

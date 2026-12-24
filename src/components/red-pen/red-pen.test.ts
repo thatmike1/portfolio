@@ -248,11 +248,11 @@ describe("an agent needs mike", () => {
     it("mike's answer about the ground never undoes a pick the visitor just made", async () => {
         const { root, until, end } = stage(groundQuestion);
         await until(() => root.classList.contains("is-asking"));
-        applyGround("obsidian");
+        applyGround("dark");
         const stored = vi.spyOn(localStorage, "setItem");
         await until(() => part(root, "ask").hidden);
-        expect(part(root, "ruled").textContent).toContain("obsidian.");
-        expect(document.documentElement.dataset.ground).toBe("obsidian");
+        expect(part(root, "ruled").textContent).toContain("dark.");
+        expect(document.documentElement.dataset.ground).toBe("dark");
         expect(stored).not.toHaveBeenCalled();
         end();
     });
@@ -349,14 +349,14 @@ describe("the ground switcher", () => {
         const { container } = render(createElement(GroundSwitcher));
         const buttons = [...container.querySelectorAll("button")];
         expect(buttons.map((b) => b.textContent)).toEqual(GROUNDS.map((g) => g.label));
-        expect(buttons.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent)).toEqual(["paper"]);
+        expect(buttons.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent)).toEqual(["bright"]);
         await act(async () => {
-            fireEvent.click(buttons[2]);
+            fireEvent.click(buttons[1]);
         });
-        expect(document.documentElement.dataset.ground).toBe("obsidian");
+        expect(document.documentElement.dataset.ground).toBe("dark");
         expect(document.documentElement.dataset.theme).toBe("dark");
-        expect(localStorage.getItem("ground")).toBe("obsidian");
-        expect(buttons[2].getAttribute("aria-pressed")).toBe("true");
+        expect(localStorage.getItem("ground")).toBe("dark");
+        expect(buttons[1].getAttribute("aria-pressed")).toBe("true");
         expect(buttons[0].getAttribute("aria-pressed")).toBe("false");
     });
 });

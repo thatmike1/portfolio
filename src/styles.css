@@ -29,12 +29,12 @@
 /* ------------------------------------------------------------------ */
 
 :root,
-:root[data-ground='paper'] {
+:root[data-ground='bright'] {
   color-scheme: light;
 
-  /* paper, the default ground: a warm sheet, orange headline, navy small print and a raspberry pen. the
+  /* bright, the default: a warm sheet of paper, orange headline, navy small print and a raspberry pen. the
      first screen is a page being marked up, so the ground is what it is written on.
-     every ground below defines this same set of tokens, and a test holds them to it */
+     the dark one below defines this same set of tokens, and a test holds it to them */
   --bg: oklch(0.968 0.02 92);
   --surface: oklch(0.935 0.026 92);
   --ink: oklch(0.31 0.17 264);
@@ -130,63 +130,27 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* grounds                                                             */
+/* bright and dark                                                     */
 /* ------------------------------------------------------------------ */
 
-/* the page's ground is the visitor's pick, kept in localStorage and put on the
-   root before first paint as data-ground, with data-theme beside it saying only
-   whether the ground is light or dark (src/lib/grounds.ts is the list). paper is
-   the default above. these blocks come after the two old sky themes on purpose:
-   a dark ground lands on the night block first and then overrides every token */
-/* aubergine: black-plum printer's ink with eggshell type and an almost neon
-   raspberry mark. from the grounds lab (codex), picked 4 dec 2026 */
-:root[data-ground='aubergine'] {
+/* the page is bright or dark, the visitor's pick, kept in localStorage and put on the
+   root before first paint as data-ground, with data-theme beside it saying light or
+   dark (src/lib/grounds.ts). bright is the default above. this block comes after the
+   two old sky themes on purpose: dark lands on the night block first and then
+   overrides every token */
+/* dark: the same page with the lights off. near-black with bone type, the headline
+   still in mike's orange, and every project in the deep version of its own colour
+   (board.css). it took over from aubergine and obsidian on 24 dec 2026 */
+:root[data-ground='dark'] {
   color-scheme: dark;
-  --bg: oklch(.277 .124 321);
-  --surface: oklch(.319 .116 321);
-  --ink: oklch(.979 .017 95);
-  --head-ink: var(--ink);
+  --bg: oklch(0.158 0.012 285);
+  --surface: oklch(0.21 0.016 285);
+  --ink: oklch(0.965 0.014 92);
+  --head-ink: rgb(240 146 0);
   --lede-ink: var(--ink);
   --lede-ink-large: var(--ink);
-  --ink-2: oklch(.935 .022 85);
-  --muted: oklch(.808 .047 316);
-  --faint: color-mix(in oklch, var(--ink) 35%, var(--bg));
-  --rasp: oklch(.745 .192 351);
-  --rasp-deep: oklch(.849 .134 351);
-  --amber: oklch(.876 .149 89);
-  --mark: transparent;
-  --lit: var(--rasp-deep);
-  --accent: oklch(.849 .079 307);
-  --hairline: color-mix(in oklch, var(--ink) 18%, transparent);
-  --footer-bg: oklch(.184 .082 319);
-  --footer-ink: oklch(.966 .018 92);
-  --footer-link-hover: oklch(.849 .134 351);
-  --rule: oklch(.422 .103 318);
-  --shadow: oklch(.176 .077 321);
-  --on-pen: oklch(.198 .063 327);
-  --a1: oklch(.898 .128 95);
-  --a2: oklch(.868 .111 166);
-  --a3: oklch(.851 .099 250);
-  --a4: oklch(.853 .111 56);
-  --on-agent: oklch(.206 .047 298);
-  --ask: oklch(.876 .149 89);
-  --on-ask: oklch(.206 .047 298);
-  --pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 6.8C22 4.4 64 2.7 112 2.9 152 3.1 180 3.9 200 5 178 6.7 150 7 108 7.3 66 7.7 30 8.6 1 9.6Z' fill='oklch(0.745 0.192 351)'/%3E%3C/svg%3E");
-}
-
-/* obsidian: pitch gallery-black vinyl sleeve with bone-white type, neon raspberry
-   pen and electric violet chip shadows. from the grounds lab (gemini neon), picked
-   4 dec 2026 */
-:root[data-ground='obsidian'] {
-  color-scheme: dark;
-  --bg: oklch(0.145 0.01 290);
-  --surface: oklch(0.2 0.014 290);
-  --ink: oklch(0.975 0.008 95);
-  --head-ink: var(--ink);
-  --lede-ink: var(--ink);
-  --lede-ink-large: var(--ink);
-  --ink-2: oklch(0.88 0.014 285);
-  --muted: oklch(0.75 0.02 285);
+  --ink-2: oklch(0.89 0.014 92);
+  --muted: oklch(0.755 0.02 285);
   --faint: color-mix(in oklch, var(--ink) 34%, var(--bg));
   --rasp: oklch(0.69 0.215 356);
   --rasp-deep: oklch(0.81 0.12 356);
@@ -198,15 +162,15 @@
   --footer-bg: oklch(0.11 0.012 290);
   --footer-ink: oklch(0.975 0.008 95);
   --footer-link-hover: oklch(0.81 0.12 356);
-  --rule: oklch(0.31 0.025 290);
-  --shadow: oklch(0.45 0.19 292);
+  --rule: oklch(0.33 0.025 285);
+  --shadow: oklch(0.42 0.17 266);
   --on-pen: oklch(0.16 0.04 340);
-  --a1: oklch(0.91 0.165 118);
-  --a2: oklch(0.87 0.105 202);
-  --a3: oklch(0.85 0.08 300);
-  --a4: oklch(0.86 0.1 68);
+  --a1: oklch(0.88 0.15 125);
+  --a2: oklch(0.87 0.105 190);
+  --a3: oklch(0.84 0.09 304);
+  --a4: oklch(0.83 0.09 240);
   --on-agent: oklch(0.16 0.03 290);
-  --ask: oklch(0.45 0.19 292);
+  --ask: oklch(0.33 0.17 264);
   --on-ask: oklch(0.975 0.008 95);
   --pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 6.8C22 4.4 64 2.7 112 2.9 152 3.1 180 3.9 200 5 178 6.7 150 7 108 7.3 66 7.7 30 8.6 1 9.6Z' fill='oklch(0.69 0.215 356)'/%3E%3C/svg%3E");
 }

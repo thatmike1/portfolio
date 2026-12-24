@@ -190,10 +190,10 @@ export const LINES: ReadonlyArray<Line> = [
     { kind: "draft", on: true, by: "astra", agent: "cv keywords", at: "below", look: "button", draft: "Print résumé", ruling: "did you read the last bit." },
     {
         kind: "question", on: true, by: "proto", agent: "make it pop",
-        ask: "which ground should the page sit on?",
+        ask: "bright page or dark page?",
         why: "i'd have gone with a gradient.",
         answers: "grounds", mine: "current",
-        short: "the ground?", then: "ground", again: true,
+        short: "bright or dark?", then: "ground", again: true,
     },
     { kind: "draft", on: true, by: "astra", agent: "make it pop", at: "apps", draft: "apps that change lives", ruling: "let's start with fonts." },
     { kind: "draft", on: true, by: "astra", agent: "seo pass", at: "above", draft: "Home › About › Team › Mike", ruling: "it's a short walk." },

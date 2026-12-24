@@ -253,9 +253,9 @@ function useFold(id: string, toy = false) {
     return { open: open || undefined, more };
 }
 
-/** the project's hue and its block's flat colour, for the tokens board.css makes of them */
-const painted = (project: ShowcaseProject) =>
-    ({ "--tile-hue": project.hue, "--tile-field": project.field.colour }) as CSSProperties;
+/** the project's hue and its block's two flat colours, bright and dark, for the tokens board.css makes of them */
+const painted = (project: Pick<Project, "hue" | "field">) =>
+    ({ "--tile-hue": project.hue, "--field": project.field?.colour, "--field-dark": project.field?.dark }) as CSSProperties;
 
 /** a toy or a live window, mounted near the viewport behind a slot of its height */
 function Play({ play, live, className }: { play: Toy; live: boolean; className: string }) {
@@ -564,7 +564,7 @@ function Room({ item }: { item: ShelfItem }) {
 
 /** the hue of the smaller rooms' block: a quiet warm grey, so the rooms read as the shelf's end */
 const ROOMS_HUE = 70;
-const ROOMS_FIELD = "#e7dbc4";
+const ROOMS_FIELD = { colour: "#e7dbc4", dark: "#28231b", tone: "light" } as const;
 
 /** the smaller things, then the archive folded away under them */
 function Rooms({ rooms, archive }: { rooms: ShelfItem[]; archive: ShelfItem[] }) {
@@ -572,8 +572,8 @@ function Rooms({ rooms, archive }: { rooms: ShelfItem[]; archive: ShelfItem[] })
         <section
             className="tile strung tile--list"
             aria-labelledby="smaller-label"
-            data-tone="light"
-            style={{ "--tile-hue": ROOMS_HUE, "--tile-field": ROOMS_FIELD } as CSSProperties}
+            data-tone={ROOMS_FIELD.tone}
+            style={painted({ hue: ROOMS_HUE, field: ROOMS_FIELD })}
         >
             <StringEdge />
             <h3 className="tile-name" id="smaller-label">
@@ -695,7 +695,7 @@ function PriceList() {
                 <li
                     key={project.id}
                     data-tone={project.field?.tone}
-                    style={{ "--tile-hue": project.hue, "--tile-field": project.field?.colour } as CSSProperties}
+                    style={painted(project)}
                 >
                     <a href={`#${project.id}`}>{project.name}</a>
                     <span>{project.price}</span>

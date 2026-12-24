@@ -21,7 +21,7 @@
   box-shadow: 0 0 0 1px var(--hairline);
 }
 
-:is(:root[data-theme='dark'], [data-tone='dark']) .os-mini:not([data-tone='light'] *) {
+:is(:root[data-theme='dark'], [data-tone='dark']) .os-mini {
   --agent: oklch(0.8 0.1 262);
   --term: color-mix(in oklch, var(--ink) 7%, var(--bg));
 }
