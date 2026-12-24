@@ -135,8 +135,8 @@ export const SHOWCASE_IMAGES = {
         width: 2560,
         height: 1440,
         srcSet: "/showcase/good-cookie-480.webp 480w, /showcase/good-cookie-800.webp 800w, /showcase/good-cookie-1200.webp 1200w, /showcase/good-cookie-1600.webp 1600w, /showcase/good-cookie-2000.webp 2000w, /showcase/good-cookie-2560.webp 2560w",
-        placeholder: "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQBACdASoYAA4APu1yrU+pp6QiMAgBMB2JZQCdMoADTdtNrirKmvRwAAD+8AZIr1A2z4zMcgd8iiPeyOyI5EvynXL+guxhoA0bzzqYBQy5MsBBwgPzC6VAq/7g6g3gAAA=",
-        color: "#cfc5b9",
+        placeholder: "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAACwBACdASoYAA4APu1iqU2ppaOiMAgBMB2JbACdMoRwIsBbGYEKtIqSD8aCXYc4AP5oTn94ih/c/XFDwVe5CIMRYsg7GfaFBEe+b+cSxWHv3zEII2jD4eyzoeMj2jbCrudND/m3ijKJBBUw6L8LZ4+8MXxh5byjEsATjEKW2L4AAA==",
+        color: "#e1b050",
     },
     // messscribe-chat.png
     "messscribe-chat": {

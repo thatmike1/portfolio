@@ -49,14 +49,7 @@ export const RECIPES = {
         },
     ],
     // one tracking cookie planted, so the readout has something it blocked
-    "good-cookie": [
-        {
-            image: "good-cookie",
-            url: "https://goodcookie.app/",
-            width: 1920,
-            steps: (page) => page.locator("#dock-btn").click(),
-        },
-    ],
+    "good-cookie": [{ image: "good-cookie", url: "https://goodcookie.app/", width: 1440 }],
     tapeline: [
         { image: "tapeline", url: "https://size-chart.thatmike1.dev/", width: 1440 },
         {

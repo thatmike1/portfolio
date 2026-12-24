@@ -389,7 +389,6 @@ export const PROJECTS: Project[] = [
         hue: 72,
         field: { colour: "#f5bd6f", dark: "#432905", tone: "light" },
         window: "picture",
-        invented: "the shop the banner sits on",
         address: "https://goodcookie.app/",
         reach: "live",
         purpose: "privacy pages and a consent banner, bought once",
@@ -404,9 +403,9 @@ export const PROJECTS: Project[] = [
         shots: [
             {
                 image: SHOWCASE_IMAGES["good-cookie"],
-                alt: "good cookie's homepage in its new type: the \"good cookies. one payment.\" pitch with the $29 pack button beside a live consent banner on a made-up mug shop, a tracking-cookie probe that has been blocked once, and the readout of what got blocked",
-                caption: "the real banner, on a made-up shop",
-                taken: DEC_4,
+                alt: "good cookie's homepage: a blue butter-cookie tin with goodcookie.zip on its lid and cookies not included under it, on yellow, beside the words cookie banner, two policies, pay once and a $29 button",
+                caption: "its homepage. the lid comes off",
+                taken: "2026-12-24",
             },
         ],
         links: [{ href: "https://goodcookie.app/", label: "try the banner" }],

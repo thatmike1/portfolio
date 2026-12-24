@@ -82,7 +82,9 @@ async function loaded(page) {
     await page.waitForFunction(
         () =>
             document.fonts.status === "loaded" &&
-            [...document.images].every((i) => i.complete || i.getBoundingClientRect().top > innerHeight),
+            [...document.images].every(
+                (i) => i.complete || !i.checkVisibility() || i.getBoundingClientRect().top > innerHeight,
+            ),
         null,
         { timeout: 10_000 },
     );
