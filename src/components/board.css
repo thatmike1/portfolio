@@ -383,6 +383,11 @@
 .tile-phones { grid-area: phones; }
 .tile-song { grid-area: song; }
 .tile-more { grid-area: more; }
+.tile-try { grid-area: try; }
+
+.tile-try {
+  display: none;
+}
 
 .tile-more {
   position: relative;
@@ -1213,11 +1218,11 @@
   }
 
   .tile {
-    grid-template-areas: 'head' 'shot' 'meta' 'more' 'detail' 'progress' 'toy' 'fact' 'spec';
+    grid-template-areas: 'head' 'shot' 'try' 'meta' 'more' 'detail' 'progress' 'fact' 'spec';
   }
 
   .tile--nakup {
-    grid-template-areas: 'head' 'phones' 'meta' 'more' 'detail' 'toy' 'spec';
+    grid-template-areas: 'head' 'phones' 'try' 'meta' 'more' 'detail' 'spec';
   }
 
   .tile--film {
@@ -1237,8 +1242,58 @@
   }
 
   .tile:not([data-open], .tile--list) :is(.tile-detail, .tile-fact, .tile-song, .tile-spec, .tile-progress),
-  .tile:not([data-open], .tile--buzz) .tile-play {
+  .tile:not([data-playing], .tile--buzz) .tile-play,
+  .tile[data-playing] :is(.tile-shot, .tile-phones) {
     display: none;
+  }
+
+  /* the picture turns into the toy, in the picture's own place */
+  .tile[data-playing] .tile-play {
+    grid-area: shot;
+    margin-top: 1rem;
+    animation: tile-unfold 320ms var(--ease-out);
+  }
+
+  .tile--nakup[data-playing] .tile-play {
+    grid-area: phones;
+  }
+
+  .tile-try {
+    display: block;
+    position: relative;
+    z-index: 1;
+    justify-self: start;
+    min-height: 44px;
+    margin-top: 0.9rem;
+    padding: 0 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    font: 700 0.95rem/1 var(--font-sans);
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 13%, var(--bg));
+    cursor: pointer;
+  }
+
+  /* until then it lies on the picture, across from the way to enlarge it */
+  .tile:not([data-playing]) .tile-try {
+    grid-area: shot;
+    align-self: end;
+    margin: 0 0 0.55rem 0.55rem;
+    background: #ffd84d;
+    color: #1b1a3a;
+  }
+
+  .tile--nakup:not([data-playing]) .tile-try {
+    grid-area: phones;
+  }
+
+  .tile-try:active {
+    transform: scale(0.97);
+  }
+
+  .tile-try:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
   }
 
   .tile-more {
@@ -1474,9 +1529,7 @@
 
   /* folded: what it is, its look, one fact and the way in. the rest of the story and
      the small print are a press away, in place */
-  .tile:not([data-open], .tile--list) :is(.tile-rest, .tile-spec, .tile-progress),
-  .tile[data-open] .more-toy,
-  .more-toy {
+  .tile:not([data-open], .tile--list) :is(.tile-rest, .tile-spec, .tile-progress) {
     display: none;
   }
 

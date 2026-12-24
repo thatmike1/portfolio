@@ -235,17 +235,30 @@ const PROGRESS_SIZES = "(min-width: 900px) 13vw, 46vw";
 
 /**
  * a project is folded to what it is, what it looks like and the way in; this opens the
- * rest of it in place. on a phone that is the words and the toy, on a wide screen the toy
- * is out already and it's the rest of the words (board.css)
+ * rest of its words in place, on every screen
  */
-function useFold(id: string, toy = false) {
+function useFold(id: string) {
     const [open, setOpen] = useState(false);
     const more = (
         <button type="button" className="tile-more" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-            {open ? "fold it up" : <>the story{toy ? <span className="more-toy"> + toy</span> : null}</>}
+            {open ? "fold it up" : "the story"}
         </button>
     );
     return { open: open || undefined, more };
+}
+
+/**
+ * on a phone there's room for the picture or the toy, so the picture has a button on it
+ * that turns it into the toy. a wide screen shows both and has no use for it (board.css)
+ */
+function useTry(id: string) {
+    const [playing, setPlaying] = useState(false);
+    const tryIt = (
+        <button type="button" className="tile-try" aria-expanded={playing} aria-controls={id} onClick={() => setPlaying(!playing)}>
+            {playing ? "back to the picture" : "play with it"}
+        </button>
+    );
+    return { playing: playing || undefined, tryIt };
 }
 
 /**
@@ -336,7 +349,8 @@ function Tile({ project, span, priority = false }: { project: ShowcaseProject; s
     const play = toy ?? live;
     const plays = Boolean(play) && Boolean(lead);
     const [ref, arrival] = useArrival<HTMLElement>(0.12);
-    const { open, more } = useFold(project.id, plays);
+    const { open, more } = useFold(project.id);
+    const { playing, tryIt } = useTry(project.id);
     return (
         <article
             className={`tile strung${plays ? " tile--toy" : live ? " tile--window" : ""}`}
@@ -344,11 +358,13 @@ function Tile({ project, span, priority = false }: { project: ShowcaseProject; s
             ref={ref}
             data-arrival={arrival}
             data-open={open}
+            data-playing={playing}
             aria-labelledby={`name-${project.id}`}
             data-tone={project.field.tone}
             style={painted(project)}
         >
             <StringEdge />
+            {plays ? tryIt : null}
             {more}
             <div className="tile-story">
                 <header className="tile-head">
@@ -402,17 +418,20 @@ function Tile({ project, span, priority = false }: { project: ShowcaseProject; s
  */
 function PhonesTile({ project }: { project: ShowcaseProject }) {
     const toy = TOYS[project.id];
-    const { open, more } = useFold(project.id, true);
+    const { open, more } = useFold(project.id);
+    const { playing, tryIt } = useTry(project.id);
     return (
         <article
             className="tile strung tile--nakup"
             id={project.id}
             data-open={open}
+            data-playing={playing}
             aria-labelledby={`name-${project.id}`}
             data-tone={project.field.tone}
             style={painted(project)}
         >
             <StringEdge />
+            {toy ? tryIt : null}
             {more}
             <header className="tile-head">
                 <Name project={project} />
@@ -735,7 +754,7 @@ export function Board() {
         <div className="board" id="things-i-made">
             <noscript>
                 {/* without a script nothing can be unfolded, so nothing is folded */}
-                <style>{`.tile .tile-more{display:none!important}.tile:not([data-open]) :is(.tile-detail,.tile-fact,.tile-song,.tile-spec,.tile-progress){display:block!important}.tile:not([data-open]) .tile-rest{display:inline!important}`}</style>
+                <style>{`.tile :is(.tile-more,.tile-try){display:none!important}.tile:not([data-open]) :is(.tile-detail,.tile-fact,.tile-song,.tile-spec,.tile-progress){display:block!important}.tile:not([data-open]) .tile-rest{display:inline!important}`}</style>
             </noscript>
             {SHELVES.map((shelf, index) => (
                 <Shelf key={shelf.id} shelf={shelf} first={index === 0} />

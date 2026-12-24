@@ -103,6 +103,19 @@ describe("picking a ground", () => {
         expect(document.documentElement.dataset.theme).toBe("light");
     });
 
+    it("colours the phone's bar over the page to match, from the head script and from the switch", () => {
+        document.head.innerHTML = '<meta name="theme-color" content="#f8f3e6">';
+        const bar = () => document.querySelector<HTMLMetaElement>("meta[name=theme-color]")?.content;
+        applyGround("dark");
+        expect(bar()).toBe("#0c0b11");
+        document.head.innerHTML = '<meta name="theme-color" content="#f8f3e6">';
+        new Function(GROUND_INIT)();
+        expect(bar()).toBe("#0c0b11");
+        applyGround("bright");
+        expect(bar()).toBe("#f8f3e6");
+        document.head.innerHTML = "";
+    });
+
     it("tells whoever is listening, until they stop", () => {
         const heard = vi.fn();
         const stop = onGround(heard);

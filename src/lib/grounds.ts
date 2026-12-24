@@ -15,13 +15,15 @@ export type Ground = {
     label: string;
     /** whether the ground is light or dark, for everything that only cares about that */
     scheme: "light" | "dark";
+    /** the page's colour as a hex, for the phone's own bar over it (theme-color takes no oklch everywhere) */
+    bar: string;
     /** a note for mike, not shown anywhere */
     note: string;
 };
 
 export const GROUNDS = [
-    { id: "bright", label: "bright", scheme: "light", note: "the default: the warm white sheet, an orange headline (mike's pick, 4 dec 2026), and the projects in their bright colours" },
-    { id: "dark", label: "dark", scheme: "dark", note: "the same page with the lights off: near-black, and the projects in the deep version of the same colours" },
+    { id: "bright", label: "bright", scheme: "light", bar: "#f8f3e6", note: "the default: the warm white sheet, an orange headline (mike's pick, 4 dec 2026), and the projects in their bright colours" },
+    { id: "dark", label: "dark", scheme: "dark", bar: "#0c0b11", note: "the same page with the lights off: near-black, and the projects in the deep version of the same colours" },
 ] as const satisfies ReadonlyArray<Ground>;
 
 export type GroundId = (typeof GROUNDS)[number]["id"];
@@ -78,6 +80,7 @@ export function applyGround(id: GroundId): void {
     const root = document.documentElement;
     root.dataset.ground = ground.id;
     root.dataset.theme = ground.scheme;
+    for (const meta of document.querySelectorAll<HTMLMetaElement>("meta[name=theme-color]")) meta.content = ground.bar;
     try {
         localStorage.setItem(GROUND_KEY, ground.id);
     } catch {
@@ -93,4 +96,4 @@ export function applyGround(id: GroundId): void {
  */
 export const GROUND_INIT = `(function(){var s=${JSON.stringify(
     Object.fromEntries(GROUNDS.map((g) => [g.id, g.scheme])),
-)},o=${JSON.stringify(RETIRED)},h=Object.prototype.hasOwnProperty,g=${JSON.stringify(DEFAULT_GROUND)};try{var v=localStorage.getItem(${JSON.stringify(GROUND_KEY)});if(v&&h.call(o,v)){v=o[v];try{localStorage.setItem(${JSON.stringify(GROUND_KEY)},v)}catch(e){}}if(v&&h.call(s,v))g=v}catch(e){}var r=document.documentElement;r.dataset.ground=g;r.dataset.theme=s[g]})()`;
+)},b=${JSON.stringify(Object.fromEntries(GROUNDS.map((g) => [g.id, g.bar])))},o=${JSON.stringify(RETIRED)},h=Object.prototype.hasOwnProperty,g=${JSON.stringify(DEFAULT_GROUND)};try{var v=localStorage.getItem(${JSON.stringify(GROUND_KEY)});if(v&&h.call(o,v)){v=o[v];try{localStorage.setItem(${JSON.stringify(GROUND_KEY)},v)}catch(e){}}if(v&&h.call(s,v))g=v}catch(e){}var r=document.documentElement;r.dataset.ground=g;r.dataset.theme=s[g];document.querySelectorAll("meta[name=theme-color]").forEach(function(m){m.content=b[g]})})()`;

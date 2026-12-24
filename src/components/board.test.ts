@@ -60,6 +60,20 @@ describe("the board", () => {
         }
     });
 
+    it("offers every picture that hides a toy on a phone as a way into it, and back", () => {
+        const { container } = render(createElement(Board));
+        const tiles = [...container.querySelectorAll<HTMLElement>("article.tile")].filter((t) => t.querySelector(".tile-try"));
+        expect(tiles.map((t) => t.id)).toEqual(["beadside", "oneset", "tally", "model-map", "diskzokej", "nakup", "breakbeat"]);
+        for (const tile of tiles) {
+            const tryIt = tile.querySelector<HTMLButtonElement>(".tile-try")!;
+            fireEvent.click(tryIt);
+            expect(tile.dataset.playing, tile.id).toBe("true");
+            expect(tryIt.textContent, tile.id).toBe("back to the picture");
+            fireEvent.click(tryIt);
+            expect(tile.dataset.playing, tile.id).toBeUndefined();
+        }
+    });
+
     it("shows nothing of a hidden project", () => {
         const page = html();
         for (const project of PROJECTS.filter((p) => !p.shown)) {
