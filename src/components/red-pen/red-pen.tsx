@@ -1,71 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { GROUNDS, applyGround, onGround, readGround } from "../../lib/grounds";
-import type { GroundId } from "../../lib/grounds";
+import { anyProject, goTo } from "../../lib/go-to";
 import { AGENTS, CALM, HANDOVER, LINES, MOODS, PEN } from "../../lib/red-pen/lines";
 import type { Phrase } from "../../lib/red-pen/lines";
+import { Dateline, GroundSwitcher } from "../page-bar";
+import { PenShape } from "../pen-shape";
 import { soraAge } from "../sky-report";
 import { startScene } from "./scene";
 import "./red-pen.css";
-
-/** today in prague, the way the top of a letter says it */
-function Dateline() {
-    const [now, setNow] = useState<{ long: string; short: string } | null>(null);
-    useEffect(() => {
-        const read = () => {
-            const d = new Date();
-            const day = (length: "long" | "short") =>
-                d
-                    .toLocaleDateString("en-GB", { weekday: length, day: "numeric", month: length, timeZone: "Europe/Prague" })
-                    .toLowerCase()
-                    .replace(",", "");
-            const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Prague" });
-            setNow({ long: `${day("long")} · ${time} in czechia`, short: `${day("short")} · ${time} in czechia` });
-        };
-        read();
-        const id = window.setInterval(read, 30_000);
-        return () => window.clearInterval(id);
-    }, []);
-    // a phone gets the short date: it is two lines in its column on every day of the
-    // year, so the bar is the same height before and after the date arrives
-    return (
-        <p className="rp-dateline">
-            {now ? (
-                <>
-                    <span className="rp-date-long">{now.long}</span>
-                    <span className="rp-date-short">{now.short}</span>
-                </>
-            ) : (
-                "in czechia"
-            )}
-        </p>
-    );
-}
-
-/**
- * the ground switcher: what the page is written on. the pick is on the root
- * before first paint (the head script), so the pressed button is only known after
- * hydration; until then none is, and nothing on the page depends on it
- */
-export function GroundSwitcher() {
-    const [ground, setGround] = useState<GroundId | null>(null);
-    useEffect(() => {
-        setGround(readGround());
-        return onGround(setGround);
-    }, []);
-    return (
-        <div className="rp-grounds" role="group" aria-label="the ground of the page">
-            <span className="rp-grounds-label" aria-hidden="true">
-                ground
-            </span>
-            {GROUNDS.map((g) => (
-                <button key={g.id} type="button" aria-pressed={ground === g.id} onClick={() => applyGround(g.id)}>
-                    {g.label}
-                </button>
-            ))}
-        </div>
-    );
-}
 
 function SoraSpot() {
     const [age, setAge] = useState<string | null>(null);
@@ -95,16 +37,6 @@ function Cap({ low }: { low: string }) {
     );
 }
 
-/** the pen itself, one drawing for mine and for the button that hands it over */
-function PenShape() {
-    return (
-        <svg className="rp-pen-shape" viewBox="0 0 44 44" aria-hidden="true">
-            <path className="rp-pen-body" d="M3 41 8.4 26.6 29.8 5.2a5 5 0 0 1 7.1 0l1.9 1.9a5 5 0 0 1 0 7.1L17.4 35.6z" />
-            <path className="rp-pen-tip" d="M3 41 8.4 26.6l9 9z" />
-        </svg>
-    );
-}
-
 /**
  * the first screen. everything a visitor needs is real text rendered here: the
  * headline, the lede, the doors. the act on top of it (scene.ts) starts after
@@ -131,17 +63,12 @@ export function RedPen() {
         };
     }, []);
     return (
-        <header className="rp" id="top" ref={root}>
+        <header className="rp is-visiting" id="top" ref={root}>
             <div className="rp-sheet" data-rp="sheet">
                 <div className="rp-bar">
                     <Dateline />
                     <GroundSwitcher />
                 </div>
-
-                {/* a phone's margin is under the sheet, so its first line stands up here too */}
-                <a className="rp-status" href="#margin" data-rp="status" tabIndex={-1} aria-hidden="true">
-                    <span data-rp="status-take">{CALM[0]}</span>
-                </a>
 
                 <div className="rp-words">
                     <div className="rp-room rp-room-above" data-rp="above" />
@@ -227,6 +154,32 @@ export function RedPen() {
                         meter, and hop between the agents in <a href="#t3-code">my t3 code fork ↓</a>
                     </p>
                 </div>
+
+                {/* before the agents want anything from me, i want one thing from whoever is
+                    reading: where to send them. on a phone it is all the margin there is */}
+                <section className="rp-ask rp-visitor" data-rp="visitor" aria-labelledby="visitor-q">
+                    <p className="rp-ask-who">one question for you</p>
+                    <h2 className="rp-ask-q" id="visitor-q">
+                        what brings you here?
+                    </h2>
+                    <div className="rp-picks">
+                        <a className="rp-pick" href="/hire">
+                            <span>i'm hiring</span>
+                        </a>
+                        <button type="button" className="rp-pick" data-rp="visitor-go" onClick={() => goTo("things-i-made")}>
+                            <span>show me what you make</span>
+                        </button>
+                        <button type="button" className="rp-pick" data-rp="visitor-go" onClick={() => goTo(anyProject())}>
+                            <span>pick one for me</span>
+                        </button>
+                    </div>
+                    <button type="button" className="rp-visitor-no" data-rp="visitor-no">
+                        nothing, i'm just looking
+                    </button>
+                    <p className="rp-visitor-hi">
+                        or say hi: <a href="mailto:misa.psencik@gmail.com">misa.psencik@gmail.com</a>
+                    </p>
+                </section>
 
                 <section className="rp-ask" data-rp="ask" aria-label="an agent needs mike" hidden />
 

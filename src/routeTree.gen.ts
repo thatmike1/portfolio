@@ -17,6 +17,7 @@ import { Route as LabIndexRouteImport } from './routes/lab/index'
 import { Route as LabDustRouteImport } from './routes/lab/dust'
 import { Route as LabFragileRouteImport } from './routes/lab/fragile'
 import { Route as LabFrostRouteImport } from './routes/lab/frost'
+import { Route as LabLettersRouteImport } from './routes/lab/letters'
 import { Route as LabPeelRouteImport } from './routes/lab/peel'
 import { Route as LabRedlineRouteImport } from './routes/lab/redline'
 import { Route as LabWeatherRouteImport } from './routes/lab/weather'
@@ -62,6 +63,11 @@ const LabFrostRoute = LabFrostRouteImport.update({
   path: '/lab/frost',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LabLettersRoute = LabLettersRouteImport.update({
+  id: '/lab/letters',
+  path: '/lab/letters',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LabPeelRoute = LabPeelRouteImport.update({
   id: '/lab/peel',
   path: '/lab/peel',
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/lab/dust': typeof LabDustRoute
   '/lab/fragile': typeof LabFragileRoute
   '/lab/frost': typeof LabFrostRoute
+  '/lab/letters': typeof LabLettersRoute
   '/lab/peel': typeof LabPeelRoute
   '/lab/redline': typeof LabRedlineRoute
   '/lab/weather': typeof LabWeatherRoute
@@ -105,6 +112,7 @@ export interface FileRoutesByTo {
   '/lab/dust': typeof LabDustRoute
   '/lab/fragile': typeof LabFragileRoute
   '/lab/frost': typeof LabFrostRoute
+  '/lab/letters': typeof LabLettersRoute
   '/lab/peel': typeof LabPeelRoute
   '/lab/redline': typeof LabRedlineRoute
   '/lab/weather': typeof LabWeatherRoute
@@ -120,6 +128,7 @@ export interface FileRoutesById {
   '/lab/dust': typeof LabDustRoute
   '/lab/fragile': typeof LabFragileRoute
   '/lab/frost': typeof LabFrostRoute
+  '/lab/letters': typeof LabLettersRoute
   '/lab/peel': typeof LabPeelRoute
   '/lab/redline': typeof LabRedlineRoute
   '/lab/weather': typeof LabWeatherRoute
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/lab/dust'
     | '/lab/fragile'
     | '/lab/frost'
+    | '/lab/letters'
     | '/lab/peel'
     | '/lab/redline'
     | '/lab/weather'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/lab/dust'
     | '/lab/fragile'
     | '/lab/frost'
+    | '/lab/letters'
     | '/lab/peel'
     | '/lab/redline'
     | '/lab/weather'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/lab/dust'
     | '/lab/fragile'
     | '/lab/frost'
+    | '/lab/letters'
     | '/lab/peel'
     | '/lab/redline'
     | '/lab/weather'
@@ -179,6 +191,7 @@ export interface RootRouteChildren {
   LabDustRoute: typeof LabDustRoute
   LabFragileRoute: typeof LabFragileRoute
   LabFrostRoute: typeof LabFrostRoute
+  LabLettersRoute: typeof LabLettersRoute
   LabPeelRoute: typeof LabPeelRoute
   LabRedlineRoute: typeof LabRedlineRoute
   LabWeatherRoute: typeof LabWeatherRoute
@@ -244,6 +257,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LabFrostRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lab/letters': {
+      id: '/lab/letters'
+      path: '/lab/letters'
+      fullPath: '/lab/letters'
+      preLoaderRoute: typeof LabLettersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lab/peel': {
       id: '/lab/peel'
       path: '/lab/peel'
@@ -283,6 +303,7 @@ const rootRouteChildren: RootRouteChildren = {
   LabDustRoute: LabDustRoute,
   LabFragileRoute: LabFragileRoute,
   LabFrostRoute: LabFrostRoute,
+  LabLettersRoute: LabLettersRoute,
   LabPeelRoute: LabPeelRoute,
   LabRedlineRoute: LabRedlineRoute,
   LabWeatherRoute: LabWeatherRoute,

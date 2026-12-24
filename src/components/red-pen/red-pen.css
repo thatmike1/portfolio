@@ -10,9 +10,12 @@
   --rp-pad: clamp(20px, 3.4vw, 84px);
   --rp-margin: clamp(19rem, 23.5vw, 38rem);
   position: relative;
-  /* the first block of work shows its edge under the fold: there is more, and it starts here */
-  min-height: calc(100vh - clamp(48px, 6vh, 84px));
-  min-height: calc(100svh - clamp(48px, 6vh, 84px));
+  /* the first block of work shows its edge under the fold: there is more, and it starts here.
+     its string hangs over this block's last 88px, and --rp-foot keeps those free */
+  --rp-foot: 64px;
+  min-height: calc(100vh - clamp(48px, 6vh, 84px) + 44px);
+  min-height: calc(100svh - clamp(48px, 6vh, 84px) + 44px);
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--rp-margin);
   overflow: hidden;
@@ -30,7 +33,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: clamp(14px, 1.5vw, 30px) clamp(1.5rem, 2.4vw, 4rem) clamp(16px, 1.8vw, 36px) var(--rp-pad);
+  padding: clamp(14px, 1.5vw, 30px) clamp(1.5rem, 2.4vw, 4rem) calc(clamp(16px, 1.8vw, 36px) + var(--rp-foot)) var(--rp-pad);
   /* a sideways drag is ink, an up or down one still scrolls the page */
   touch-action: pan-y pinch-zoom;
 }
@@ -46,57 +49,6 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-}
-
-.rp-dateline {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.rp-date-short {
-  display: none;
-}
-
-.rp-grounds {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.15rem;
-  font-size: 0.8rem;
-}
-
-.rp-grounds-label {
-  color: var(--muted);
-  margin-right: 0.5rem;
-  font-weight: 600;
-}
-
-.rp-grounds button {
-  font: 600 0.8rem/1 var(--font-sans);
-  color: var(--muted);
-  background: none;
-  border: 0;
-  padding: 0.5rem 0.6rem;
-  cursor: pointer;
-  border-bottom: 2px solid transparent;
-  transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
-  white-space: nowrap;
-}
-
-.rp-grounds button:is(:hover, :focus-visible) {
-  color: var(--ink);
-}
-
-.rp-grounds button[aria-pressed='true'] {
-  color: var(--ink);
-  border-bottom-color: var(--rasp);
-}
-
-/* a phone's margin is under the sheet, so its first line stands up here too */
-.rp-status {
-  display: none;
 }
 
 /* ───── my words ───── */
@@ -480,7 +432,7 @@
 .rp-handover {
   grid-area: 1 / 1;
   place-self: end;
-  margin: 0 clamp(1.5rem, 2.4vw, 4rem) clamp(16px, 1.8vw, 36px) 0;
+  margin: 0 clamp(1.5rem, 2.4vw, 4rem) calc(clamp(16px, 1.8vw, 36px) + var(--rp-foot)) 0;
   position: relative;
   display: flex;
   align-items: flex-end;
@@ -810,7 +762,7 @@
   grid-area: 1 / 2;
   position: relative;
   min-width: 0;
-  padding: clamp(5rem, 15vh, 14rem) var(--rp-pad) clamp(22px, 2.2vw, 44px) clamp(1.75rem, 2.4vw, 3.6rem);
+  padding: clamp(5rem, 15vh, 14rem) var(--rp-pad) calc(clamp(22px, 2.2vw, 44px) + var(--rp-foot)) clamp(3rem, 2.8vw, 3.8rem);
   scroll-margin-top: 1rem;
 }
 
@@ -855,7 +807,7 @@
   fill: var(--bg);
 }
 
-.rp.is-asking .rp-string [data-field] {
+.rp:is(.is-asking, .is-visiting) .rp-string [data-field] {
   fill: var(--ask);
   transition: fill 0s 0.24s;
 }
@@ -963,7 +915,8 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 2rem var(--rp-pad) 2rem clamp(1.75rem, 2.4vw, 3.6rem);
+  /* the string swings 44px over the panel's edge, and nothing written stands in its way */
+  padding: 2rem var(--rp-pad) 2rem clamp(3rem, 2.8vw, 3.8rem);
   background: var(--ask);
   color: var(--on-ask);
   transform: translateX(101%);
@@ -974,7 +927,8 @@
   display: none;
 }
 
-.rp.is-asking .rp-ask {
+.rp.is-asking .rp-ask:not(.rp-visitor),
+.rp.is-visiting .rp-visitor {
   transform: none;
   transition: transform 0.3s cubic-bezier(0.3, 0.1, 0.3, 1);
 }
@@ -1053,6 +1007,41 @@
   font-size: 0.95rem;
 }
 
+/* the question that is there first: where a visitor wants to go */
+.rp-visitor {
+  z-index: 3;
+  visibility: hidden;
+  transition: transform 0.34s cubic-bezier(0.5, 0, 0.75, 0.4), visibility 0s 0.34s;
+}
+
+.rp.is-visiting .rp-visitor {
+  visibility: visible;
+}
+
+.rp-visitor a.rp-pick {
+  text-decoration: none;
+}
+
+.rp-visitor-no {
+  justify-self: start;
+  align-self: flex-start;
+  margin-top: 1.2rem;
+  min-height: 44px;
+  padding: 0;
+  font: 600 0.95rem/1.3 var(--font-sans);
+  color: var(--on-ask);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.25em;
+}
+
+.rp-visitor-hi {
+  display: none;
+}
+
 /* ───── narrower than a laptop: one column, the margin under the sheet ───── */
 
 @media (max-width: 899px) {
@@ -1063,31 +1052,6 @@
 
   .rp-sheet {
     padding: 12px var(--rp-pad) 1.6rem;
-  }
-
-  .rp-grounds-label,
-  .rp-date-long {
-    display: none;
-  }
-
-  .rp-date-short {
-    display: inline;
-  }
-
-  .rp-status {
-    display: block;
-    margin-top: 0.3rem;
-    padding: 0.45rem 0;
-    border-top: 1px solid var(--rule);
-    font-size: 0.86rem;
-    font-weight: 650;
-    color: var(--muted);
-    text-decoration: none;
-    transition: color 0.2s;
-  }
-
-  .rp-status.is-asking {
-    color: var(--rasp-deep);
   }
 
   /* over and under the headline and below the paragraph a ruling drops under its draft */
@@ -1197,10 +1161,6 @@
 }
 
 @media (max-width: 30rem) {
-  .rp-bar {
-    display: block;
-  }
-
   .rp-sora {
     position: relative;
   }
@@ -1244,15 +1204,6 @@
     padding-inline: 0.85rem;
   }
 
-  .rp-grounds {
-    justify-content: space-between;
-  }
-
-  .rp-grounds button {
-    flex: 1;
-    min-height: 44px;
-  }
-
   /* what i say can be longer than either side of the pen */
   .rp-mike .rp-flag,
   .rp-mike.is-flipped .rp-flag {
@@ -1262,6 +1213,96 @@
     max-width: calc(100vw - 2rem);
     white-space: normal;
     translate: clamp(0.5rem - var(--pen-x, 0px), 1.6rem, 100vw - var(--pen-x, 0px) - 100% - 1.2rem) 0;
+  }
+}
+
+/* a phone: my words, then the one question, as much of both as the first screen holds.
+   the doors, the agents' own corner and sora's seat are all somewhere further down */
+@media (max-width: 899px) {
+  :is(.rp-doors, .rp-sora, .rp-calm, .rp-handover, .rp-hint, .rp-visitor-no),
+  .rp-ask:not(.rp-visitor) {
+    display: none;
+  }
+
+  .rp-sheet {
+    padding-bottom: 2.2rem;
+  }
+
+  .rp-room-above {
+    height: 2.9rem;
+  }
+
+  .rp-room-under {
+    height: 3rem;
+  }
+
+  /* nothing is written below the paragraph here (scene.ts), so it takes no room */
+  .rp-room-below {
+    height: 0.4rem;
+  }
+
+  .rp-lede {
+    line-height: 2.1;
+  }
+
+  .rp-penbox {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 0.2rem 0 0;
+  }
+
+  .rp-strike {
+    font-size: 0.9rem;
+    text-align: left;
+  }
+
+  .rp-margin {
+    height: auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .rp-string {
+    top: -44px;
+    height: 88px;
+  }
+
+  .rp-visitor {
+    position: static;
+    padding: 2.6rem var(--rp-pad) calc(88px + 0.6rem);
+    transform: none;
+    visibility: visible;
+  }
+
+  .rp-visitor .rp-ask-who {
+    display: none;
+  }
+
+  .rp-visitor .rp-ask-q {
+    margin: 0;
+    font-size: clamp(1.5rem, 7.9vw, 3.6rem);
+    white-space: nowrap;
+  }
+
+  .rp-visitor .rp-picks {
+    gap: 0.65rem;
+    margin-top: 1.1rem;
+  }
+
+  .rp-visitor .rp-pick span {
+    padding: 1.05em 1.2em;
+  }
+
+  .rp-visitor-hi {
+    display: block;
+    margin-top: 1.2rem;
+    font-size: 0.95rem;
+  }
+
+  .rp-visitor-hi a {
+    color: inherit;
+    font-weight: 700;
   }
 }
 

@@ -6,13 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { applyGround, GROUNDS } from "../../lib/grounds";
 import { AGENTS, LINES, PEN, PHRASES, STET } from "../../lib/red-pen/lines";
 import type { DraftLine, Line, QuestionLine } from "../../lib/red-pen/lines";
-import { GroundSwitcher, RedPen } from "./red-pen";
+import { GroundSwitcher } from "../page-bar";
+import { RedPen } from "./red-pen";
 import { startScene } from "./scene";
 
-/** jsdom has no matchMedia; the first screen only asks it about reduced motion */
-function motion(reduced: boolean) {
+/** jsdom has no matchMedia; the first screen asks it about reduced motion and about a phone */
+function motion(reduced: boolean, phone = false) {
     vi.stubGlobal("matchMedia", (query: string) => ({
-        matches: reduced && query.includes("prefers-reduced-motion"),
+        matches: query.includes("prefers-reduced-motion") ? reduced : phone,
         media: query,
         addEventListener: () => {},
         removeEventListener: () => {},
@@ -42,8 +43,8 @@ afterEach(() => {
 });
 
 /** run the act on a rendered screen, the way the page does after hydration */
-function stage(lines = LINES as ReadonlyArray<Line>, reduced = false) {
-    motion(reduced);
+function stage(lines = LINES as ReadonlyArray<Line>, reduced = false, waved = true, phone = false) {
+    motion(reduced, phone);
     vi.useFakeTimers();
     const host = document.createElement("div");
     host.innerHTML = renderToString(createElement(RedPen));
@@ -51,6 +52,8 @@ function stage(lines = LINES as ReadonlyArray<Line>, reduced = false) {
     const root = host.querySelector(".rp") as HTMLElement;
     const before = root.outerHTML;
     const stop = startScene(root, lines, reduced);
+    // most of these are about what the agents do once the visitor has waved the first question away
+    if (waved) part(root, "visitor-no").click();
     const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
     /** wait until something is there, and return it */
     const until = async <T>(find: () => T | null | undefined | false, tries = 600): Promise<T> => {
@@ -70,6 +73,41 @@ const questions = (pick: (line: QuestionLine) => boolean) =>
 const groundQuestion = questions((l) => l.answers === "grounds");
 const wrongQuestion = questions((l) => l.answers !== "grounds" && l.answers.some((a) => a.draft));
 const flag = (root: HTMLElement) => part(root, "mike-flag").textContent;
+
+describe("the question for whoever is reading", () => {
+    it("is there before any script runs, and its first answer is a plain link to /hire", () => {
+        const host = document.createElement("div");
+        host.innerHTML = renderToString(createElement(RedPen));
+        expect(host.querySelector(".rp")?.classList.contains("is-visiting")).toBe(true);
+        const panel = part(host, "visitor");
+        expect(panel.querySelector("h2")?.textContent).toBe("what brings you here?");
+        expect(panel.querySelector('a[href="/hire"]')?.textContent).toBe("i'm hiring");
+        expect(panel.querySelectorAll(".rp-pick")).toHaveLength(3);
+    });
+
+    it("keeps the agents' questions back until it is waved away, then hands the keyboard to the margin", async () => {
+        const { root, wait, until, end } = stage(wrongQuestion, false, false);
+        await wait(40_000);
+        expect(root.classList.contains("is-visiting")).toBe(true);
+        expect(root.classList.contains("is-asking")).toBe(false);
+        expect(part(root, "calm").inert).toBe(true);
+        part(root, "visitor-no").click();
+        expect(root.classList.contains("is-visiting")).toBe(false);
+        expect(part(root, "visitor").inert).toBe(true);
+        expect(document.activeElement).toBe(part(root, "calm-take"));
+        await until(() => root.classList.contains("is-asking"));
+        end();
+    });
+
+    it("stays put on a phone, where nothing slides over an answer somebody is about to tap", async () => {
+        const { root, wait, end } = stage(wrongQuestion, false, false, true);
+        part(root, "visitor-no").click();
+        await wait(40_000);
+        expect(root.classList.contains("is-visiting")).toBe(true);
+        expect(root.classList.contains("is-asking")).toBe(false);
+        end();
+    });
+});
 
 describe("the first screen as rendered", () => {
     it("carries my own words as real text before any script runs", () => {
@@ -210,11 +248,11 @@ describe("an agent needs mike", () => {
     it("mike's answer about the ground never undoes a pick the visitor just made", async () => {
         const { root, until, end } = stage(groundQuestion);
         await until(() => root.classList.contains("is-asking"));
-        applyGround("obsidian");
+        applyGround("dark");
         const stored = vi.spyOn(localStorage, "setItem");
         await until(() => part(root, "ask").hidden);
-        expect(part(root, "ruled").textContent).toContain("obsidian.");
-        expect(document.documentElement.dataset.ground).toBe("obsidian");
+        expect(part(root, "ruled").textContent).toContain("dark.");
+        expect(document.documentElement.dataset.ground).toBe("dark");
         expect(stored).not.toHaveBeenCalled();
         end();
     });
@@ -260,7 +298,7 @@ describe("with reduced motion", () => {
         await wait(500);
         const sora = part(root, "sora");
         expect(sora.dataset.shown).toBeUndefined();
-        root.querySelector<HTMLButtonElement>(".rp-pick")?.click();
+        part(root, "ask").querySelector<HTMLButtonElement>(".rp-pick")?.click();
         await wait(1_500);
         expect(sora.dataset.shown).toBe("true");
         expect(root.classList.contains("is-asking")).toBe(true);
@@ -311,14 +349,14 @@ describe("the ground switcher", () => {
         const { container } = render(createElement(GroundSwitcher));
         const buttons = [...container.querySelectorAll("button")];
         expect(buttons.map((b) => b.textContent)).toEqual(GROUNDS.map((g) => g.label));
-        expect(buttons.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent)).toEqual(["paper"]);
+        expect(buttons.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent)).toEqual(["bright"]);
         await act(async () => {
-            fireEvent.click(buttons[2]);
+            fireEvent.click(buttons[1]);
         });
-        expect(document.documentElement.dataset.ground).toBe("obsidian");
+        expect(document.documentElement.dataset.ground).toBe("dark");
         expect(document.documentElement.dataset.theme).toBe("dark");
-        expect(localStorage.getItem("ground")).toBe("obsidian");
-        expect(buttons[2].getAttribute("aria-pressed")).toBe("true");
+        expect(localStorage.getItem("ground")).toBe("dark");
+        expect(buttons[1].getAttribute("aria-pressed")).toBe("true");
         expect(buttons[0].getAttribute("aria-pressed")).toBe("false");
     });
 });

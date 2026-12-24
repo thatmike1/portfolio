@@ -2,11 +2,11 @@
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Route as HomeRoute } from "./index";
+import { Home } from "./index";
 import { Route as HireRoute } from "./hire";
 
 const PAGES = {
-    home: HomeRoute.options.component,
+    home: Home,
     hire: HireRoute.options.component,
 };
 

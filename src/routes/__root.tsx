@@ -47,8 +47,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <html lang="en" suppressHydrationWarning>
             <head>
                 {/* two media-scoped theme-colors; HeadContent dedupes by name, so they live here */}
-                <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f3e6" />
-                <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#f8f3e6" />
+                <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f3e6" suppressHydrationWarning />
+                <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#f8f3e6" suppressHydrationWarning />
                 <HeadContent />
             </head>
             <body>

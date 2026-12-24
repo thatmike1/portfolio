@@ -7,9 +7,9 @@ import { SHOWCASE_IMAGES } from "./showcase-images-generated";
  * page or not, with what the page needs and what keeps it honest over time. the
  * homepage, /hire and the github profile readme all read it, so they cannot drift.
  *
- * to move a tile, change its `place`: the shelf it sits on, its size and its order
- * on that shelf (lower comes first; the numbers go up in tens so one can slot in
- * between). to take a project off the page, set `shown: false` and say why. no jsx
+ * to move a tile, change its `place`: the shelf it sits on, its order on that shelf
+ * (lower comes first; the numbers go up in tens so one can slot in between) and how
+ * much of a row it takes. to take a project off the page, set `shown: false` and say why. no jsx
  * to touch.
  *
  * house rules for the words: all lowercase, names included (other people's products
@@ -41,22 +41,27 @@ export type State = "live" | "parked" | "coming" | "retired";
 export type ShelfId = "barkestra-film" | "paid" | "the-desk" | "the-choosers" | "different-itches";
 
 /**
- * how big a project sits on its shelf.
- * wide: the big picture beside the story (with its toy, when board.tsx has one for it).
- * full: the picture runs the board's width.
- * half: half a row; two halves in a row sit side by side.
- * phones: the three-phone story with a toy under it.
- * film: a portrait film beside the story, the size of a section of its own.
+ * how a project is shown on its shelf.
+ * tile: its line, a picture or a live window, its toy when board.tsx has one, the words.
+ * phones: a story told on phone screens, with a toy.
+ * film: a portrait film beside the story.
+ * buzz: a working phone beside the story.
  * room: one entry in the smaller-rooms list.
  * archive: one line in the folded list of older experiments under the rooms
  */
-export type Size = "wide" | "full" | "half" | "phones" | "film" | "room" | "archive";
+export type Size = "tile" | "phones" | "film" | "buzz" | "room" | "archive";
+
+/** how much of a row a block takes on a wide screen, in sixths; a phone stacks them all */
+export type Span = 2 | 3 | 4 | 6;
 
 /**
- * where a project sits on the page. `shot` names which of its shots leads on the
- * board when that is not the first (the first still leads in the viewer and on /hire)
+ * where a project sits on the page. blocks fill a row until their spans make six, so
+ * the order and the spans are the whole layout; one without a span has the row to
+ * itself, and the rooms take the span of the first of them. `shot` names which of its
+ * shots leads on the board when that is not the first (the first still leads in the
+ * viewer and on /hire)
  */
-export type Place = { shelf: ShelfId; size: Size; order: number; shot?: number };
+export type Place = { shelf: ShelfId; size: Size; order: number; span?: Span; shot?: number };
 
 /**
  * what the page shows for a project: its pictures, a small live window into the real
@@ -115,12 +120,16 @@ export type Project = {
     /** where the page puts it; every shown project has one */
     place?: Place;
     /**
-     * an oklch hue angle for the tile's colour block: board.css makes a deep ground of
-     * it with light ink, and the same hue bright for the lit phrase and the links.
-     * raspberry (357) is the pen's, so tiles stay off 345 to 10, and neighbours on the
-     * page sit at least 40 apart
+     * an oklch hue angle for the tile's inks: board.css tints its text, small print and
+     * rules with it. raspberry (357) is the pen's, so tiles stay off 345 to 10, and
+     * neighbours on the page sit at least 40 apart
      */
     hue: number;
+    /**
+     * the flat colour its block is painted in on the bright page, whether that takes dark
+     * ink or light, and the deep one it wears on the dark page; every tile has one
+     */
+    field?: { colour: string; dark: string; tone: "light" | "dark" };
     window: Window;
     /** what is made up in its pictures or toy, when anything is */
     invented?: string;
@@ -163,7 +172,7 @@ export type Project = {
 
 /** a project as a picture tile draws it: the copy a tile needs is all there */
 export type ShowcaseProject = Project &
-    Required<Pick<Project, "purpose" | "summary" | "line" | "detail" | "use" | "stack" | "when">>;
+    Required<Pick<Project, "purpose" | "summary" | "line" | "detail" | "use" | "stack" | "when" | "field">>;
 
 /** a project whose tile is its film, with the still it opens on */
 export type FilmProject = ShowcaseProject & Required<Pick<Project, "film">>;
@@ -219,13 +228,13 @@ export const SHELVES: Shelf[] = [
         id: "the-desk",
         label: "the desk",
         head: {
-            count: "4 · three open all day",
+            count: "5 · three open all day",
             lede: {
                 lead: "three tools i keep open all day for working with a pile of ai agents, and ",
                 mark: "the library that lets them into my apps",
                 tail: ".",
             },
-            sub: "beadside, tally and oneset are open source, and the t3 fork has a showcase you can click through before you download it.",
+            sub: "beadside, tally and oneset are open source, and the t3 fork has a showcase you can click through before you download it. buzz is the one that stays on my phone.",
         },
     },
     {
@@ -262,7 +271,7 @@ const DEC_10 = "2026-12-10";
 const DEC_11 = "2026-12-11";
 /** barkestra's launch, and the day the paid things were photographed */
 const DEC_22 = "2026-12-22";
-/** messscribe's new homepage, the day it went live */
+/** the evening buzz was made, and messscribe's new homepage went live */
 const DEC_23 = "2026-12-23";
 const HIDDEN_ON_PROFILE = "on the github profile, not on the page: mike's call";
 
@@ -291,6 +300,7 @@ export const PROJECTS: Project[] = [
         shown: true,
         place: { shelf: "barkestra-film", size: "film", order: 10 },
         hue: 165,
+        field: { colour: "#07523f", dark: "#06291f", tone: "dark" },
         window: "picture",
         address: "https://barkestra.me/",
         reach: "live",
@@ -332,8 +342,9 @@ export const PROJECTS: Project[] = [
         name: "nexiflow",
         state: "live",
         shown: true,
-        place: { shelf: "paid", size: "wide", order: 5 },
-        hue: 210,
+        place: { shelf: "paid", size: "tile", order: 5, span: 3 },
+        hue: 225,
+        field: { colour: "#b4e1ff", dark: "#0c2d44", tone: "light" },
         window: "picture",
         invented: "the chats on the phone and in the second shot",
         address: "https://nexiflow.cz",
@@ -374,8 +385,9 @@ export const PROJECTS: Project[] = [
         name: "good cookie",
         state: "live",
         shown: true,
-        place: { shelf: "paid", size: "half", order: 10 },
-        hue: 55,
+        place: { shelf: "paid", size: "tile", order: 10, span: 3 },
+        hue: 72,
+        field: { colour: "#f5bd6f", dark: "#432905", tone: "light" },
         window: "picture",
         invented: "the shop the banner sits on",
         address: "https://goodcookie.app/",
@@ -410,8 +422,9 @@ export const PROJECTS: Project[] = [
         name: "tapeline size chart",
         state: "live",
         shown: true,
-        place: { shelf: "paid", size: "half", order: 20 },
-        hue: 310,
+        place: { shelf: "paid", size: "tile", order: 20, span: 2 },
+        hue: 305,
+        field: { colour: "#cdb7ff", dark: "#2c1b52", tone: "light" },
         window: "picture",
         invented: "the shirt, its shop and the measurements",
         address: "https://size-chart.thatmike1.dev/",
@@ -456,8 +469,9 @@ export const PROJECTS: Project[] = [
         name: "messscribe",
         state: "live",
         shown: true,
-        place: { shelf: "paid", size: "half", order: 30 },
-        hue: 255,
+        place: { shelf: "paid", size: "tile", order: 30, span: 2 },
+        hue: 262,
+        field: { colour: "#1d4fe0", dark: "#101f63", tone: "dark" },
         window: "picture",
         invented: "the voice note in the second shot",
         address: "https://www.ssscribe.app/",
@@ -499,8 +513,9 @@ export const PROJECTS: Project[] = [
         name: `${FACTS.actors.actors} apify actors`,
         state: "live",
         shown: true,
-        place: { shelf: "paid", size: "half", order: 40 },
-        hue: 130,
+        place: { shelf: "paid", size: "tile", order: 40, span: 2 },
+        hue: 92,
+        field: { colour: "#ffd84d", dark: "#332a06", tone: "light" },
         window: "picture",
         address: "https://apify.com/thatmike1",
         reach: "live",
@@ -537,8 +552,9 @@ export const PROJECTS: Project[] = [
         name: "beadside",
         state: "live",
         shown: true,
-        place: { shelf: "the-desk", size: "wide", order: 10 },
+        place: { shelf: "the-desk", size: "tile", order: 10, span: 3 },
         hue: 40,
+        field: { colour: "#ffb199", dark: "#4d1a12", tone: "light" },
         window: "picture",
         invented: "the backlog in every shot: a made-up shop (a tea shop in the december ones), its beads and the agents' questions",
         source: "https://github.com/thatmike1/beadside",
@@ -592,8 +608,9 @@ export const PROJECTS: Project[] = [
         name: "oneset",
         state: "live",
         shown: true,
-        place: { shelf: "the-desk", size: "wide", order: 15 },
-        hue: 195,
+        place: { shelf: "the-desk", size: "tile", order: 15, span: 3 },
+        hue: 170,
+        field: { colour: "#93e6c9", dark: "#07332a", tone: "light" },
         window: "picture",
         invented: "the shopping list in the shots and the toy. the shots are a throwaway app on the real library; the toy's doors run in your browser, with no server and no agent behind them",
         source: "https://github.com/thatmike1/oneset",
@@ -601,7 +618,7 @@ export const PROJECTS: Project[] = [
         purpose: "one action, every way in",
         summary: "i write an action once, and the page, my agents and my scripts all reach that one.",
         line: { lead: "i write an action once, and ", mark: "chatgpt can add oat milk", tail: " to our shopping list." },
-        detail: "a small node library: i define an action once with a zod schema, and one mount on the app's own http server serves it to the page with a live change stream, as an http api with an openapi document, an mcp server, a cli you download from the app and a claude code skill, plus a /setup page with the lines to paste. the bit i like: the mcp door is written by hand, the official sdk is only a dev dependency, and the tests run it side by side with the sdk's own server so the two have to answer alike. it came out of the workspace my business partner and i share with our agents.",
+        detail: "a small node library: i define an action once with a zod schema. one mount on the app's own http server then serves it to the page with a live change stream, as an http api with an openapi document, an mcp server, a cli you download from the app and a claude code skill, plus a /setup page with the lines to paste. the bit i like: the mcp door is written by hand, the official sdk is only a dev dependency, and the tests run it side by side with the sdk's own server so the two have to answer alike. it came out of the workspace my business partner and i share with our agents.",
         fact: onesetFact(),
         when: `since ${day("2026-11-17")} · ${FACTS.oneset.version} on npm · counted ${day(FACTS.oneset.readOn)}`,
         use: `${FACTS.oneset.apps} of my apps run on it · open source, on npm`,
@@ -637,8 +654,9 @@ export const PROJECTS: Project[] = [
         name: "tally",
         state: "live",
         shown: true,
-        place: { shelf: "the-desk", size: "full", order: 20 },
-        hue: 250,
+        place: { shelf: "the-desk", size: "tile", order: 20, span: 2 },
+        hue: 280,
+        field: { colour: "#2c22a6", dark: "#1a1560", tone: "dark" },
         window: "picture",
         invented: "a synthetic week of sessions and meter readings",
         source: "https://github.com/thatmike1/tally",
@@ -678,8 +696,9 @@ export const PROJECTS: Project[] = [
         name: "t3 code, forked",
         state: "live",
         shown: true,
-        place: { shelf: "the-desk", size: "wide", order: 30 },
-        hue: 150,
+        place: { shelf: "the-desk", size: "tile", order: 30, span: 2 },
+        hue: 235,
+        field: { colour: "#8fd3ff", dark: "#0a2f4a", tone: "light" },
         window: "picture",
         address: "https://t3.thatmike1.dev/",
         source: "https://github.com/thatmike1/t3code",
@@ -719,6 +738,30 @@ export const PROJECTS: Project[] = [
         note: "twenty-one is what the showcase site shows: the features.toml entries with status fork and site showcase, small or setup (5, 13 and 3), counted 4 dec 2026. recount when the site changes",
     },
 
+    {
+        id: "buzz",
+        name: "buzz",
+        state: "live",
+        shown: true,
+        place: { shelf: "the-desk", size: "buzz", order: 40, span: 2 },
+        hue: 305,
+        field: { colour: "#cdbfff", dark: "#33205c", tone: "light" },
+        window: "none",
+        invented: "every question on it",
+        reach: "private",
+        purpose: "my agents' questions on my phone",
+        summary: "my agents can buzz my phone, but only to ask me a question.",
+        line: { lead: "i gave myself ", mark: "six seconds", tail: " to take back a yes." },
+        detail: "buzz is a web app on my phone. when an agent needs me, i get one big question with big buttons underneath. if i tap yes, the server sits on it for six seconds. if i hit undo, the agent never finds out i said yes.",
+        fact: "an agent's key can ask a question and read my answer. it can't write one.",
+        use: "just me · behind my login",
+        stack: "vanilla js · one node process · web push · passkeys",
+        when: `on my phone since ${day(DEC_23)}`,
+        shots: [],
+        links: [],
+        note: "private, behind mike's login: never link to it, and never show a real question. the toy's questions are in src/components/buzz/questions.ts",
+    },
+
     // the choosers
     {
         id: "model-map",
@@ -726,8 +769,9 @@ export const PROJECTS: Project[] = [
         state: "live",
         shown: true,
         // the live window draws the frontier, so the board leads with the table instead of the chart
-        place: { shelf: "the-choosers", size: "wide", order: 10, shot: 1 },
-        hue: 295,
+        place: { shelf: "the-choosers", size: "tile", order: 10, span: 2, shot: 1 },
+        hue: 205,
+        field: { colour: "#045460", dark: "#032d34", tone: "dark" },
         window: "live",
         address: "https://models.thatmike1.dev/",
         reach: "live",
@@ -767,8 +811,9 @@ export const PROJECTS: Project[] = [
         name: "font tinder",
         state: "live",
         shown: true,
-        place: { shelf: "the-choosers", size: "half", order: 20 },
-        hue: 100,
+        place: { shelf: "the-choosers", size: "tile", order: 20, span: 2 },
+        hue: 95,
+        field: { colour: "#ffdc58", dark: "#322c08", tone: "light" },
         window: "picture",
         address: "https://fonts.thatmike1.dev/",
         reach: "live",
@@ -801,8 +846,9 @@ export const PROJECTS: Project[] = [
         name: "diskzokej",
         state: "live",
         shown: true,
-        place: { shelf: "the-choosers", size: "half", order: 30 },
-        hue: 320,
+        place: { shelf: "the-choosers", size: "tile", order: 30, span: 2 },
+        hue: 322,
+        field: { colour: "#f0bdf2", dark: "#3d1440", tone: "light" },
         window: "live",
         address: "https://diskzokej.thatmike1.dev/",
         reach: "live",
@@ -837,8 +883,9 @@ export const PROJECTS: Project[] = [
         name: "nákup",
         state: "live",
         shown: true,
-        place: { shelf: "different-itches", size: "phones", order: 10 },
-        hue: 120,
+        place: { shelf: "different-itches", size: "phones", order: 10, span: 4 },
+        hue: 128,
+        field: { colour: "#c3e59a", dark: "#1f3110", tone: "light" },
         window: "picture",
         invented: "the household: tomáš, bára and their groceries, in the shots and the toy",
         reach: "private",
@@ -877,8 +924,9 @@ export const PROJECTS: Project[] = [
         name: "canisee",
         state: "live",
         shown: true,
-        place: { shelf: "different-itches", size: "half", order: 15 },
-        hue: 255,
+        place: { shelf: "different-itches", size: "tile", order: 15, span: 2 },
+        hue: 262,
+        field: { colour: "#2450d8", dark: "#0f1f66", tone: "dark" },
         window: "picture",
         address: "https://canisee.thatmike1.dev/",
         reach: "live",
@@ -916,8 +964,9 @@ export const PROJECTS: Project[] = [
         name: "breakbeat loom",
         state: "live",
         shown: true,
-        place: { shelf: "different-itches", size: "half", order: 20 },
-        hue: 160,
+        place: { shelf: "different-itches", size: "tile", order: 20, span: 3 },
+        hue: 158,
+        field: { colour: "#0a5a3e", dark: "#062f21", tone: "dark" },
         window: "live",
         address: "https://breakbeat.thatmike1.dev/",
         reach: "live",
@@ -973,8 +1022,9 @@ export const PROJECTS: Project[] = [
         name: "powder lab",
         state: "live",
         shown: true,
-        place: { shelf: "different-itches", size: "wide", order: 40 },
-        hue: 200,
+        place: { shelf: "different-itches", size: "tile", order: 40, span: 3 },
+        hue: 60,
+        field: { colour: "#ffc48c", dark: "#45230a", tone: "light" },
         window: "live",
         address: "https://powder.thatmike1.dev/",
         source: "https://github.com/thatmike1/powder-lab",
@@ -1004,8 +1054,9 @@ export const PROJECTS: Project[] = [
         name: "posable",
         state: "live",
         shown: true,
-        place: { shelf: "different-itches", size: "wide", order: 45 },
-        hue: 312,
+        place: { shelf: "different-itches", size: "tile", order: 45, span: 3 },
+        hue: 308,
+        field: { colour: "#45126b", dark: "#2a0a45", tone: "dark" },
         window: "live",
         address: "https://posable.thatmike1.dev/",
         reach: "live",
@@ -1024,7 +1075,7 @@ export const PROJECTS: Project[] = [
         name: "ssscribe",
         state: "live",
         shown: true,
-        place: { shelf: "different-itches", size: "room", order: 50 },
+        place: { shelf: "different-itches", size: "room", order: 50, span: 3 },
         hue: 265,
         window: "none",
         reach: "private",
@@ -1235,7 +1286,7 @@ const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
 
 /** the copy a picture tile needs, checked: a tile without it throws while the page builds */
 export function asTile(project: Project): ShowcaseProject {
-    const missing = (["purpose", "summary", "line", "detail", "use", "stack", "when"] as const).filter(
+    const missing = (["purpose", "summary", "line", "detail", "use", "stack", "when", "field"] as const).filter(
         (key) => project[key] === undefined,
     );
     if (missing.length) throw new Error(`${project.id} is laid out as a tile but has no ${missing.join(", ")}`);

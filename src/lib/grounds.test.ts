@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { contrast } from "./contrast";
 import { DEFAULT_GROUND, GROUNDS, GROUND_INIT, GROUND_KEY, RETIRED, applyGround, isGround, onGround, readGround } from "./grounds";
 
 // vitest runs from the repo root; under jsdom import.meta.url is not a file url
@@ -17,47 +18,29 @@ function tokensOf(ground: string): Map<string, string> {
     return out;
 }
 
-/** oklch(l c h) to linear srgb, then the wcag relative luminance */
-function luminance(oklch: string): number {
-    const m = oklch.match(/oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/);
-    if (!m) throw new Error(`not a plain oklch colour: ${oklch}`);
-    const [L, C, H] = [Number(m[1]), Number(m[2]), (Number(m[3]) * Math.PI) / 180];
-    const a = C * Math.cos(H);
-    const b = C * Math.sin(H);
-    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-    const mm = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-    const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-    const clamp = (v: number) => Math.min(1, Math.max(0, v));
-    const r = clamp(4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s);
-    const g = clamp(-1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s);
-    const bl = clamp(-0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * s);
-    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
-}
-const contrast = (x: string, y: string) => {
-    const [hi, lo] = [luminance(x), luminance(y)].sort((p, q) => q - p);
-    return (hi + 0.05) / (lo + 0.05);
-};
-
 describe("the grounds", () => {
-    it("defaults to paper, and offers aubergine and obsidian beside it", () => {
-        expect(DEFAULT_GROUND).toBe("paper");
-        expect(GROUNDS.map((g) => g.id)).toEqual(["paper", "aubergine", "obsidian"]);
+    it("is bright by default, and dark beside it", () => {
+        expect(DEFAULT_GROUND).toBe("bright");
+        expect(GROUNDS.map((g) => g.id)).toEqual(["bright", "dark"]);
     });
 
     it("sends every retired ground to one that exists, and none of them is still offered", () => {
-        expect(RETIRED).toEqual({ night: "obsidian", cobalt: "aubergine", pad: "paper", bottle: "paper" });
+        expect(RETIRED).toEqual({
+            paper: "bright", pad: "bright", bottle: "bright",
+            aubergine: "dark", obsidian: "dark", night: "dark", cobalt: "dark",
+        });
         for (const [gone, to] of Object.entries(RETIRED)) {
             expect(isGround(gone), gone).toBe(false);
             expect(isGround(to), to).toBe(true);
         }
     });
 
-    it("has a block in styles.css for every ground, each defining the same tokens as paper", () => {
-        const paper = [...tokensOf("paper").keys()].filter((k) => !k.startsWith("--font") && k !== "--ease-out").sort();
-        expect(paper.length).toBeGreaterThan(25);
+    it("has a block in styles.css for every ground, each defining the same tokens as bright", () => {
+        const bright = [...tokensOf("bright").keys()].filter((k) => !k.startsWith("--font") && k !== "--ease-out").sort();
+        expect(bright.length).toBeGreaterThan(25);
         for (const ground of GROUNDS) {
             const mine = [...tokensOf(ground.id).keys()].filter((k) => !k.startsWith("--font") && k !== "--ease-out").sort();
-            expect(mine, ground.id).toEqual(paper);
+            expect(mine, ground.id).toEqual(bright);
         }
     });
 
@@ -111,22 +94,35 @@ describe("picking a ground", () => {
     });
 
     it("puts the ground and its light-or-dark on the root and remembers it", () => {
-        applyGround("aubergine");
-        expect(document.documentElement.dataset.ground).toBe("aubergine");
+        applyGround("dark");
+        expect(document.documentElement.dataset.ground).toBe("dark");
         expect(document.documentElement.dataset.theme).toBe("dark");
-        expect(localStorage.getItem(GROUND_KEY)).toBe("aubergine");
-        expect(readGround()).toBe("aubergine");
-        applyGround("paper");
+        expect(localStorage.getItem(GROUND_KEY)).toBe("dark");
+        expect(readGround()).toBe("dark");
+        applyGround("bright");
         expect(document.documentElement.dataset.theme).toBe("light");
+    });
+
+    it("colours the phone's bar over the page to match, from the head script and from the switch", () => {
+        document.head.innerHTML = '<meta name="theme-color" content="#f8f3e6">';
+        const bar = () => document.querySelector<HTMLMetaElement>("meta[name=theme-color]")?.content;
+        applyGround("dark");
+        expect(bar()).toBe("#0c0b11");
+        document.head.innerHTML = '<meta name="theme-color" content="#f8f3e6">';
+        new Function(GROUND_INIT)();
+        expect(bar()).toBe("#0c0b11");
+        applyGround("bright");
+        expect(bar()).toBe("#f8f3e6");
+        document.head.innerHTML = "";
     });
 
     it("tells whoever is listening, until they stop", () => {
         const heard = vi.fn();
         const stop = onGround(heard);
-        applyGround("obsidian");
+        applyGround("dark");
         stop();
-        applyGround("paper");
-        expect(heard.mock.calls).toEqual([["obsidian"]]);
+        applyGround("bright");
+        expect(heard.mock.calls).toEqual([["dark"]]);
     });
 
     it("still switches when storage is closed", () => {
@@ -136,37 +132,37 @@ describe("picking a ground", () => {
                 throw new Error("denied");
             },
         });
-        applyGround("obsidian");
-        expect(readGround()).toBe("obsidian");
+        applyGround("dark");
+        expect(readGround()).toBe("dark");
     });
 
-    it("reads paper off a root nobody has set, or one set to nonsense", () => {
-        expect(readGround()).toBe("paper");
+    it("reads bright off a root nobody has set, or one set to nonsense", () => {
+        expect(readGround()).toBe("bright");
         document.documentElement.dataset.ground = "plaid";
-        expect(readGround()).toBe("paper");
+        expect(readGround()).toBe("bright");
         expect(isGround("plaid")).toBe(false);
     });
 
-    it("the head script restores a saved ground, and falls back to paper on anything else", () => {
+    it("the head script restores a saved ground, and falls back to bright on anything else", () => {
         const boot = () => new Function(GROUND_INIT)();
-        localStorage.setItem(GROUND_KEY, "obsidian");
+        localStorage.setItem(GROUND_KEY, "dark");
         boot();
-        expect(document.documentElement.dataset.ground).toBe("obsidian");
+        expect(document.documentElement.dataset.ground).toBe("dark");
         expect(document.documentElement.dataset.theme).toBe("dark");
         for (const junk of ["plaid", "constructor", "__proto__", ""]) {
             localStorage.setItem(GROUND_KEY, junk);
             boot();
-            expect(document.documentElement.dataset.ground, junk).toBe("paper");
+            expect(document.documentElement.dataset.ground, junk).toBe("bright");
             expect(document.documentElement.dataset.theme, junk).toBe("light");
         }
         localStorage.clear();
         boot();
-        expect(document.documentElement.dataset.ground).toBe("paper");
+        expect(document.documentElement.dataset.ground).toBe("bright");
     });
 
     it("the head script moves a visitor off a retired ground and saves where they landed", () => {
         const boot = () => new Function(GROUND_INIT)();
-        for (const [gone, to] of [["night", "obsidian"], ["cobalt", "aubergine"], ["pad", "paper"], ["bottle", "paper"]]) {
+        for (const [gone, to] of Object.entries(RETIRED)) {
             localStorage.setItem(GROUND_KEY, gone);
             boot();
             expect(document.documentElement.dataset.ground, gone).toBe(to);
@@ -182,7 +178,7 @@ describe("picking a ground", () => {
             },
         });
         new Function(GROUND_INIT)();
-        expect(document.documentElement.dataset.ground).toBe("obsidian");
+        expect(document.documentElement.dataset.ground).toBe("dark");
         expect(document.documentElement.dataset.theme).toBe("dark");
     });
 });

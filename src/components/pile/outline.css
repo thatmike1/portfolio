@@ -1,0 +1,405 @@
+/*
+ * the outline (outline.tsx). it lies over the page's own gutter and takes no width from
+ * it: the pen, always; the beads while the page moves; the pile seen from the side when
+ * the pen is pressed. the beads and the pen are cut out in cream with a dark edge, like
+ * stickers, because they have to be seen on every colour the page has
+ */
+.ol {
+  --gut: 20px;
+  --bead: 9px;
+  /* where the nib rests, from the right edge */
+  --pen-x: -24;
+  --cut: #fffaf0;
+  --edge-ink: #1b1330;
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 100vh;
+  height: 100svh;
+  visibility: hidden;
+}
+
+.ol[data-on] {
+  visibility: visible;
+}
+
+@media (min-width: 900px) {
+  .ol {
+    --gut: clamp(28px, 3.4vw, 56px);
+    --bead: 12px;
+    --pen-x: -34;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* the beads                                                           */
+/* ------------------------------------------------------------------ */
+
+.ol-beads {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: var(--gut);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: clamp(30px, 6svh, 70px) clamp(22px, 4svh, 50px);
+  pointer-events: none;
+}
+
+.ol-beads i {
+  --field: var(--head-ink);
+  flex: none;
+  width: var(--bead);
+  height: var(--bead);
+  border-radius: 50%;
+  background: var(--cut);
+  border: 2.5px solid var(--field);
+  box-shadow:
+    0 0 0 2px var(--cut),
+    0 0 0 3px var(--edge-ink);
+  transform: scale(0);
+  transition: transform 200ms var(--ease-out) var(--late, 0ms);
+}
+
+.ol-beads i[data-bead='say-hi'] {
+  --field: #2440dc;
+}
+
+/* past it: filled in */
+.ol-beads i[data-past] {
+  background: var(--field);
+}
+
+.ol[data-awake]:not([data-open]) .ol-beads i {
+  transform: none;
+}
+
+.ol[data-awake]:not([data-open]) .ol-beads i:is([data-here], [data-aimed]) {
+  transform: scale(1.35);
+  transition-delay: 0ms;
+}
+
+/* a mouse can use the edge itself */
+.ol-strip {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ol-strip {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: var(--gut);
+    height: 100%;
+    cursor: pointer;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* the pen, and the name beside it                                     */
+/* ------------------------------------------------------------------ */
+
+.ol-pen {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+/* the drawing's nib is its bottom left corner, and the nib is where the pen is */
+.ol-pen .rp-pen-shape {
+  position: absolute;
+  left: -2px;
+  bottom: -2px;
+  width: 29px;
+  height: 29px;
+  transform-origin: 6% 94%;
+}
+
+@media (min-width: 900px) {
+  .ol-pen .rp-pen-shape {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+.ol-pen .rp-pen-body {
+  fill: #e0197d;
+  stroke: var(--cut);
+  stroke-width: 7;
+  paint-order: stroke;
+}
+
+.ol-pen .rp-pen-tip {
+  fill: var(--edge-ink);
+}
+
+/* a thumb's worth of room to take hold of it */
+.ol-handle {
+  position: absolute;
+  z-index: 2;
+  top: -34px;
+  right: 0;
+  width: 40px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px 0 0 14px;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ol-handle:active {
+  cursor: grabbing;
+}
+
+.ol-handle:focus-visible {
+  outline: 3px solid var(--edge-ink);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px var(--cut);
+}
+
+.ol[data-held] .ol-handle {
+  outline: none;
+  box-shadow: none;
+}
+
+@media (min-width: 900px) {
+  .ol-handle {
+    top: -42px;
+    width: 52px;
+    height: 58px;
+  }
+}
+
+.ol-flag {
+  position: absolute;
+  z-index: 2;
+  top: -1.35rem;
+  right: calc(var(--gut) + 22px);
+  margin: 0;
+  pointer-events: none;
+}
+
+.ol-flag b {
+  display: block;
+  padding: 0.62rem 0.95rem 0.68rem;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--band);
+  color: var(--name);
+  box-shadow:
+    0 0 0 2.5px var(--cut),
+    0 0 0 4px var(--edge-ink);
+  font-size: clamp(1.15rem, 1.4vw, 1.7rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  word-spacing: 0.1em;
+  line-height: 1.15;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.6);
+  transform-origin: 100% 100%;
+  transition:
+    transform 170ms var(--ease-out),
+    opacity 110ms,
+    visibility 0s 170ms;
+}
+
+.ol:is([data-held], [data-over], [data-hint]):not([data-open]) .ol-flag b {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+/* ------------------------------------------------------------------ */
+/* the pile from the side                                              */
+/* ------------------------------------------------------------------ */
+
+.ol :is(.ol-pile a, .ol-flag b) {
+  --field: var(--bg);
+  --field-dark: var(--bg);
+  --band: var(--field);
+  --name: var(--ink);
+}
+
+.ol :is(.ol-pile a, .ol-flag b)[data-tone='light'][style] {
+  --name: oklch(0.21 0.07 var(--tile-hue));
+}
+
+.ol :is(.ol-pile a, .ol-flag b)[data-tone='dark'] {
+  --name: #fffaf0;
+}
+
+:root[data-ground='dark'] .ol :is(.ol-pile a, .ol-flag b)[style*='--field'] {
+  --band: var(--field-dark);
+  --name: var(--field);
+}
+
+:root[data-ground='dark'] .ol :is(.ol-pile a, .ol-flag b)[style*='--field'][data-tone='dark'] {
+  --name: oklch(0.9 0.075 var(--tile-hue));
+}
+
+.ol-shade {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  background: #0c0b11;
+  opacity: 0;
+  /* gone when it's closed, not just clear: a clear one over the whole screen still costs frames */
+  visibility: hidden;
+  transition:
+    opacity 220ms,
+    visibility 0s 220ms;
+}
+
+.ol[data-open] .ol-shade {
+  opacity: 0.6;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.ol-pile {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto auto;
+  width: min(78vw, 25rem);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* clip sideways, so the bands can wait off the screen */
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s 260ms;
+}
+
+.ol[data-open] .ol-pile {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+/* nobody stacks paper straight: every band sticks out as far as it happens to */
+.ol-pile li {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  margin-left: 24px;
+  transform: translateX(105%);
+  transition: transform 200ms ease-in;
+}
+
+.ol-pile li:nth-child(3n) {
+  margin-left: 17px;
+}
+
+.ol-pile li:nth-child(4n + 1) {
+  margin-left: 29px;
+}
+
+.ol-pile li:nth-child(5n + 2) {
+  margin-left: 21px;
+}
+
+.ol-pile li:has([aria-current]) {
+  margin-left: 0;
+}
+
+.ol[data-open] .ol-pile li {
+  transform: none;
+  transition: transform 420ms cubic-bezier(0.2, 1.15, 0.35, 1) calc(var(--i) * 13ms);
+}
+
+.ol-shelf {
+  margin: 0;
+  padding: 0.42rem 1rem 0.3rem;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.ol-pile a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 29px;
+  padding: 0 3.4rem 0 1rem;
+  background: var(--band);
+  color: var(--name);
+  font-size: clamp(1.02rem, 2.35svh, 1.55rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  word-spacing: 0.1em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* its own word is written in ink on yellow, on the dark page too */
+:root .ol .ol-flag b[data-hint][style] {
+  --band: #ffd84d;
+  --name: #1b1330;
+}
+
+.ol-pile a[data-stop='top'] {
+  min-height: 44px;
+}
+
+.ol :is(.ol-pile a[data-stop='say-hi'], .ol-flag b[data-tone='dark']:not([style*='--field'])) {
+  --band: #2440dc;
+  --name: #ffd84d;
+}
+
+.ol-pile a[data-stop='say-hi'] {
+  min-height: 44px;
+}
+
+@media (hover: hover) {
+  .ol-pile a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.12em;
+    text-underline-offset: 0.16em;
+  }
+}
+
+.ol-pile a:focus-visible {
+  outline: 3px solid var(--name);
+  outline-offset: -5px;
+}
+
+/* the underline waits for the pen, which says when it gets there (pen-driver.ts) */
+[data-pile] em[data-arrival='arriving'] {
+  animation-duration: var(--pen-takes, 520ms);
+  animation-delay: var(--pen-gets-there, 160ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ol *,
+  .ol[data-open] .ol-pile li {
+    transition: none;
+  }
+}
+
+@media print {
+  .ol {
+    display: none;
+  }
+}

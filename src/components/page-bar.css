@@ -1,0 +1,78 @@
+/* the first screen's top line: the day in czechia, and what the page is written on */
+.pb-dateline {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.pb-date-short {
+  display: none;
+}
+
+/* both words get the same width, so the pill is one shape whichever of them wears it */
+.pb-grounds {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+.pb-grounds button {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  height: 2rem;
+  font: 600 0.8rem/1.25 var(--font-sans);
+  color: var(--muted);
+  background: none;
+  border: 0;
+  /* only the focus ring shows this one */
+  border-radius: 999px;
+  padding: 0 0.85rem;
+  cursor: pointer;
+  transition: color 160ms var(--ease-out);
+  white-space: nowrap;
+}
+
+/* the pill is drawn by itself, so the button can be taller than it for a thumb */
+.pb-grounds button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(50% - 1rem) 0;
+  border-radius: 1rem;
+  background-color: transparent;
+  transition: background-color 160ms var(--ease-out);
+}
+
+.pb-grounds button:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+
+.pb-grounds button[aria-pressed='true'] {
+  color: var(--bg);
+}
+
+.pb-grounds button[aria-pressed='true']::before {
+  background-color: var(--ink);
+}
+
+@media (max-width: 899px) {
+  .pb-date-long {
+    display: none;
+  }
+
+  .pb-date-short {
+    display: inline;
+  }
+
+  .pb-grounds button {
+    /* a thumb's height to press */
+    height: 44px;
+    padding: 0 0.75rem;
+  }
+
+  .pb-dateline {
+    white-space: nowrap;
+  }
+}

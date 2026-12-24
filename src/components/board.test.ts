@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Board, shelfRows } from "./board";
-import { PROJECTS } from "../lib/showcase";
+import { PROJECTS, SHELVES } from "../lib/showcase";
 import { FACTS } from "../lib/facts";
 import { ageOn, nextSky, rainingAfter, SkyColumn, skyBandAfter } from "./sky-report";
 import type { Sky } from "./sky-report";
@@ -24,18 +24,15 @@ const html = () => renderToString(createElement(Board));
 
 /** the ids of every row on a shelf, the way shelfRows lays them out */
 const rowIds = (shelf: string) =>
-    shelfRows(shelf as never).map((row) => {
-        switch (row.kind) {
-            case "tile":
-            case "phones":
-            case "film":
-                return row.project.id;
-            case "halves":
-                return row.projects.map((p) => p.id).join("+");
-            case "rooms":
-                return `rooms(${[...row.rooms, ...row.archive].map((r) => r.id).join(",")})`;
-        }
-    });
+    shelfRows(shelf as never).map((row) =>
+        row
+            .map((block) =>
+                block.kind === "rooms"
+                    ? `rooms(${[...block.rooms, ...block.archive].map((r) => r.id).join(",")})`
+                    : block.project.id,
+            )
+            .join("+"),
+    );
 
 describe("the board", () => {
     it("shows every project at once, nothing behind a tab or a hidden panel", () => {
@@ -48,6 +45,35 @@ describe("the board", () => {
         }
     });
 
+    it("folds every project behind a button, with all of it still in the page", () => {
+        const { container } = render(createElement(Board));
+        const tiles = [...container.querySelectorAll<HTMLElement>("article.tile")];
+        expect(tiles.length).toBeGreaterThan(14);
+        for (const tile of tiles) {
+            const more = tile.querySelector<HTMLButtonElement>(".tile-more");
+            expect(more?.getAttribute("aria-expanded"), tile.id).toBe("false");
+            expect(tile.querySelector(".tile-detail")?.textContent?.length, tile.id).toBeGreaterThan(40);
+            if (more) fireEvent.click(more);
+            expect(tile.dataset.open, tile.id).toBe("true");
+            if (more) fireEvent.click(more);
+            expect(tile.dataset.open, tile.id).toBeUndefined();
+        }
+    });
+
+    it("offers every picture that hides a toy on a phone as a way into it, and back", () => {
+        const { container } = render(createElement(Board));
+        const tiles = [...container.querySelectorAll<HTMLElement>("article.tile")].filter((t) => t.querySelector(".tile-try"));
+        expect(tiles.map((t) => t.id)).toEqual(["beadside", "oneset", "tally", "model-map", "diskzokej", "nakup", "breakbeat"]);
+        for (const tile of tiles) {
+            const tryIt = tile.querySelector<HTMLButtonElement>(".tile-try")!;
+            fireEvent.click(tryIt);
+            expect(tile.dataset.playing, tile.id).toBe("true");
+            expect(tryIt.textContent, tile.id).toBe("back to the picture");
+            fireEvent.click(tryIt);
+            expect(tile.dataset.playing, tile.id).toBeUndefined();
+        }
+    });
+
     it("shows nothing of a hidden project", () => {
         const page = html();
         for (const project of PROJECTS.filter((p) => !p.shown)) {
@@ -56,29 +82,32 @@ describe("the board", () => {
         }
     });
 
-    it("lays each shelf out exactly as the list says, halves in pairs and the rooms gathered", () => {
+    it("lays each shelf out exactly as the list says, side by side until a row is full", () => {
         expect(rowIds("barkestra-film")).toEqual(["barkestra"]);
-        expect(rowIds("paid")).toEqual(["nexiflow", "good-cookie+tapeline", "messscribe+apify-actors"]);
-        expect(rowIds("the-desk")).toEqual(["beadside", "oneset", "tally", "t3-code"]);
-        expect(rowIds("the-choosers")).toEqual(["model-map", "font-tinder+diskzokej"]);
+        expect(rowIds("paid")).toEqual(["nexiflow+good-cookie", "tapeline+messscribe+apify-actors"]);
+        expect(rowIds("the-desk")).toEqual(["beadside+oneset", "tally+t3-code+buzz"]);
+        expect(rowIds("the-choosers")).toEqual(["model-map+font-tinder+diskzokej"]);
         expect(rowIds("different-itches")).toEqual([
-            "nakup",
-            "canisee+breakbeat",
-            "powder-lab",
-            "posable",
-            "rooms(ssscribe,reader,on-task,cc-bench,aw-watcher-git)",
+            "nakup+canisee",
+            "breakbeat+powder-lab",
+            "posable+rooms(ssscribe,reader,on-task,cc-bench,aw-watcher-git)",
         ]);
     });
 
-    it("gives every tile the size its entry asks for", () => {
-        const page = html();
-        const CLASS = { wide: "tile--wide", full: "tile--full", half: "tile--half", phones: "tile--nakup", film: "tile--film" };
-        // the class list may wrap onto attributes in any order; read it off the article
-        for (const project of SHOWN) {
-            const size = project.place!.size;
-            if (size === "room" || size === "archive") continue;
-            const tag = page.match(new RegExp(`<article class="([^"]+)" id="${project.id}"`));
-            expect(tag?.[1].split(" "), project.id).toContain(CLASS[size]);
+    it("fills every row, so no block stands beside a hole", () => {
+        for (const shelf of SHELVES)
+            for (const row of shelfRows(shelf.id)) expect(row.reduce((sum, block) => sum + block.span, 0), shelf.id).toBe(6);
+    });
+
+    it("shows what a project is before anything is unfolded, in whole sentences", () => {
+        const { container } = render(createElement(Board));
+        for (const tile of container.querySelectorAll<HTMLElement>("article.tile")) {
+            const all = tile.querySelector(".tile-detail")!;
+            const rest = all.querySelector(".tile-rest")?.textContent ?? "";
+            const first = all.textContent!.slice(0, all.textContent!.length - rest.length);
+            expect(first, tile.id).toMatch(/[.!?]$/);
+            expect(first.length, tile.id).toBeGreaterThanOrEqual(60);
+            expect(first.length, tile.id).toBeLessThan(260);
         }
     });
 
@@ -96,22 +125,39 @@ describe("the board", () => {
         const font = PROJECTS.find((p) => p.id === "font-tinder")!;
         const before = font.place!;
         try {
-            // first on the shelf: it leads, alone in its row of halves, and diskzokej is left alone too
+            // first on the shelf: it leads the row
             font.place = { ...before, order: 5 };
-            expect(rowIds("the-choosers")).toEqual(["font-tinder", "model-map", "diskzokej"]);
-            // made wide: it gets a row of its own
-            font.place = { ...before, size: "wide" };
+            expect(rowIds("the-choosers")).toEqual(["font-tinder+model-map+diskzokej"]);
+            // given the whole row, it stands alone and the others wrap around it
+            font.place = { ...before, span: 6 };
             expect(rowIds("the-choosers")).toEqual(["model-map", "font-tinder", "diskzokej"]);
         } finally {
             font.place = before;
         }
     });
 
-    it("makes every project tile a dark block the minis can key their dark look off", () => {
+    it("says on every tile whether its colour takes dark ink or light, for the minis to key off", () => {
         const page = html();
         for (const project of SHOWN.filter((p) => !["room", "archive"].includes(p.place!.size))) {
-            expect(page, project.id).toMatch(new RegExp(`id="${project.id}"[^>]*data-tone="dark"`));
+            const tag = page.match(new RegExp(`<article[^>]*id="${project.id}"[^>]*>`))?.[0] ?? "";
+            expect(tag, project.id).toContain(`data-tone="${project.field!.tone}"`);
         }
+    });
+
+    it("hangs every tile and every shelf's header from a string", () => {
+        const page = html();
+        const strung = page.match(/class="[^"]*\bstrung\b/g) ?? [];
+        // buzz's phone has one of its own
+        expect(page.match(/class="string-edge"/g)).toHaveLength(strung.length);
+        for (const tag of page.match(/<article class="[^"]+"/g) ?? []) expect(tag).toContain("strung");
+    });
+
+    it("keeps the real buzz to myself: no link to it, and nothing on it but made-up questions", () => {
+        const tile = html().match(/<article[^>]*id="buzz"[\s\S]*?<\/article>/)?.[0] ?? "";
+        expect(tile).toContain("stays at home");
+        expect(tile).toContain("made-up question");
+        expect(tile).not.toContain("<a ");
+        expect(html()).not.toContain("buzz.thatmike1.dev");
     });
 
     it("says what is a picture and what is live", () => {
@@ -121,7 +167,7 @@ describe("the board", () => {
         expect(page).toContain('<span class="shot-stamp">picture · 2 oct 2026</span>');
         // each of the five live windows is stamped live, each toy a miniature
         expect(page.match(/<span class="mini-stamp">live<\/span>/g)).toHaveLength(5);
-        expect(page.match(/<span class="mini-stamp">miniature<\/span>/g)).toHaveLength(4);
+        expect(page.match(/<span class="mini-stamp">miniature<\/span>/g)).toHaveLength(5);
     });
 
     it("shows powder lab's live sand where its picture would be", () => {
@@ -161,15 +207,16 @@ describe("the board", () => {
     it("carries each project's hue on its tile, for the colour blocking", () => {
         const page = html();
         for (const project of SHOWN.filter((p) => !["room", "archive"].includes(p.place!.size))) {
-            expect(page, project.id).toMatch(new RegExp(`id="${project.id}"[^>]*style="--tile-hue:${project.hue}"`));
+            expect(page, project.id).toMatch(new RegExp(`id="${project.id}"[^>]*style="--tile-hue:${project.hue};--field:${project.field!.colour};--field-dark:${project.field!.dark}"`));
         }
     });
 
     it("leaves the toys out of the server render, so they cost nothing until someone gets near", () => {
         const page = html();
         expect(page).toContain("mini-wait");
-        expect(page).not.toContain("tally-chart");
-        expect(page).not.toContain("bs-composer");
+        expect(page).not.toContain("tally-track");
+        expect(page).not.toContain("bs-tracks");
+        expect(page).not.toContain("os-machine");
         expect(page).not.toContain("nk-sheet");
     });
 
@@ -247,32 +294,33 @@ describe("nákup's quantity parser", () => {
 });
 
 describe("tally miniature", () => {
-    it("scrubs the block by keyboard and comes back to now on escape", () => {
-        render(createElement(TallyMini));
-        const chart = screen.getByRole("slider");
-        expect(chart.getAttribute("aria-valuenow")).toBe("59");
-        fireEvent.keyDown(chart, { key: "Home" });
-        expect(chart.getAttribute("aria-valuenow")).toBe("0");
-        fireEvent.keyDown(chart, { key: "ArrowRight" });
-        fireEvent.keyDown(chart, { key: "ArrowRight" });
-        expect(chart.getAttribute("aria-valuetext")).toMatch(/^09:10: 1%/);
-        fireEvent.keyDown(chart, { key: "Escape" });
-        expect(chart.getAttribute("aria-valuenow")).toBe("59");
+    it("splits the meter by session and puts it back with the keyboard", () => {
+        vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
+        vi.stubGlobal("matchMedia", () => ({ matches: true }));
+        try {
+            render(createElement(TallyMini));
+            const track = screen.getByRole("slider");
+            expect(track.getAttribute("aria-valuetext")).toContain("59%");
+            fireEvent.keyDown(track, { key: "ArrowRight" });
+            expect(track.getAttribute("aria-valuetext")).toBe("cart 50%, settings 27%, map 20%, notes 2%");
+            fireEvent.keyDown(track, { key: "Enter" });
+            expect(track.getAttribute("aria-valuenow")).toBe("0");
+        } finally {
+            vi.unstubAllGlobals();
+        }
     });
 });
 
 describe("beadside miniature", () => {
-    it("flags the bead with your note, then lets the next session answer and clear the flag", () => {
+    it("hands a note to the next agent, then lets the visitor change the sign", () => {
         vi.useFakeTimers();
         render(createElement(BeadsideMini));
-        fireEvent.click(screen.getByRole("button", { name: /^a\. round per order/ }));
-        expect(screen.getByText("your note, still unread")).toBeTruthy();
-        act(() => {
-            vi.advanceTimersByTime(4000);
-        });
-        expect(screen.getByText(/going with a/)).toBeTruthy();
-        expect(screen.queryByText("your note, still unread")).toBeNull();
-        fireEvent.click(screen.getByRole("button", { name: "start over" }));
-        expect(screen.getByRole("button", { name: /^a\. round per order/ })).toBeTruthy();
+        for (const sign of ["teapot", "teacup"]) {
+            fireEvent.click(screen.getByRole("button", { name: new RegExp(sign) }));
+            expect(screen.getByRole("status").textContent).toContain("note sent");
+            act(() => { vi.advanceTimersByTime(600); });
+            expect(screen.getByRole("status").textContent).toContain(`read your note first and put a ${sign}`);
+            fireEvent.click(screen.getByRole("button", { name: /again/ }));
+        }
     });
 });

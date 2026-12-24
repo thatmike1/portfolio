@@ -1,6 +1,6 @@
 # portfolio
 
-personal site for [thatmike1](https://github.com/thatmike1). the hero is a tiny falling-sand toy (an homage to [powder-lab](https://github.com/thatmike1/powder-lab)) with "mike" written in raspberry sand; touch it and it crumbles.
+personal site for [thatmike1](https://github.com/thatmike1). the headline, "i make stuff.", is written in the stuff: every letter is one of the projects, and the full stop asks you a question. the lines between the sections are strings, pluck one.
 
 live at [thatmike1.dev](https://thatmike1.dev). the previous `thatmike1.portfolio.ssscribe.app` address permanently redirects here, including `/hire` and other paths.
 
@@ -24,6 +24,10 @@ pnpm run facts    # re-read the board's numbers off the projects (src/lib/board-
 
 ## structure
 
+- `src/components/red-pen/` — the first screen: my words, the agents that draft on them, the pen, and the question for whoever is reading
+- `src/components/letters/` — a headline made of the projects, shelved at `/lab/letters`
+- `src/components/strings/`, `src/lib/string-wave.ts` — the string along the top of every block
+- `src/components/buzz/` — buzz's phone and its made-up questions
 - `src/lib/sand-engine.ts` — the cellular automaton (pure ts, no react)
 - `src/components/weather-hero.tsx` — canvas, weather sim, pointer input, material toolbar, theme looks
 - `src/lib/theme.ts` — the three themes (light / dusk / dark), read + apply
@@ -34,9 +38,10 @@ pnpm run facts    # re-read the board's numbers off the projects (src/lib/board-
 - `src/lib/frost.ts` — snow and ice: flakes drift down and cap the word, freeze the lake, and the noon sun melts them
 - `src/lib/fish.ts` — fish for the lake: they arrive with the water, cruise the basin and now and then one leaps
 - `src/lib/frog.ts` — a frog that comes for the fireflies, sits on a letter and snaps them with its tongue
-- `src/routes/index.tsx` — the homepage: the masthead under the sky, then the board; `src/routes/hire.tsx` — the recruiter page
+- `src/routes/index.tsx` — the homepage: the red pen, then the board; `src/routes/hire.tsx` — the recruiter page
 - `src/components/board.tsx` — the shelves and tiles; `sky-report.tsx` — the sky column; `pixel-charts.tsx` — the grain charts
 - `src/components/minis/` — the four try-it toys, each its own lazy chunk
+- `src/components/pile/` — the way the page scrolls: blocks that slide over each other, and the pen at the edge that opens the outline
 - `scripts/board-facts.mjs` — reads every number the board states off the projects, dated
 - `src/lib/showcase.ts` — every project fact both pages show
 - `scripts/showcase-images.mjs` — master screenshots in, webp ladder + `src/lib/showcase-images-generated.ts` out; commit both

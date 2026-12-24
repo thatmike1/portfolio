@@ -166,8 +166,8 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
     const askEl = part("ask");
     const calm = part("calm");
     const calmTake = part("calm-take");
-    const status = part("status");
-    const statusTake = part("status-take");
+    const visitor = part("visitor");
+    const narrow = window.matchMedia("(max-width: 899px)");
     const take = part<HTMLButtonElement>("take");
     const takeLabel = part("take-label");
     const strike = part<HTMLButtonElement>("strike");
@@ -190,7 +190,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
 
     // what the screen said before the act, so stopping puts it back
     const before = new Map<HTMLElement, string>();
-    for (const node of [calmTake, statusTake, takeLabel, hint, ruled, meterNum, meterTake, mikeFlag, ...moods.values()])
+    for (const node of [calmTake, takeLabel, hint, ruled, meterNum, meterTake, mikeFlag, ...moods.values()])
         before.set(node, node.innerHTML);
 
     /* ───── the clock: every wait goes through it, it pauses off screen, and it ends with the scene ───── */
@@ -207,6 +207,8 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         clockRead = now;
         return clock;
     };
+    /** the first screen has been scrolled past */
+    let onGone = () => {};
     const timers = new Set<ReturnType<typeof setTimeout>>();
     const cleanups: Array<() => void> = [];
     const listen = <T extends Event>(target: EventTarget, type: string, fn: (e: T) => void, options?: AddEventListenerOptions) => {
@@ -222,6 +224,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         const io = new IntersectionObserver((entries) => {
             offscreen = !entries[entries.length - 1].isIntersecting;
             refreshPause();
+            if (offscreen) onGone();
         });
         io.observe(root);
         cleanups.push(() => io.disconnect());
@@ -448,8 +451,6 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
     function renderCalm() {
         const words = CALM[calmTurn % CALM.length];
         calmTake.textContent = words;
-        statusTake.textContent = asked ? `${asked.agent.name} needs mike ↓` : words;
-        status.classList.toggle("is-asking", Boolean(asked));
     }
 
     /** the record, for a reader who can't see the sheet: the last few, newest first */
@@ -552,6 +553,8 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
 
     /** a pair too wide for this screen sits out; over and under my words a ruling may drop to its own line */
     function holds(line: DraftLine): boolean {
+        // a phone has the visitor's question where a wide screen has room under the paragraph
+        if (narrow.matches && rowOf(line) === "below") return false;
         const { width, draft } = sizeOf(line);
         const room = roomWidth();
         return rowOf(line).startsWith("lede") ? width <= room : draft <= room;
@@ -959,6 +962,28 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
     const string = createString(part<SVGSVGElement>("string"), reduce);
     cleanups.push(() => string.stop());
 
+    // the first question is mine, to whoever is reading, and it is up before any script
+    // runs. on a wide screen it goes when it is answered, waved away or scrolled past,
+    // and only then do the agents start asking me things. on a phone it is the whole
+    // margin and stays: what a visitor is about to tap never gets covered
+    const visited = deferred();
+    let visiting = true;
+    function leaveVisitor(by?: "keyboard") {
+        if (!visiting || narrow.matches) return;
+        visiting = false;
+        root.classList.remove("is-visiting");
+        calm.inert = false;
+        visitor.inert = true;
+        string.pluck(-24, 0.6);
+        if (by) calmTake.focus({ preventScroll: true });
+        visited.done();
+    }
+    calm.inert = !narrow.matches;
+    onGone = () => leaveVisitor();
+    listen(part("visitor-no"), "click", () => leaveVisitor("keyboard"));
+    for (const go of root.querySelectorAll<HTMLElement>('[data-rp="visitor-go"]')) listen(go, "click", () => later(() => leaveVisitor(), 700));
+    later(() => string.pluck(30, 0.36), 700);
+
     const mineOf = ({ line }: Ask): number =>
         line.mine === "current" ? Math.max(0, GROUNDS.findIndex((g) => g.id === readGround())) : line.mine;
 
@@ -1063,6 +1088,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
     const held = () => pen === "you" || askEl.contains(document.activeElement) || askEl.matches(":hover");
 
     async function askLoop() {
+        await visited.finished;
         await sleep(9000);
         for (;;) {
             while (meter.limited()) await sleep(300);
@@ -1165,6 +1191,7 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         }
         const first = [asks.find((q) => q.then === "dog"), asks.find((q) => q.answers !== "grounds" && q.answers.some((a) => a.draft)), asks.find((q) => q.then === "ground")];
         const run = async () => {
+            await visited.finished;
             for (const line of first) {
                 if (!line) continue;
                 const agent = agentFor(line.agent);
@@ -1218,8 +1245,11 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         for (const caret of carets) caret.el.remove();
         askEl.replaceChildren();
         askEl.hidden = true;
-        calm.inert = false;
-        calm.removeAttribute("inert");
+        visited.done();
+        for (const node of [calm, visitor]) {
+            node.inert = false;
+            node.removeAttribute("inert");
+        }
         for (const cap of caps) {
             setCap(cap, false);
             cap.removeAttribute("class");
@@ -1232,10 +1262,10 @@ export function startScene(root: HTMLElement, lines: ReadonlyArray<Line>, reduce
         sora.classList.remove("is-arriving");
         for (const [node, html] of before) node.innerHTML = html;
         take.setAttribute("aria-pressed", "false");
-        status.classList.remove("is-asking");
         mikeEl.className = "rp-mike";
         mikeEl.removeAttribute("style");
         meterFill.removeAttribute("style");
         root.classList.remove("is-limited", "is-live", "is-asking", "has-pen");
+        root.classList.add("is-visiting");
     };
 }
