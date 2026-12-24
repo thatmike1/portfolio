@@ -49,6 +49,21 @@ describe("the board", () => {
         }
     });
 
+    it("folds every project behind a button only a phone shows, with all of it still in the page", () => {
+        const { container } = render(createElement(Board));
+        const tiles = [...container.querySelectorAll<HTMLElement>("article.tile")];
+        expect(tiles.length).toBeGreaterThan(14);
+        for (const tile of tiles) {
+            const more = tile.querySelector<HTMLButtonElement>(".tile-more");
+            expect(more?.getAttribute("aria-expanded"), tile.id).toBe("false");
+            expect(tile.querySelector(".tile-detail")?.textContent?.length, tile.id).toBeGreaterThan(40);
+            if (more) fireEvent.click(more);
+            expect(tile.dataset.open, tile.id).toBe("true");
+            if (more) fireEvent.click(more);
+            expect(tile.dataset.open, tile.id).toBeUndefined();
+        }
+    });
+
     it("shows nothing of a hidden project", () => {
         const page = html();
         for (const project of PROJECTS.filter((p) => !p.shown)) {

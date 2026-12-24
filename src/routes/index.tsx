@@ -1,37 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LightboxProvider } from "../components/lightbox";
-import { Board } from "../components/board";
+import { Board, Tried } from "../components/board";
+import { RedPen } from "../components/red-pen/red-pen";
 import { StringEdge } from "../components/strings/string-edge";
-import { DayDial } from "../components/letters/day-dial";
-import { HeroSwitch, heroOf } from "../components/letters/hero-switch";
-import type { Hero } from "../components/letters/hero-switch";
-import { LettersHero } from "../components/letters/letters-hero";
 import { DAY_JOB } from "../lib/day-job";
 
-export const Route = createFileRoute("/")({
-    component: HomeRoute,
-    // ?hero= picks another first screen, so the ideas can be compared on a preview
-    validateSearch: (search: Record<string, unknown>) => {
-        const hero = heroOf(search.hero);
-        return hero ? { hero } : {};
-    },
-});
-
-function HomeRoute() {
-    const { hero } = Route.useSearch();
-    return <Home hero={hero} />;
-}
+export const Route = createFileRoute("/")({ component: Home });
 
 /**
- * the front page: a headline made of my projects, then the board of everything i
- * made, a shelf at a time, and the sign-off
+ * the front page: the red pen's first screen (my words, with scripted agents drafting
+ * on them) and its one question for whoever is reading, then the board of everything
+ * i made, a shelf at a time, and the sign-off
  */
-export function Home({ hero }: { hero?: Hero }) {
+export function Home() {
     return (
         <LightboxProvider>
             <main className="fusion">
-                <HeroSwitch hero={hero} />
-                {hero === "day" ? <DayDial /> : <LettersHero key={hero} asking={hero === "ask"} />}
+                <RedPen />
 
                 <div className="field">
                     <Board />
@@ -39,7 +24,10 @@ export function Home({ hero }: { hero?: Hero }) {
                     <footer className="signoff strung" id="say-hi">
                         <StringEdge />
                         <section className="signoff-col signoff-hi" aria-labelledby="hi-heading">
-                            <h2 id="hi-heading">say hi</h2>
+                            <h2 id="hi-heading">
+                                <Tried over="say hi" ink={4} />
+                                say hi
+                            </h2>
                             <p className="signoff-lede">
                                 no contact form, i'm one guy. email me or poke around the github.
                             </p>
@@ -80,9 +68,9 @@ export function Home({ hero }: { hero?: Hero }) {
                             <p className="colophon">
                                 built with tanstack start, because i lowkey hate next.js. set in
                                 sora, which is also my dog's name. no cookies, anonymous pageviews.
-                                the letters
-                                at the top are my projects and the lines are strings, in case you
-                                got this far without plucking one.
+                                the agents at the top are scripted, and none of their drafts made
+                                it in. the lines are strings, in case you got this far without
+                                plucking one.
                                 <br />© 2026 michal pšenčík · czechia
                             </p>
                         </section>

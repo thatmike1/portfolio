@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentType, CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { reducedMotion } from "../../lib/arrival";
-import { projectById, PROJECTS } from "../../lib/showcase";
+import { anyProject, goTo } from "../../lib/go-to";
+import { projectById } from "../../lib/showcase";
 import { Dateline, GroundSwitcher } from "../page-bar";
 import { A, E, F1, F2, I, K, M, S, Stop, T, U } from "./glyphs";
 import type { GlyphProps } from "./glyphs";
@@ -43,19 +44,6 @@ const STOP = LETTERS.length - 1;
 const TURNS = [0, 6, 3, 9, 4, 7, 10, 2, 5, 1, 8];
 const REST = 1500;
 
-/** every project with a block of its own, for "pick one for me" */
-const BLOCKS = PROJECTS.filter((p) => p.shown && p.place && !["room", "archive"].includes(p.place.size)).map((p) => p.id);
-
-function goTo(id: string) {
-    const node = document.getElementById(id);
-    if (!node) return;
-    node.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" });
-    // a keyboard carries on from where the page went
-    if (!node.hasAttribute("tabindex")) node.setAttribute("tabindex", "-1");
-    node.focus({ preventScroll: true });
-    history.replaceState(history.state, "", `#${id}`);
-}
-
 /**
  * buzz's question, over the whole first screen. the colour floods out of the full stop,
  * and the three answers each do what they say
@@ -91,12 +79,12 @@ function Ask({ from, onClose, onGo }: { from: { x: number; y: number } | null; o
                     <button type="button" onClick={() => onGo("things-i-made")}>
                         show me what you make
                     </button>
-                    <button type="button" onClick={() => onGo(BLOCKS[Math.floor(Math.random() * BLOCKS.length)])}>
+                    <button type="button" onClick={() => onGo(anyProject())}>
                         pick one for me
                     </button>
                 </div>
                 <p className="ask-small">
-                    this is <a href="#buzz">buzz</a>, the screen my agents use to ask me things.
+                    this is <a href="/#buzz">buzz</a>, the screen my agents use to ask me things.
                 </p>
             </div>
         </section>
@@ -244,7 +232,7 @@ export function LettersHero({ asking: startAsking = false }: { asking?: boolean 
                                         );
                                     return (
                                         <a
-                                            href={`#${id}`}
+                                            href={`/#${id}`}
                                             key={index}
                                             aria-label={`${char}: ${project.name}, ${project.purpose}`}
                                             onPointerDown={(event) => {
@@ -267,7 +255,7 @@ export function LettersHero({ asking: startAsking = false }: { asking?: boolean 
                     </nav>
                     <div className="lh-side">
                         <p className="lh-name" aria-hidden="true">
-                            <a href={`#${name.id}`} tabIndex={-1} key={name.id}>
+                            <a href={`/#${name.id}`} tabIndex={-1} key={name.id}>
                                 <b>{name.name}</b>
                                 <span>{name.purpose}</span>
                             </a>

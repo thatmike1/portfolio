@@ -63,6 +63,8 @@
   --hairline: color-mix(in oklch, var(--ink) 24%, transparent);
   --rule: color-mix(in oklch, var(--ink) 34%, var(--tile-field));
   --shadow: color-mix(in oklch, black 45%, var(--tile-field));
+  /* the pen keeps its pink on a dark block */
+  --pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 6.8C22 4.4 64 2.7 112 2.9 152 3.1 180 3.9 200 5 178 6.7 150 7 108 7.3 66 7.7 30 8.6 1 9.6Z' fill='oklch(0.74 0.19 357)'/%3E%3C/svg%3E");
   --on-pen: oklch(0.2 0.06 357);
 }
 
@@ -76,8 +78,8 @@
 .fusion :is(.tile-line, .shelf-lede, .signoff-take) em {
   font-style: normal;
   color: var(--lit);
-  background: linear-gradient(var(--rasp), var(--rasp)) no-repeat 0 96% / 100% 0.1em;
-  padding-bottom: 0.04em;
+  background: var(--pen-line) no-repeat 0 100% / 100% 0.17em;
+  padding-bottom: 0.08em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
@@ -87,7 +89,7 @@
    phrase-sized box; a line already on screen when the page lands is underlined from
    the start, and so is every line under reduced motion (useArrival says settled) */
 .fusion em[data-arrival='waiting'] {
-  background-size: 0% 0.1em;
+  background-size: 0% 0.17em;
 }
 
 .fusion em[data-arrival='arriving'] {
@@ -96,12 +98,62 @@
 
 @keyframes pen-underline {
   from {
-    background-size: 0% 0.1em;
+    background-size: 0% 0.17em;
   }
 
   to {
-    background-size: 100% 0.1em;
+    background-size: 100% 0.17em;
   }
+}
+
+/* an agent had a go at the headings too. what it wrote is struck, once, by the same
+   pen as on the first screen, and my own word stands beside it */
+.tried {
+  --stroke: 0.46em;
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--ink-a, var(--a1));
+  margin-right: 0.7em;
+  white-space: nowrap;
+  background: var(--pen-line) no-repeat -0.2em 64% / calc(100% + 0.4em) var(--stroke);
+  padding-inline: 0.25em;
+  margin-left: -0.25em;
+}
+
+/* a heading too big to share its line with what was struck gives it the line above */
+.signoff-hi .tried {
+  display: block;
+  width: fit-content;
+  font-size: 0.55em;
+  margin-bottom: 0.3em;
+}
+
+.tried[data-arrival='waiting'] {
+  background-size: 0% var(--stroke);
+}
+
+.tried[data-arrival='arriving'] {
+  animation: pen-strike 420ms cubic-bezier(0.3, 0, 0.2, 1) 320ms both;
+}
+
+@keyframes pen-strike {
+  from {
+    background-size: 0% var(--stroke);
+  }
+
+  to {
+    background-size: calc(100% + 0.4em) var(--stroke);
+  }
+}
+
+.tried[data-ink='1'] { --ink-a: var(--a1); }
+.tried[data-ink='2'] { --ink-a: var(--a2); }
+.tried[data-ink='3'] { --ink-a: var(--a3); }
+.tried[data-ink='4'] { --ink-a: var(--a4); }
+
+/* no agent's ink reads on the sign-off's blue */
+.signoff .tried {
+  color: color-mix(in oklch, var(--ink) 72%, var(--bg));
 }
 
 .board-label,
@@ -148,6 +200,10 @@
 .shelf-head .board-label {
   grid-column: 1 / -1;
   margin-bottom: 1.4rem;
+  font-size: clamp(1.05rem, 1.15vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
 }
 
 .shelf-lede {
@@ -299,6 +355,11 @@
 .tile-spec { grid-area: spec; }
 .tile-phones { grid-area: phones; }
 .tile-song { grid-area: song; }
+.tile-more { grid-area: more; }
+
+.tile-more {
+  display: none;
+}
 
 .tile-name {
   justify-content: flex-start;
@@ -482,8 +543,10 @@
 }
 
 /* a picture swings up into place the first time its block comes in, as if it was hung
-   on the string. transform only, once, and a block already on screen skips it */
-@media (prefers-reduced-motion: no-preference) {
+   on the string. transform only, once, and a block already on screen skips it. only
+   where pictures are small: turning a picture 1700px wide dropped every second frame of
+   a first scroll in firefox (24 dec 2026) */
+@media (prefers-reduced-motion: no-preference) and (max-width: 899px) {
   .tile[data-arrival='waiting'] .tile-shot .shot-seat {
     transform: translateY(90px) rotate(2.2deg);
   }
@@ -1068,6 +1131,172 @@
 
   .tile-phones > li {
     scroll-snap-align: start;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* a phone: every project folded                                       */
+/* ------------------------------------------------------------------ */
+
+/* thirty-odd screens of scrolling was the page's worst habit on a phone. folded, a
+   project is its name, its line, one look at it, and a row with the ways in; the rest
+   is a press away and opens where it is. the live ones keep their toy, the toy is the look */
+@media (max-width: 899px) {
+  .fusion {
+    --top: 1rem;
+    --bottom: 0rem;
+  }
+
+  .tile {
+    grid-template-areas: 'head' 'shot' 'meta' 'more' 'detail' 'progress' 'toy' 'fact' 'spec';
+  }
+
+  .tile--nakup {
+    grid-template-areas: 'head' 'phones' 'meta' 'more' 'detail' 'toy' 'spec';
+  }
+
+  .tile--film {
+    grid-template-areas: 'head' 'shot' 'meta' 'more' 'detail' 'song' 'fact' 'spec';
+  }
+
+  .tile--buzz {
+    grid-template-areas: 'head' 'toy' 'meta' 'more' 'detail' 'fact' 'spec';
+  }
+
+  .tile:not(.tile--list) {
+    --line: clamp(1.5rem, 6.6vw, 2.6rem);
+  }
+
+  .tile:not(.tile--film) .tile-line {
+    font-size: var(--line);
+  }
+
+  .tile:not([data-open], .tile--list) :is(.tile-detail, .tile-fact, .tile-song, .tile-spec, .tile-progress),
+  .tile:not([data-open], .tile--buzz) .tile-play {
+    display: none;
+  }
+
+  .tile-more {
+    display: block;
+    position: relative;
+    z-index: 1;
+    justify-self: start;
+    min-height: 44px;
+    margin-top: 0.5rem;
+    padding: 0.55rem 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    font: 650 0.95rem/1.2 var(--font-sans);
+    color: var(--ink);
+    background: color-mix(in oklch, var(--ink) 12%, var(--bg));
+    cursor: pointer;
+  }
+
+  .tile-more:active {
+    transform: scale(0.97);
+  }
+
+  .tile-more:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .tile[data-open] .tile-more {
+    margin-bottom: 1.3rem;
+  }
+
+  /* beside the ways in, on the same row, where there are some */
+  .tile:not(.tile--film):has(.tile-links) .tile-more {
+    justify-self: end;
+    margin-top: -44px;
+  }
+
+  .tile:not(.tile--film) .tile-links {
+    min-height: 44px;
+    align-items: center;
+    max-width: 60%;
+  }
+
+  .tile--nakup .tile-phones {
+    grid-template-columns: repeat(3, 158px);
+    padding-block: 1rem 0;
+  }
+
+  /* a picture's date and caption are in the viewer it opens, and unfolding moves nothing above the button */
+  .tile :is(.tile-shot, .tile-phone).shot figcaption,
+  .tile--nakup .shot-hint {
+    display: none;
+  }
+
+  .tile--buzz .bz {
+    height: 35rem;
+  }
+
+  .tile-shot,
+  .tile--film .tile-shot {
+    margin-block: 1rem 0;
+  }
+
+  .tile :is(.tile-meta),
+  .tile--film .tile-meta {
+    margin: 0.9rem 0 0;
+  }
+
+  .tile[data-open] .tile-detail {
+    animation: tile-unfold 320ms var(--ease-out);
+  }
+
+  .shelf-head {
+    padding-top: calc(44px + 1.4rem);
+    padding-bottom: calc(88px + 0.4rem);
+    row-gap: 0.7rem;
+  }
+
+  .shelf-head .board-label {
+    margin-bottom: 0.2rem;
+    align-items: baseline;
+  }
+
+  /* what was struck stands over the heading that replaced it, not in front of it */
+  .shelf-head .tried {
+    display: block;
+    width: fit-content;
+    font-size: 0.86em;
+    margin-bottom: 0.35em;
+  }
+
+  .shelf-head .board-count {
+    align-self: end;
+  }
+
+  .shelf-lede,
+  #different-itches .shelf-lede {
+    font-size: clamp(1.75rem, 7.8vw, 3.2rem);
+  }
+
+  /* the price tags hang on one line you can push along */
+  .price-list {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--edge);
+    margin: 0.4rem calc(var(--edge) * -1) 0;
+    padding: 0.6rem var(--edge) 0.8rem;
+    scrollbar-width: none;
+  }
+
+  .price-list li {
+    flex: 0 0 9.6rem;
+    min-height: 7.6rem;
+    scroll-snap-align: start;
+  }
+}
+
+@keyframes tile-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
   }
 }
 

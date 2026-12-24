@@ -13,7 +13,7 @@ export const Route = createFileRoute("/lab/")({
 });
 
 type Experiment = {
-    slug: "dust" | "frost" | "fragile" | "red-pen" | "redline" | "weather";
+    slug: "dust" | "frost" | "fragile" | "letters" | "redline" | "weather";
     name: string;
     meta: string;
     body: string;
@@ -50,10 +50,10 @@ const EXPERIMENTS: Array<Experiment> = [
         body: "clouds are fractal noise snapped to the sand grid. dense cells rain, rain fills the lake the name stands in, the lake runs off both ends of the island and falls past the intro copy. no keyframes anywhere \u2014 the sky and the ground feed each other. graduated: it is the front page now, and its three skies are the site's three themes. this copy keeps the soak tool and the drop count.",
     },
     {
-        slug: "red-pen",
-        name: "the red pen",
-        meta: "react + one hand-written driver · no canvas",
-        body: "the front page of december 2026. four scripted agents keep typing portfolio clichés into my words, and one raspberry caret goes round striking them with a ruling. take the pen and strike a few.",
+        slug: "letters",
+        name: "the letters",
+        meta: "hand-drawn svg + css \u00b7 no canvas",
+        body: "\u201ci make stuff.\u201d drawn with the stuff: a letter per project, each one alive, and a full stop that asks what brings you here. shelved until every letter has earned its place.",
     },
     {
         slug: "redline",

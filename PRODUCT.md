@@ -27,7 +27,7 @@ Hand-built, playful, stubborn. The voice matches his GitHub bio: "product engine
 
 ## Design Principles
 
-1. **Practice what you preach.** The site itself must be a "cool thing he made". The headline is written in his projects: every letter of "i make stuff." is one of them, alive and a way down to it, and the full stop is buzz, which asks the visitor a question. The edges between the sections are strings that ring when you cross them. The falling-sand toy that opened the page in autumn lives on as powder lab's live example, and the red pen that followed it is at `/lab/red-pen`.
+1. **Practice what you preach.** The site itself must be a "cool thing he made": the first screen is a working act, the red pen. Scripted agents write the clichés a portfolio usually opens with between the lines of his own words, his pen strikes each one and writes why, and the visitor can take the pen and cross out anything, his words included (he puts those back). The margin beside it is his real tools in miniature: agents stopping to ask him something (beadside) and a five-hour meter draining (tally). The first thing beside it is a question for the visitor, "what brings you here?", and its answers take them there. The edges between the sections are strings that bend as you scroll. The falling-sand toy that used to be the hero lives on as powder lab's live example.
 2. **His words, not marketing words.** Copy is lowercase, first-person, concrete. Real numbers, real tricks ("the noita trick"), real admissions.
 3. **Colour with commitment.** Every project is a flat, bright block of its own, the same colour on whichever ground the visitor picks (paper by default). Raspberry is the pen: the strings, the underline, the links, never a flat surface. Cobalt and yellow belong to buzz and mean a question. Not a safe dev-blue page, not a terminal-dark theme.
 4. **Specifics are the flex.** Every project blurb names one genuinely clever implementation detail instead of three adjectives.
@@ -36,7 +36,7 @@ Hand-built, playful, stubborn. The voice matches his GitHub bio: "product engine
 ## Accessibility & Inclusion
 
 - WCAG AA contrast minimum everywhere (body ≥4.5:1)
-- The first screen's letters are drawings over a plain text heading; each one is a real, named link, the full stop is a real button, and the question it opens is a dialog that gives focus back
-- Full prefers-reduced-motion alternative: the letters hold still and still say what they are, the strings are straight lines, and the sand never runs by itself
+- The act on the first screen is decorative: the headline, lede and doors are real text in the HTML, the agents' drafts are hidden from assistive tech with a readable record of the rulings beside them, and the pen, the question for the visitor and the agents' questions are real buttons and links
+- Full prefers-reduced-motion alternative: nothing types or moves; the first screen is a still, marked-up proof whose pen and questions still work, the strings are straight lines, and the sand never runs by itself
 - No sound ever starts by itself; the two things that play (barkestra's film and the beat on breakbeat loom's tile) start on a press and show their stop the whole time
 - Touch scrolling must not be hijacked by the canvas (touch-action: pan-y)

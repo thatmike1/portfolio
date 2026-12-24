@@ -24,10 +24,10 @@ pnpm run facts    # re-read the board's numbers off the projects (src/lib/board-
 
 ## structure
 
-- `src/components/letters/` — the first screen: which project each letter is, how it's drawn and how it plays. `?hero=ask` and `?hero=day` are two other first screens
+- `src/components/red-pen/` — the first screen: my words, the agents that draft on them, the pen, and the question for whoever is reading
+- `src/components/letters/` — a headline made of the projects, shelved at `/lab/letters`
 - `src/components/strings/`, `src/lib/string-wave.ts` — the string along the top of every block
 - `src/components/buzz/` — buzz's phone and its made-up questions
-- `src/components/red-pen/`, `src/lib/red-pen/` — the first screen of december 2026, now at `/lab/red-pen`
 - `src/lib/sand-engine.ts` — the cellular automaton (pure ts, no react)
 - `src/components/weather-hero.tsx` — canvas, weather sim, pointer input, material toolbar, theme looks
 - `src/lib/theme.ts` — the three themes (light / dusk / dark), read + apply
@@ -38,7 +38,7 @@ pnpm run facts    # re-read the board's numbers off the projects (src/lib/board-
 - `src/lib/frost.ts` — snow and ice: flakes drift down and cap the word, freeze the lake, and the noon sun melts them
 - `src/lib/fish.ts` — fish for the lake: they arrive with the water, cruise the basin and now and then one leaps
 - `src/lib/frog.ts` — a frog that comes for the fireflies, sits on a letter and snaps them with its tongue
-- `src/routes/index.tsx` — the homepage: the letters, then the board; `src/routes/hire.tsx` — the recruiter page
+- `src/routes/index.tsx` — the homepage: the red pen, then the board; `src/routes/hire.tsx` — the recruiter page
 - `src/components/board.tsx` — the shelves and tiles; `sky-report.tsx` — the sky column; `pixel-charts.tsx` — the grain charts
 - `src/components/minis/` — the four try-it toys, each its own lazy chunk
 - `scripts/board-facts.mjs` — reads every number the board states off the projects, dated

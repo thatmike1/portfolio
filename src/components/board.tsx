@@ -1,7 +1,8 @@
-import { lazy } from "react";
+import { lazy, useState } from "react";
 import type { ComponentType, CSSProperties, LazyExoticComponent, ReactNode } from "react";
 import { useArrival } from "../lib/arrival";
 import { day, FACTS } from "../lib/facts";
+import { TRIED_HEADINGS } from "../lib/red-pen/lines";
 import { asFilm, asRoom, asTile, FOR_SALE, SHELVES, shownOn } from "../lib/showcase";
 import type {
     DatedShot,
@@ -151,6 +152,29 @@ export function Lit({ children }: { children: ReactNode }) {
     );
 }
 
+/**
+ * the generic heading an agent wrote first, struck out before my own. the strike is
+ * drawn once as it scrolls in; a screen reader only gets the heading that stands
+ */
+export function Tried({ over, ink }: { over: string; ink: 1 | 2 | 3 | 4 }) {
+    const [ref, arrival] = useArrival<HTMLElement>(0.9);
+    const words = TRIED_HEADINGS[over];
+    if (!words) return null;
+    return (
+        <s className="tried" ref={ref} data-arrival={arrival} data-ink={ink} aria-hidden="true">
+            {words}
+        </s>
+    );
+}
+
+/** which agent had a go at which shelf */
+const TRIED_BY: Partial<Record<ShelfData["id"], 1 | 2 | 3 | 4>> = {
+    paid: 4,
+    "the-desk": 3,
+    "the-choosers": 2,
+    "different-itches": 1,
+};
+
 export function Marked({ line }: { line: Line }) {
     return (
         <>
@@ -213,6 +237,21 @@ const SIZES = {
 } as const;
 
 type Variant = "wide" | "full" | "half";
+
+/**
+ * on a phone a project is folded to what it is, what it looks like and the way in; this
+ * opens the rest of it in place. a wide screen shows everything and has no button
+ * (board.css), so nothing is ever only behind it there
+ */
+function useFold(id: string, toy = false) {
+    const [open, setOpen] = useState(false);
+    const more = (
+        <button type="button" className="tile-more" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+            {open ? "fold it up" : toy ? "story + toy" : "the story"}
+        </button>
+    );
+    return { open: open || undefined, more };
+}
 
 /** the project's hue and its block's flat colour, for the tokens board.css makes of them */
 const painted = (project: ShowcaseProject) =>
@@ -297,6 +336,7 @@ function Tile({
     const plays = Boolean(play) && Boolean(lead);
     const setup = project.id === "oneset";
     const [ref, arrival] = useArrival<HTMLElement>(0.12);
+    const { open, more } = useFold(project.id, plays);
     const size = setup ? "setup" : variant === "wide" && !plays ? "plain" : variant;
     const classes = [
         "tile strung",
@@ -311,11 +351,13 @@ function Tile({
             id={project.id}
             ref={ref}
             data-arrival={arrival}
+            data-open={open}
             aria-labelledby={`name-${project.id}`}
             data-tone={project.field.tone}
             style={painted(project)}
         >
             <StringEdge />
+            {more}
             <div className="tile-story">
                 <header className="tile-head">
                     <Name project={project} />
@@ -370,15 +412,18 @@ function Tile({
  */
 function PhonesTile({ project }: { project: ShowcaseProject }) {
     const toy = TOYS[project.id];
+    const { open, more } = useFold(project.id, true);
     return (
         <article
             className="tile strung tile--nakup"
             id={project.id}
+            data-open={open}
             aria-labelledby={`name-${project.id}`}
             data-tone={project.field.tone}
             style={painted(project)}
         >
             <StringEdge />
+            {more}
             <header className="tile-head">
                 <Name project={project} />
                 <p className="tile-line">
@@ -419,15 +464,18 @@ function PhonesTile({ project }: { project: ShowcaseProject }) {
  */
 function FilmTile({ project }: { project: FilmProject }) {
     const { film, shots } = project;
+    const { open, more } = useFold(project.id);
     return (
         <article
             className="tile strung tile--film"
             id={project.id}
+            data-open={open}
             aria-labelledby={`name-${project.id}`}
             data-tone={project.field.tone}
             style={painted(project)}
         >
             <StringEdge />
+            {more}
             <header className="tile-head">
                 <Name project={project} heading="h2" />
                 <p className="tile-line">
@@ -458,15 +506,18 @@ function FilmTile({ project }: { project: FilmProject }) {
  * here leads to the real one, which is mine alone
  */
 function BuzzTile({ project }: { project: ShowcaseProject }) {
+    const { open, more } = useFold(project.id);
     return (
         <article
             className="tile strung tile--buzz"
             id={project.id}
+            data-open={open}
             aria-labelledby={`name-${project.id}`}
             data-tone={project.field.tone}
             style={painted(project)}
         >
             <StringEdge />
+            {more}
             <header className="tile-head">
                 <Name project={project} />
                 <p className="tile-line">
@@ -669,7 +720,10 @@ function Shelf({ shelf, first }: { shelf: ShelfData; first: boolean }) {
                 <header className="shelf-head strung">
                     <StringEdge />
                     <h2 className="board-label" id={`${shelf.id}-label`}>
-                        <span>{shelf.label}</span>
+                        <span>
+                            <Tried over={shelf.label} ink={TRIED_BY[shelf.id] ?? 1} />
+                            {shelf.label}
+                        </span>
                         <span className="board-count">{head.count}</span>
                     </h2>
                     <p className="shelf-lede">
@@ -712,6 +766,10 @@ function rowKey(row: Row): string {
 export function Board() {
     return (
         <div className="board" id="things-i-made">
+            <noscript>
+                {/* without a script nothing can be unfolded, so nothing is folded */}
+                <style>{`.tile .tile-more{display:none!important}.tile:not([data-open]) :is(.tile-detail,.tile-fact,.tile-song,.tile-spec,.tile-progress){display:block!important}`}</style>
+            </noscript>
             {SHELVES.map((shelf, index) => (
                 <Shelf key={shelf.id} shelf={shelf} first={index === 0} />
             ))}

@@ -74,6 +74,12 @@
   --a3: oklch(0.5 0.17 306);
   --a4: oklch(0.48 0.105 240);
   --on-agent: oklch(0.98 0.01 95);
+  /* the panel an agent's question arrives on, and what is written on it */
+  --ask: oklch(0.37 0.19 264);
+  --on-ask: oklch(0.98 0.01 95);
+  /* one stroke of the pen as a picture, stretched under a lit phrase or through a struck
+     heading. a data uri can't read --rasp, so each ground and the board's blocks draw their own */
+  --pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 6.8C22 4.4 64 2.7 112 2.9 152 3.1 180 3.9 200 5 178 6.7 150 7 108 7.3 66 7.7 30 8.6 1 9.6Z' fill='oklch(0.56 0.21 357)'/%3E%3C/svg%3E");
 
   --font-sans: 'Sora Variable', 'Sora Fallback', system-ui, sans-serif;
   --font-mono: 'Martian Mono Variable', 'Martian Mono Fallback', monospace;
@@ -163,6 +169,9 @@
   --a3: oklch(.851 .099 250);
   --a4: oklch(.853 .111 56);
   --on-agent: oklch(.206 .047 298);
+  --ask: oklch(.876 .149 89);
+  --on-ask: oklch(.206 .047 298);
+  --pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 6.8C22 4.4 64 2.7 112 2.9 152 3.1 180 3.9 200 5 178 6.7 150 7 108 7.3 66 7.7 30 8.6 1 9.6Z' fill='oklch(0.745 0.192 351)'/%3E%3C/svg%3E");
 }
 
 /* obsidian: pitch gallery-black vinyl sleeve with bone-white type, neon raspberry
@@ -197,6 +206,9 @@
   --a3: oklch(0.85 0.08 300);
   --a4: oklch(0.86 0.1 68);
   --on-agent: oklch(0.16 0.03 290);
+  --ask: oklch(0.45 0.19 292);
+  --on-ask: oklch(0.975 0.008 95);
+  --pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M0 6.8C22 4.4 64 2.7 112 2.9 152 3.1 180 3.9 200 5 178 6.7 150 7 108 7.3 66 7.7 30 8.6 1 9.6Z' fill='oklch(0.69 0.215 356)'/%3E%3C/svg%3E");
 }
 
 /* ------------------------------------------------------------------ */

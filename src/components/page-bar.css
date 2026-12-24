@@ -26,7 +26,7 @@
 .pb-grounds button {
   font: 600 0.8rem/1 var(--font-sans);
   color: var(--muted);
-  background: none;
+  background-color: transparent;
   border: 0;
   border-radius: 999px;
   padding: 0.55rem 0.8rem;
@@ -41,7 +41,7 @@
 
 .pb-grounds button[aria-pressed='true'] {
   color: var(--bg);
-  background: var(--ink);
+  background-color: var(--ink);
 }
 
 @media (max-width: 899px) {
@@ -59,8 +59,12 @@
   }
 
   .pb-grounds button {
+    /* a thumb's height to press, a pill's height to see */
     min-height: 44px;
-    padding-inline: 0.6rem;
+    padding: 0 0.7rem;
+    border: solid transparent;
+    border-width: 7px 0;
+    background-clip: padding-box;
   }
 
   .pb-dateline {

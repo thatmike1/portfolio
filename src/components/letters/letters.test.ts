@@ -6,8 +6,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PROJECTS } from "../../lib/showcase";
 import { BuzzPhone } from "../buzz/buzz-phone";
 import { BUZZ_QUESTIONS } from "../buzz/questions";
-import { DayDial, STOPS } from "./day-dial";
-import { heroOf } from "./hero-switch";
 import { LettersHero, WORDS } from "./letters-hero";
 
 const motion = (reduced: boolean) =>
@@ -57,7 +55,7 @@ describe("the headline", () => {
         expect(lede.trim().endsWith("except printers.")).toBe(true);
         expect([...host.querySelectorAll(".lh-doors a")].map((a) => a.getAttribute("href"))).toEqual(["/hire", "mailto:misa.psencik@gmail.com"]);
         const links = [...host.querySelectorAll("a.lh-letter")];
-        expect(links.map((a) => a.getAttribute("href"))).toEqual(WORDS.flat().slice(0, -1).map((l) => `#${l.id}`));
+        expect(links.map((a) => a.getAttribute("href"))).toEqual(WORDS.flat().slice(0, -1).map((l) => `/#${l.id}`));
         for (const link of links) expect(link.getAttribute("aria-label")?.length).toBeGreaterThan(10);
     });
 
@@ -109,22 +107,5 @@ describe("buzz's toy", () => {
             for (const text of [q.ask, q.why, ...q.answers, ...q.said]) expect(text).toBe(text.toLowerCase());
             for (const answer of q.answers) expect(answer.length).toBeLessThanOrEqual(24);
         }
-    });
-});
-
-describe("the other first screens", () => {
-    it("knows its two, and nothing else", () => {
-        expect(["ask", "day", "letters", 3, undefined].map(heroOf)).toEqual(["ask", "day", undefined, undefined, undefined]);
-    });
-
-    it("turns the dial to a thing i really made, until it is a printer", () => {
-        render(createElement(DayDial));
-        const dial = screen.getByRole("slider");
-        STOPS.forEach((stop, i) => {
-            fireEvent.change(dial, { target: { value: String(i) } });
-            expect(screen.getByRole("heading").textContent?.replace(/\s+/g, " ")).toBe(`give me ${stop.time} and i'll make ${stop.thing}.`);
-            if (stop.id) expect(SHOWN.has(stop.id)).toBe(true);
-        });
-        expect(STOPS.at(-1)?.thing).toBe("a printer work");
     });
 });

@@ -1,19 +1,23 @@
-/* the first screen: a sheet of my words, four scripted agents drafting on it, and
-   one raspberry caret striking what they write. colours come from the ground
-   (src/styles.css): --rasp is the pen, --a1..4 the agents' inks. everything here
-   is flat paint on small elements; the only things that move are the carets
-   (transform) and a struck draft's line (background-size) */
+/* the first screen: my words set double-spaced, like a manuscript sent out for
+   marking, with everything the agents write and everything my pen does laid over the
+   sheet between the lines. nothing in the flow ever changes size. beside it the
+   margin, behind a red line that is a string. colours come from the ground
+   (src/styles.css): --rasp is the pen, --a1..4 the agents' inks, --ask the panel an
+   agent's question arrives on. only small things move: carets, the pen, a stroke
+   being drawn, and the one panel (transform) */
 
 .rp {
   --rp-pad: clamp(20px, 3.4vw, 84px);
+  --rp-margin: clamp(19rem, 23.5vw, 38rem);
   position: relative;
-  min-height: 100vh;
-  min-height: 100svh;
+  /* the first block of work shows its edge under the fold: there is more, and it starts here.
+     its string hangs over this block's last 88px, and --rp-foot keeps those free */
+  --rp-foot: 64px;
+  min-height: calc(100vh - clamp(48px, 6vh, 84px) + 44px);
+  min-height: calc(100svh - clamp(48px, 6vh, 84px) + 44px);
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(20rem, 25vw, 31rem);
-  grid-template-rows: auto 1fr;
-  column-gap: clamp(2rem, 3.6vw, 5.5rem);
-  padding: clamp(14px, 1.5vw, 30px) var(--rp-pad) clamp(22px, 2.2vw, 44px);
+  grid-template-columns: minmax(0, 1fr) var(--rp-margin);
   overflow: hidden;
   line-height: 1.6;
 }
@@ -23,62 +27,63 @@
   color: var(--on-pen);
 }
 
+.rp-sheet {
+  position: relative;
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(14px, 1.5vw, 30px) clamp(1.5rem, 2.4vw, 4rem) calc(clamp(16px, 1.8vw, 36px) + var(--rp-foot)) var(--rp-pad);
+  /* a sideways drag is ink, an up or down one still scrolls the page */
+  touch-action: pan-y pinch-zoom;
+}
+
+.rp.has-pen .rp-sheet {
+  cursor: var(--rp-pen-cursor), crosshair;
+}
+
 /* ───── the bar: where and when, and the ground ───── */
 
 .rp-bar {
-  grid-column: 1 / -1;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding-bottom: clamp(10px, 1.2vw, 22px);
 }
 
-/* a phone's stand-in for the margin, which is a scroll away there */
-.rp-status {
-  display: none;
-}
+/* ───── my words ───── */
 
-/* ───── the sheet: my words ───── */
-
-.rp-sheet {
+.rp-words {
   container-type: inline-size;
-  align-self: center;
-  min-width: 0;
-  padding-bottom: clamp(0.5rem, 2vh, 2rem);
-}
-
-/* the slots are where agents put things that are not mine. their height is
-   reserved, so a draft arriving or leaving never moves my words */
-.rp-slot {
+  flex: 1;
   display: flex;
-  position: relative;
-}
-
-.rp-slot-a {
-  height: 2.3rem;
-  align-items: flex-end;
-  padding-bottom: 0.35rem;
-}
-
-.rp-slot-b {
-  height: clamp(3.4rem, 6vh, 4.6rem);
-  align-items: flex-start;
-  padding-top: 0.7rem;
-}
-
-.rp-slot-c {
-  height: clamp(4.2rem, 8vh, 5.4rem);
-  align-items: center;
-}
-
-.rp-slot-in {
+  flex-direction: column;
+  justify-content: center;
   min-width: 0;
+}
+
+/* the rooms are rows kept free over, under and below my words. their height is set, so
+   a mark arriving or leaving never moves anything */
+.rp-room {
+  flex: none;
+}
+
+.rp-room-above {
+  height: clamp(2.1rem, 2.6cqi, 3.4rem);
+}
+
+.rp-room-under {
+  height: clamp(2.6rem, 3.6cqi, 4.6rem);
+}
+
+.rp-room-below {
+  height: clamp(3.6rem, 5cqi, 6.4rem);
 }
 
 .rp-headline {
   color: var(--head-ink);
-  font-size: clamp(3.2rem, 15.6cqi, 15rem);
+  /* one line at every size: as wide as the sheet, unless the screen is short */
+  font-size: clamp(3rem, min(17.2cqi, 27vh), 22rem);
   font-weight: 800;
   letter-spacing: -0.05em;
   line-height: 0.9;
@@ -92,41 +97,35 @@
   color: var(--rasp);
 }
 
-.rp-headline [data-low] {
-  transition: color 0.18s;
-}
-
 .rp-headline .is-up {
   color: var(--ink-a, var(--a1));
-  cursor: var(--rp-pen-cursor), pointer;
 }
 
 .rp-body {
   display: flex;
   align-items: flex-end;
+  justify-content: space-between;
   gap: clamp(1.5rem, 3vw, 4rem);
 }
 
 .rp-lede {
-  font-size: clamp(1.1rem, 1.25vw + 0.4rem, 1.8rem);
-  line-height: 1.46;
+  --lede: clamp(1.1rem, 0.6rem + 1.5cqi, 2.5rem);
+  font-size: var(--lede);
+  /* double-spaced: the free half of every line is where the marks go */
+  line-height: 2.5;
   font-weight: 400;
   /* widths up here are in em, never ch: a ch is the font's own zero, so it changes
      when the web font replaces its fallback and everything sized by it jumps */
-  max-width: 33.3em;
-  /* one empty line under my sentence (1.46em is the line height), for a draft
-     typed into it: the scene turns this into a min-height once it starts */
-  padding-bottom: 1.46em;
+  max-width: 39em;
   text-wrap: pretty;
   flex: 0 1 auto;
   color: var(--lede-ink);
 }
 
-/* from here the lede is large text, so a lighter ink still reads. the floor keeps
-   it at 24px where a scrollbar gutter takes a few px off 100vw */
-@media (min-width: 1408px) {
+/* from here the lede is large text, so a lighter ink still reads */
+@media (min-width: 1600px) {
   .rp-lede {
-    font-size: clamp(1.5rem, 1.25vw + 0.4rem, 1.8rem);
+    font-size: max(1.5rem, var(--lede));
     color: var(--lede-ink-large);
   }
 }
@@ -138,13 +137,35 @@
 }
 
 .rp-lede em.is-kept {
-  background: linear-gradient(var(--rasp), var(--rasp)) no-repeat 0 96% / 100% 0.12em;
+  background: linear-gradient(var(--rasp), var(--rasp)) no-repeat 0 74% / 100% 0.12em;
 }
 
-.rp-comma.is-out {
-  color: var(--ink-a, var(--a1));
-  text-decoration: line-through;
-  text-decoration-thickness: 0.09em;
+.rp-lede [data-at] {
+  white-space: nowrap;
+}
+
+/* the phrase a draft is about, while the draft stands */
+.rp [data-at] {
+  text-decoration: underline dotted transparent;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 200ms;
+}
+
+.rp-lede [data-at].is-aimed {
+  text-decoration-color: var(--ink-a);
+}
+
+/* dots under a phrase: a proofreader's "let it stand" */
+.rp [data-at].is-stet {
+  text-decoration: underline dotted var(--rasp);
+  text-decoration-thickness: 0.13em;
+  text-underline-offset: 0.2em;
+}
+
+.rp-headline [data-at].is-stet {
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.06em;
 }
 
 /* sora keeps her seat from the first paint and is only unseen until somebody
@@ -254,42 +275,197 @@
   outline-offset: 6px;
 }
 
-.rp-doors a,
-.rp-m-foot a {
+.rp-doors a:not(.rp-cta),
+.rp-tools a {
   color: var(--rasp-deep);
   text-decoration: underline;
   text-decoration-thickness: 0.09em;
   text-underline-offset: 0.22em;
+  transition: color 160ms var(--ease-out), text-decoration-color 160ms var(--ease-out);
 }
 
-.rp-doors a:hover,
-.rp-m-foot a:hover {
+.rp-doors a:not(.rp-cta):hover,
+.rp-tools a:hover {
   color: var(--ink);
   text-decoration-color: var(--rasp);
 }
 
-.rp-hint {
+/* ───── the foot: the pen to take, and the way down to the work ───── */
+
+.rp-penbox {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 1.2rem;
+  padding-top: clamp(1.2rem, 3vh, 3rem);
+  /* the way down stands at the other end of this row */
+  padding-right: clamp(20rem, 26vw, 40rem);
+}
+
+.rp-pen-shape {
+  display: block;
+  overflow: visible;
+}
+
+.rp-pen-body {
+  fill: var(--rasp);
+  stroke: var(--bg);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.rp-pen-tip {
+  fill: var(--ink);
+}
+
+/* a button on its hard shadow, like every other one up here: a press goes into it */
+.rp-take {
+  position: relative;
+  font: 700 0.95rem/1 var(--font-sans);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0 4px 4px 0;
+  cursor: pointer;
+}
+
+.rp-take::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translate(4px, 4px);
+  background: var(--shadow);
+}
+
+.rp-take > span {
+  position: relative;
   display: flex;
-  gap: 0.65rem;
-  align-items: baseline;
-  margin-top: 1.1rem;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem 0.5rem 0.8rem;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  transition: transform 0.1s;
+}
+
+.rp-take b {
+  font-weight: 700;
+  /* wide enough for both of its labels, so the row stays put when it changes */
+  min-width: 6.6em;
+  text-align: left;
+}
+
+.rp-take .rp-pen-shape {
+  width: 1.5rem;
+  height: 1.5rem;
+  transition: opacity 0.18s, transform 0.18s var(--ease-out);
+}
+
+.rp-take:hover > span {
+  transform: translate(-1px, -1px);
+}
+
+.rp-take:hover .rp-pen-shape {
+  transform: rotate(-12deg);
+}
+
+.rp-take:active > span {
+  transform: translate(4px, 4px);
+}
+
+/* the pen is out of the button while a visitor is holding it */
+.rp.has-pen .rp-take .rp-pen-shape {
+  opacity: 0.22;
+}
+
+:is(.rp-take, .rp-strike):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 6px;
+}
+
+/* the hint and the pen's own button share a place: one steps back as the other comes */
+.rp-hint,
+.rp-strike {
+  grid-area: 1 / 2;
+  transition: opacity 0.2s, visibility 0.2s;
+}
+
+.rp-hint {
   font-size: 0.84rem;
+  line-height: 1.5;
   color: var(--muted);
-  max-width: 45.9em;
+  max-width: 34em;
 }
 
-.rp-hint i {
-  flex: none;
-  width: 0.55rem;
-  height: 0.55rem;
-  background: var(--rasp);
-  transform: translateY(-0.05rem);
+.rp-strike {
+  justify-self: start;
+  font: 700 0.95rem/1.2 var(--font-sans);
+  color: var(--rasp-deep);
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  cursor: pointer;
+  text-decoration: line-through;
+  text-decoration-thickness: 0.12em;
+  text-decoration-color: var(--rasp);
+  opacity: 0;
+  visibility: hidden;
 }
 
-/* ───── drafts: whatever an agent typed. never my ink, always its agent's ───── */
+.rp-strike:hover {
+  color: var(--ink);
+}
+
+.rp.has-pen .rp-hint {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.rp.has-pen .rp-strike {
+  opacity: 1;
+  visibility: visible;
+}
+
+.rp-handover {
+  grid-area: 1 / 1;
+  place-self: end;
+  margin: 0 clamp(1.5rem, 2.4vw, 4rem) calc(clamp(16px, 1.8vw, 36px) + var(--rp-foot)) 0;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.7rem;
+  font-size: clamp(1.05rem, 1.15vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--rasp-deep);
+  text-decoration: none;
+}
+
+.rp-handover svg {
+  width: 2.6em;
+  height: 3em;
+  margin-bottom: -0.5em;
+  fill: none;
+  stroke: var(--rasp);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+  transition: transform 220ms var(--ease-out);
+}
+
+.rp-handover:hover svg {
+  transform: translateY(5px);
+}
+
+/* ───── marks: what an agent wrote, my line through it, and why ───── */
 
 .rp {
-  --rp-pen-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 25l2.2-7.4L19.6 3.2a2.6 2.6 0 0 1 3.7 0l1.5 1.5a2.6 2.6 0 0 1 0 3.7L10.4 22.8z' fill='%23e8468f' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M3 25l2.2-7.4 5.2 5.2z' fill='%23fff'/%3E%3C/svg%3E") 3 25;
+  --rp-pen-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 44 44'%3E%3Cpath d='M3 41 8.4 26.6 29.8 5.2a5 5 0 0 1 7.1 0l1.9 1.9a5 5 0 0 1 0 7.1L17.4 35.6z' fill='%23cc2277' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M3 41 8.4 26.6l9 9z' fill='%23202060'/%3E%3C/svg%3E") 2 30;
 }
 
 .rp [data-ink='1'] { --ink-a: var(--a1); }
@@ -297,124 +473,120 @@
 .rp [data-ink='3'] { --ink-a: var(--a3); }
 .rp [data-ink='4'] { --ink-a: var(--a4); }
 
+.rp-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rp-mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  width: max-content;
+  white-space: nowrap;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: opacity 0.3s;
+}
+
+.rp-mark.is-probe {
+  visibility: hidden;
+}
+
+.rp-mark-lede {
+  font-size: clamp(0.78rem, 0.48rem + 0.7vw, 1.6rem);
+}
+
+.rp-mark-above,
+.rp-mark-below {
+  font-size: clamp(0.92rem, 0.6rem + 0.7vw, 1.7rem);
+}
+
+.rp-mark-under {
+  font-size: clamp(0.95rem, 0.55rem + 0.95vw, 2.1rem);
+}
+
+:is(.rp-mark, .rp-ink).is-gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .rp-draft {
   color: var(--ink-a, var(--a1));
+  pointer-events: auto;
   cursor: var(--rp-pen-cursor), pointer;
-  /* the strike: a pen-coloured line that draws across the draft when it is ruled on */
-  background: linear-gradient(var(--rasp), var(--rasp)) no-repeat 0 56% / 0% 0.13em;
-  transition: background-size 0.26s cubic-bezier(0.3, 0, 0.2, 1);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  text-decoration: underline dotted;
-  text-decoration-thickness: 0.07em;
-  text-underline-offset: 0.24em;
+  white-space: pre;
+  /* room for a thumb around a small word, given back so nothing shifts */
+  padding-block: 0.4em;
+  margin-block: -0.4em;
 }
 
-.rp-draft.is-struck {
-  background-size: 100% 0.13em;
-  text-decoration: none;
+.rp-mark.is-struck .rp-draft {
+  cursor: inherit;
+  pointer-events: none;
 }
 
-.rp-draft:hover {
-  text-decoration-style: solid;
-}
-
-.rp-slot .rp-draft {
-  white-space: nowrap;
-}
-
-.rp-d-eyebrow {
-  font: 500 0.74rem/1 var(--font-mono);
-  letter-spacing: 0.16em;
-}
-
-.rp-d-plain {
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.rp-d-tagline {
-  font-size: clamp(1.05rem, 1.5vw, 2rem);
+.rp-ruling {
+  color: var(--rasp-deep);
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
 }
 
-.rp-d-quote {
-  font-size: clamp(1rem, 1.25vw, 1.6rem);
-  font-weight: 500;
+.rp-ink {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  transition: opacity 0.4s;
 }
 
-/* the glow and the pill are the joke: they are what gets struck */
+.rp-ink path {
+  fill: var(--rasp);
+}
+
+/* what gets pasted under my words is dressed, because the dressing is half the cliché */
 .rp-d-badge {
-  font-size: 0.95rem;
-  font-weight: 700;
-  padding: 0.5rem 1rem;
-  border: 1.5px solid var(--ink-a);
+  padding: 0.45em 1.1em;
+  margin-block: 0;
+  box-shadow: inset 0 0 0 2px var(--ink-a);
   border-radius: 99px;
-  text-decoration: none;
-  text-shadow: 0 0 12px var(--ink-a);
-  box-shadow: 0 0 18px -4px var(--ink-a);
 }
 
 .rp-d-button,
 .rp-d-bubble {
-  font-size: 1rem;
-  font-weight: 700;
-  padding: 0.7rem 1.3rem;
+  padding: 0.55em 1.2em;
+  margin-block: 0;
   background-color: var(--ink-a);
   color: var(--on-agent);
-  text-decoration: none;
-  border-radius: 6px;
 }
 
 .rp-d-bubble {
-  font-weight: 600;
-  padding: 0.65rem 1.1rem;
-  border-radius: 1.2rem 1.2rem 1.2rem 0.25rem;
+  border-radius: 1.2em 1.2em 1.2em 0.2em;
+}
+
+.rp-d-quote {
+  font-weight: 500;
+  font-size: 1.12em;
 }
 
 .rp-d-loading {
   display: inline-flex;
   align-items: center;
-  gap: 0.9rem;
-  font: 500 0.8rem/1 var(--font-mono);
-  text-decoration: none;
+  gap: 0.8em;
 }
 
 .rp-d-loading::after {
   content: '';
-  width: 7rem;
-  height: 0.5rem;
+  width: 6em;
+  height: 0.5em;
   background: linear-gradient(to right, var(--ink-a) 87%, transparent 87%);
-  box-shadow: inset 0 0 0 1px var(--ink-a);
-}
-
-.rp-d-flap {
-  display: inline-flex;
-  gap: 0.28rem;
-  text-decoration: none;
-  padding: 0.2rem 0;
-}
-
-.rp-flap {
-  display: grid;
-  place-items: center;
-  width: 2.1rem;
-  height: 2.7rem;
-  background: oklch(0.17 0.02 265);
-  color: oklch(0.93 0.1 95);
-  font: 600 1.45rem/1 var(--font-mono);
-  border-radius: 3px;
-  position: relative;
-}
-
-.rp-flap::after {
-  content: '';
-  position: absolute;
-  inset: 50% 0 auto;
-  height: 1.5px;
-  background: var(--bg);
+  box-shadow: inset 0 0 0 1.5px var(--ink-a);
 }
 
 .rp-d-bars {
@@ -458,13 +630,13 @@
   box-shadow: inset 0 0 0 1px var(--ink-a);
 }
 
-/* ───── the carets: one per agent, and mine ───── */
+/* ───── the carets, and my pen ───── */
 
 .rp-carets {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 3;
+  z-index: 4;
 }
 
 .rp-caret {
@@ -475,354 +647,246 @@
   width: 3px;
   height: var(--h, 1.3em);
   background: var(--ink-a);
-  transition:
-    transform 0.44s cubic-bezier(0.3, 0.7, 0.2, 1),
-    height 0.2s,
-    opacity 0.2s;
-  will-change: transform;
+  transition: opacity 0.2s;
   opacity: 0;
+}
+
+.rp-caret.is-gliding {
+  transition: transform 0.4s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.2s;
 }
 
 .rp-caret.is-on {
   opacity: 1;
 }
 
-.rp-caret.is-typing {
-  transition: opacity 0.2s;
-}
-
 .rp-flag {
   position: absolute;
-  left: 0;
-  bottom: 100%;
+  /* beside the caret, on the row it is writing: a name never sits on my words */
+  left: 100%;
+  top: 50%;
+  translate: 0 -50%;
   white-space: nowrap;
   background: var(--ink-a);
   color: var(--on-agent);
-  padding: 0.22rem 0.42rem 0.2rem;
-  font: 450 0.7rem/1 var(--font-mono);
-  letter-spacing: -0.01em;
+  padding: 0.3rem 0.5rem;
+  font: 650 0.76rem/1 var(--font-sans);
 }
 
 .rp-caret.is-flipped .rp-flag {
   left: auto;
   right: 0;
+  top: auto;
+  bottom: 100%;
+  translate: none;
 }
 
-.rp-caret.is-hushed .rp-flag {
+.rp.is-limited .rp-caret .rp-flag::after {
+  content: ', out of budget';
+}
+
+.rp.is-limited .rp-caret {
+  opacity: 0;
+}
+
+.rp.is-limited .rp-caret.is-on {
+  opacity: 0.6;
+}
+
+/* the point of the pen is the element's corner */
+.rp-mike {
+  --ink-a: var(--rasp);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 2;
   visibility: hidden;
 }
 
-.rp.is-limited .rp-caret:not(.rp-caret-mike) .rp-flag::after {
-  content: ' · out of budget';
+.rp.is-live .rp-mike {
+  visibility: visible;
 }
 
-.rp.is-limited .rp-caret:not(.rp-caret-mike) {
-  opacity: 0.62;
+.rp-mike.is-gliding {
+  transition: transform var(--glide, 0.45s) cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
-.rp-caret-mike {
-  --ink-a: var(--rasp);
-  width: 4px;
-  z-index: 2;
+.rp-mike .rp-pen-shape {
+  position: absolute;
+  width: clamp(34px, 2.5vw, 58px);
+  height: clamp(34px, 2.5vw, 58px);
+  left: -2px;
+  bottom: -2px;
+  transform-origin: 6% 94%;
+  transition: transform 0.25s var(--ease-out), opacity 0.2s;
 }
 
-.rp-caret-mike .rp-flag {
+.rp-mike .rp-flag {
+  top: auto;
+  translate: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  left: clamp(26px, 1.9vw, 44px);
+  bottom: clamp(28px, 2vw, 48px);
   color: var(--on-pen);
-  font: 700 0.74rem/1 var(--font-sans);
-  letter-spacing: 0;
-  padding: 0.32rem 0.5rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 0.36rem 0.6rem;
 }
 
-.rp-caret-mike.is-below .rp-flag {
-  bottom: auto;
-  top: calc(100% + 6px);
+.rp-mike.is-flipped .rp-flag {
+  left: auto;
+  right: 4px;
 }
 
-.rp-caret-mike.is-saying .rp-flag {
-  font-size: 0.95rem;
-  padding: 0.45rem 0.65rem;
+/* only when i am resting or have something to say: on the move it would sit on my words */
+.rp-mike:is(.is-home, .is-saying) .rp-flag {
+  opacity: 1;
 }
 
-/* ───── the margin: three plain statements about the room ───── */
+.rp-mike.is-saying .rp-flag {
+  font-size: clamp(1rem, 1.05vw, 1.4rem);
+  padding: 0.5rem 0.75rem;
+}
+
+/* somebody else has it: my name stays, the pen is gone */
+.rp.has-pen .rp-mike .rp-pen-shape {
+  opacity: 0;
+  transform: rotate(-24deg) scale(0.6);
+}
+
+/* ───── the margin ───── */
 
 .rp-margin {
-  border-left: 1px solid var(--rule);
-  padding-left: clamp(1.25rem, 2vw, 2.6rem);
+  grid-area: 1 / 2;
+  position: relative;
+  min-width: 0;
+  padding: clamp(5rem, 15vh, 14rem) var(--rp-pad) calc(clamp(22px, 2.2vw, 44px) + var(--rp-foot)) clamp(3rem, 2.8vw, 3.8rem);
+  scroll-margin-top: 1rem;
+}
+
+/* the red line of a margin, and a string: it lies half on the sheet */
+.rp-string {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  left: -44px;
+  width: 88px;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* only the line itself can be pulled, so the sheet beside it stays free to draw on */
+.rp-string [data-grab] {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 26;
+  pointer-events: stroke;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+
+.rp-string [data-grab]:active {
+  cursor: grabbing;
+}
+
+.rp-string [data-line] {
+  fill: none;
+  stroke: var(--rasp);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.rp-string [data-field] {
+  fill: transparent;
+}
+
+.rp-string [data-sheet] {
+  fill: var(--bg);
+}
+
+.rp:is(.is-asking, .is-visiting) .rp-string [data-field] {
+  fill: var(--ask);
+  transition: fill 0s 0.24s;
+}
+
+.rp-calm {
   display: flex;
   flex-direction: column;
-  gap: clamp(1.1rem, 2.6vh, 2.2rem);
-  min-width: 0;
-  padding-block: 0.4rem;
-  /* the margin takes the sheet's height and never sets it: whatever the agents
-     ask in it, the first screen stays the size it was */
-  contain: size;
-  overflow: hidden;
+  gap: clamp(1.4rem, 3.2vh, 3rem);
+  height: 100%;
 }
 
-.rp-m {
-  display: grid;
-  gap: 0.6rem;
-  align-content: start;
-}
-
-/* the list gives way first when a long question needs the room */
-.rp-m-ruled {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.rp-m-label {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  font-size: 0.84rem;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--muted);
-}
-
-.rp-m-label i,
-.rp-status i {
-  flex: 1;
-  height: 1px;
-  background: var(--rule);
-  min-width: 1rem;
-}
-
-.rp-m-label b {
-  font: 450 0.7rem/1.3 var(--font-mono);
-  letter-spacing: -0.01em;
-  color: var(--ink);
-}
-
-.rp-m-take {
-  font-size: clamp(1.15rem, 1.25vw, 1.6rem);
-  font-weight: 550;
-  letter-spacing: -0.02em;
-  line-height: 1.22;
-  min-height: 2.44em;
+.rp-calm-take {
+  font-size: clamp(1.7rem, 2.1vw, 3.2rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  min-height: 2.16em;
   text-wrap: balance;
 }
 
-.rp-m-take em {
-  font-style: normal;
-  color: var(--rasp-deep);
-}
-
-.rp-m-take-small {
-  font-size: clamp(1rem, 1.02vw, 1.25rem);
-  font-weight: 500;
-}
-
-.rp-m-foot {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.rp-questions {
-  display: grid;
-  gap: 0.9rem;
-  min-height: 6.2rem;
-  align-content: start;
-}
-
-.rp-q {
-  --ink-a: var(--a1);
-  display: grid;
-  gap: 0.45rem;
-}
-
-.rp-q-who {
-  font: 450 0.7rem/1.2 var(--font-mono);
-  color: var(--ink-a);
-}
-
-.rp-q-text {
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.35;
-  min-height: 1.35em;
-  color: var(--ink-a);
-}
-
-.rp-q-opts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem;
-  min-height: 2.5rem;
-}
-
-/* an answer is a button on a hard shadow, and a press pushes it into the shadow */
-.rp-chip {
-  position: relative;
-  font: 700 0.86rem/1 var(--font-sans);
-  color: var(--bg);
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
-
-.rp-chip::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  transform: translate(4px, 4px);
-  background: var(--shadow);
-}
-
-.rp-chip span {
-  position: relative;
-  display: block;
-  padding: 0.6rem 0.85rem;
-  background: var(--ink);
-  transition: transform 0.1s;
-}
-
-/* on a light ground the button is the sheet itself with an ink edge */
-:root:not([data-theme='dark']) .rp-chip {
-  color: var(--ink);
-}
-
-:root:not([data-theme='dark']) .rp-chip span {
-  background: var(--bg);
-  box-shadow: inset 0 0 0 2px var(--ink);
-}
-
-.rp-chip:hover span {
-  transform: translate(-1px, -1px);
-}
-
-.rp-chip:active span,
-.rp-chip.is-pressed span {
-  transform: translate(4px, 4px);
-}
-
-.rp-chip.is-pressed span {
-  background: var(--rasp);
-  color: var(--on-pen);
-  box-shadow: none;
-}
-
-.rp-chip:disabled {
-  cursor: default;
-}
-
-/* the keyboard's pen: out of sight until focus reaches it, then a plain button in
-   the margin (which has a set size, so showing it moves nothing on the sheet) */
-.rp-strike {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-  padding: 0;
-  background: none;
-}
-
-.rp-strike:focus-visible {
-  position: static;
-  width: fit-content;
-  height: auto;
-  clip-path: none;
-  align-self: flex-start;
-  justify-self: start;
-  /* room for the focus ring inside the margin, which clips what leaves it */
-  margin: 0.5rem 4px 0.3rem;
-  padding: 0.35rem 0.7rem;
-  font: 700 0.82rem/1.2 var(--font-sans);
-  color: var(--on-pen);
-  background: var(--rasp);
-  cursor: pointer;
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
-.rp-ruled:focus {
+.rp-calm-take:focus {
   outline: none;
 }
 
-.rp-ruled:focus-visible {
-  outline: 2px solid var(--rasp);
-  outline-offset: 4px;
-}
-
-.rp-chip.is-passed {
-  opacity: 0.45;
-}
-
-.rp-ruled {
-  display: grid;
-  gap: 0.5rem;
-  align-content: start;
+.rp-agents {
+  list-style: none;
   margin: 0;
   padding: 0;
-  list-style: none;
+  display: grid;
+  gap: clamp(0.7rem, 1.5vh, 1.3rem);
 }
 
-.rp-ruled li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.1rem 0.6rem;
-  align-items: baseline;
-  font-size: 0.9rem;
-  line-height: 1.35;
+.rp-agents li {
+  display: grid;
+  font-size: clamp(0.95rem, 0.9vw, 1.2rem);
+  line-height: 1.4;
 }
 
-.rp-ruled li.is-new {
-  animation: rp-land 0.26s ease-out both;
-}
-
-@keyframes rp-land {
-  from {
-    transform: translateY(-6px);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-.rp-ruled s {
-  color: var(--muted);
-  text-decoration-color: var(--rasp);
-  text-decoration-thickness: 0.1em;
-}
-
-.rp-ruled em {
-  font-style: normal;
+.rp-agents b {
   font-weight: 700;
-  color: var(--rasp-deep);
+  color: var(--ink-a);
 }
 
-.rp-asked {
-  color: var(--ink-2);
-}
-
-.rp-you {
-  font: 500 0.64rem/1 var(--font-mono);
-  background: var(--rasp);
-  color: var(--on-pen);
-  padding: 0.2rem 0.35rem;
-}
-
-.rp-ruled-empty {
+.rp-agents span {
   color: var(--muted);
+}
+
+.rp-block {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: auto;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.rp-block > p:last-child {
+  min-height: 2.9em;
+}
+
+.rp-block-head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+}
+
+.rp-block-head b {
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-block em {
+  font-style: normal;
+  font-weight: 650;
+  color: var(--rasp-deep);
 }
 
 .rp-meter {
   height: 0.6rem;
-  background: var(--shadow);
-  overflow: hidden;
-}
-
-/* a light ground's shadow is its ink, which would make an empty meter look full */
-:root:not([data-theme='dark']) .rp-meter {
   background: var(--rule);
+  overflow: hidden;
 }
 
 .rp-meter span {
@@ -837,112 +901,408 @@
   background: var(--rasp);
 }
 
+.rp-tools {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* an agent needs me: one question, the whole margin, big buttons */
+.rp-ask {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* the string swings 44px over the panel's edge, and nothing written stands in its way */
+  padding: 2rem var(--rp-pad) 2rem clamp(3rem, 2.8vw, 3.8rem);
+  background: var(--ask);
+  color: var(--on-ask);
+  transform: translateX(101%);
+  transition: transform 0.34s cubic-bezier(0.5, 0, 0.75, 0.4);
+}
+
+.rp-ask[hidden] {
+  display: none;
+}
+
+.rp.is-asking .rp-ask:not(.rp-visitor),
+.rp.is-visiting .rp-visitor {
+  transform: none;
+  transition: transform 0.3s cubic-bezier(0.3, 0.1, 0.3, 1);
+}
+
+.rp-ask-who {
+  font-size: clamp(0.95rem, 0.95vw, 1.25rem);
+  font-weight: 650;
+}
+
+.rp-ask-q {
+  margin-top: 0.5em;
+  font-size: clamp(1.8rem, 2.35vw, 3.6rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.rp-ask-why {
+  margin-top: 1.1rem;
+  font-size: clamp(1rem, 1vw, 1.3rem);
+  line-height: 1.45;
+}
+
+.rp-picks {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: clamp(1.6rem, 4vh, 3.2rem);
+}
+
+.rp-pick {
+  font: 700 clamp(1.1rem, 1.15vw, 1.5rem)/1.2 var(--font-sans);
+  color: var(--ask);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.rp-pick span {
+  display: block;
+  padding: 1.15em 1.2em;
+  background: var(--on-ask);
+  transition: transform 0.12s var(--ease-out), background-color 0.16s, color 0.16s, opacity 0.2s;
+}
+
+.rp-pick:not(.is-picked):hover span {
+  background: color-mix(in oklch, var(--on-ask) 84%, var(--ask));
+}
+
+.rp-pick:active span {
+  transform: scale(0.98);
+}
+
+.rp-pick:focus-visible {
+  outline: 3px solid var(--on-ask);
+  outline-offset: 4px;
+}
+
+.rp-pick.is-picked span {
+  background: var(--rasp);
+  color: var(--on-pen);
+}
+
+.rp-pick.is-passed span {
+  opacity: 0.35;
+}
+
+.rp-pick:is(:disabled, [aria-disabled='true']) {
+  cursor: default;
+}
+
+.rp-ask-note {
+  margin-top: 1.4rem;
+  font-size: 0.95rem;
+}
+
+/* the question that is there first: where a visitor wants to go */
+.rp-visitor {
+  z-index: 3;
+  visibility: hidden;
+  transition: transform 0.34s cubic-bezier(0.5, 0, 0.75, 0.4), visibility 0s 0.34s;
+}
+
+.rp.is-visiting .rp-visitor {
+  visibility: visible;
+}
+
+.rp-visitor a.rp-pick {
+  text-decoration: none;
+}
+
+.rp-visitor-no {
+  justify-self: start;
+  align-self: flex-start;
+  margin-top: 1.2rem;
+  min-height: 44px;
+  padding: 0;
+  font: 600 0.95rem/1.3 var(--font-sans);
+  color: var(--on-ask);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.25em;
+}
+
+.rp-visitor-hi {
+  display: none;
+}
+
 /* ───── narrower than a laptop: one column, the margin under the sheet ───── */
 
 @media (max-width: 899px) {
   .rp {
     display: block;
     min-height: 0;
-    padding-bottom: 28px;
   }
 
-  .rp-bar {
+  .rp-sheet {
+    padding: 12px var(--rp-pad) 1.6rem;
+  }
+
+  /* over and under the headline and below the paragraph a ruling drops under its draft */
+  .rp-mark:not(.rp-mark-lede) {
+    flex-direction: column;
     align-items: flex-start;
+    gap: 0.32em;
   }
 
-  /* the date arrives after hydration; its column is a set width so the switcher
-     beside it does not rewrap when it does */
-
-  .rp-status {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.8rem;
-    color: var(--muted);
-    padding: 0.5rem 0 0.2rem;
-    margin-bottom: 0.5rem;
-    border-top: 1px solid var(--rule);
+  .rp-room-above {
+    height: 3rem;
   }
 
-  .rp-status b {
-    color: var(--ink);
-    font-weight: 700;
+  .rp-room-under {
+    height: 3.1rem;
   }
 
-  .rp-slot-a {
-    height: 2.9rem;
+  .rp-room-below {
+    height: 4.9rem;
   }
 
-  .rp-slot-b {
-    height: 3.6rem;
+  .rp-mark-below {
+    font-size: 0.95rem;
   }
 
-  .rp-slot-c {
-    height: 4.6rem;
-    margin-bottom: 0.7rem;
+  .rp-headline {
+    font-size: clamp(3rem, 17.2cqi, 9rem);
   }
 
-  .rp-slot .rp-draft {
-    white-space: normal;
+  /* sora takes the seat beside the doors, so her keeping it empty costs no height */
+  .rp-words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
   }
 
-  /* a draft wraps to two lines here; the slot's own line height would space them
-     wider than the draft's and run the second line into my sentence */
-  .rp-slot-in {
-    line-height: 1.2;
-  }
-
-  .rp-d-plain {
-    font-size: 0.92rem;
-    line-height: 1.25;
+  .rp-words > * {
+    grid-column: 1 / -1;
   }
 
   .rp-body {
-    display: block;
+    display: contents;
+  }
+
+  .rp-lede {
+    grid-column: 1 / -1;
+  }
+
+  .rp-doors {
+    grid-column: 1;
   }
 
   .rp-sora {
-    padding: 0 0 1.2rem;
+    grid-area: 6 / 2;
+    padding: 0;
+  }
+
+  .rp-penbox {
+    padding: 1.6rem 0 0;
+  }
+
+  /* here the margin is in between, so the way down comes after it */
+  .rp-handover {
+    width: fit-content;
+    margin: 0.4rem var(--rp-pad) 1.6rem auto;
   }
 
   .rp-margin {
-    border-left: 0;
-    border-top: 1px solid var(--rule);
-    padding: 1.4rem 0 0;
-    margin-top: 1.6rem;
     /* a fixed room on a phone too, so the board under it never jumps */
-    height: 39rem;
+    height: 32rem;
+    padding: 2.6rem var(--rp-pad) 1.6rem;
+    overflow: hidden;
   }
 
-  .rp-questions {
-    min-height: 6.6rem;
+  .rp-calm {
+    gap: 1.3rem;
+  }
+
+  .rp-calm-take {
+    min-height: 1.08em;
+  }
+
+  .rp-agents {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem 1rem;
+  }
+
+  .rp-agents li {
+    min-height: 4.2em;
+    align-content: start;
+  }
+
+  .rp-string {
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: auto;
+    width: 100%;
+    height: 40px;
+  }
+
+  .rp-ask {
+    top: 20px;
+    padding: 1.6rem var(--rp-pad);
+    transform: translateY(101%);
   }
 }
 
 @media (max-width: 30rem) {
-  .rp-bar {
-    display: block;
-    padding-bottom: 0.25rem;
+  .rp-sora {
+    position: relative;
   }
 
-  /* leave a line for the pen between a two-line tagline and the paragraph */
-  .rp-slot-b {
-    padding-top: 1.65rem;
-    height: 6.4rem;
+  .rp-sora p {
+    position: absolute;
+    right: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
-  /* a ruling can be longer than either side of the cursor */
-  .rp-caret .rp-flag {
+  .rp-sora img {
+    width: 74px;
+  }
+
+  /* the pen's button, and what it is for under it */
+  .rp-penbox {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 0.7rem;
+  }
+
+  .rp-hint,
+  .rp-strike {
+    grid-area: 2 / 1;
+  }
+
+  .rp-doors {
+    font-size: 0.9rem;
+    gap: 0.9rem;
+  }
+
+  .rp-doors a.rp-cta {
+    font-size: 0.96rem;
+    white-space: nowrap;
+  }
+
+  .rp-cta span {
+    padding-inline: 0.85rem;
+  }
+
+  /* what i say can be longer than either side of the pen */
+  .rp-mike .rp-flag,
+  .rp-mike.is-flipped .rp-flag {
     left: 0;
     right: auto;
     width: max-content;
     max-width: calc(100vw - 2rem);
     white-space: normal;
-    translate: clamp(0.5rem - var(--pen-x), var(--side, 0%), 100vw - var(--pen-x) - 100% - 1.5rem) 0;
+    translate: clamp(0.5rem - var(--pen-x, 0px), 1.6rem, 100vw - var(--pen-x, 0px) - 100% - 1.2rem) 0;
+  }
+}
+
+/* a phone: my words, then the one question, as much of both as the first screen holds.
+   the doors, the agents' own corner and sora's seat are all somewhere further down */
+@media (max-width: 899px) {
+  :is(.rp-doors, .rp-sora, .rp-calm, .rp-handover, .rp-hint, .rp-visitor-no),
+  .rp-ask:not(.rp-visitor) {
+    display: none;
   }
 
-  .rp-caret.is-flipped .rp-flag {
-    --side: -100%;
+  .rp-sheet {
+    padding-bottom: 2.2rem;
+  }
+
+  .rp-room-above {
+    height: 2.9rem;
+  }
+
+  .rp-room-under {
+    height: 3rem;
+  }
+
+  /* nothing is written below the paragraph here (scene.ts), so it takes no room */
+  .rp-room-below {
+    height: 0.4rem;
+  }
+
+  .rp-lede {
+    line-height: 2.1;
+  }
+
+  .rp-penbox {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 0.2rem 0 0;
+  }
+
+  .rp-strike {
+    font-size: 0.9rem;
+    text-align: left;
+  }
+
+  .rp-margin {
+    height: auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .rp-string {
+    top: -44px;
+    height: 88px;
+  }
+
+  .rp-visitor {
+    position: static;
+    padding: 2.6rem var(--rp-pad) calc(88px + 0.6rem);
+    transform: none;
+    visibility: visible;
+  }
+
+  .rp-visitor .rp-ask-who {
+    display: none;
+  }
+
+  .rp-visitor .rp-ask-q {
+    margin: 0;
+    font-size: clamp(1.5rem, 7.9vw, 3.6rem);
+    white-space: nowrap;
+  }
+
+  .rp-visitor .rp-picks {
+    gap: 0.65rem;
+    margin-top: 1.1rem;
+  }
+
+  .rp-visitor .rp-pick span {
+    padding: 1.05em 1.2em;
+  }
+
+  .rp-visitor-hi {
+    display: block;
+    margin-top: 1.2rem;
+    font-size: 0.95rem;
+  }
+
+  .rp-visitor-hi a {
+    color: inherit;
+    font-weight: 700;
   }
 }
 

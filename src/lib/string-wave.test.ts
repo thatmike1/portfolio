@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REACH, RING, createWave, heldAt, stringPath } from "./string-wave";
+import { REACH, RING, createSway, createWave, heldAt, stringPath } from "./string-wave";
 
 describe("a string", () => {
     it("starts where it was let go, never leaves the room it has, and ends dead still", () => {
@@ -24,5 +24,32 @@ describe("a string", () => {
     it("is one straight line at rest", () => {
         expect(stringPath(800, 44, null)).toBe("M0 44H800");
         expect(stringPath(800, 44, () => 1).startsWith("M0.0 45.00L")).toBe(true);
+    });
+
+    it("lags behind a scroll, a fling no further than it can go, and settles when the page stops", () => {
+        const slow = createSway();
+        const fast = createSway();
+        let bent = 0;
+        let flung = 0;
+        for (let i = 0; i < 30; i++) {
+            slow.push(4, 0.5);
+            fast.push(120, 0.5);
+            slow.step(1 / 60);
+            fast.step(1 / 60);
+            bent = Math.max(bent, slow.at(200, 400));
+            flung = Math.max(flung, fast.at(200, 400));
+        }
+        expect(bent).toBeGreaterThan(3);
+        expect(flung).toBeGreaterThan(bent);
+        expect(flung).toBeLessThanOrEqual(REACH);
+        let steps = 0;
+        while (fast.step(1 / 60) && steps < 600) steps += 1;
+        expect(steps).toBeLessThan(300);
+        // a dropped frame doesn't throw it
+        const late = createSway();
+        late.push(80, 0.3);
+        late.step(0.05);
+        expect(Math.abs(late.at(120, 400))).toBeLessThanOrEqual(REACH);
+        expect(late.at(0, 400)).toBeCloseTo(0);
     });
 });

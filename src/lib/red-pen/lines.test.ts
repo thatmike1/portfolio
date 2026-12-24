@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { ACT_SPOT, createDeck, createMeter, inPlay, problems, quoteOf } from "./deck";
-import { AGENTS, LINES } from "./lines";
+import { ACT_SPOT, createDeck, createMeter, inPlay, MAX_DRAFT, problems } from "./deck";
+import { AGENTS, CALM, HANDOVER, LINES, MOODS, PEN, PHRASES, STET, STET_AGAIN, TRIED_HEADINGS } from "./lines";
+import { SHELVES } from "../showcase";
 import type { DraftLine, Line, QuestionLine } from "./lines";
 
 const draft = (over: Partial<DraftLine> = {}): DraftLine => ({
-    kind: "draft", on: true, by: "mike", where: "above", draft: "Hello", ruling: "no.", ...over,
+    kind: "draft", on: true, by: "mike", at: "above", draft: "Hello", ruling: "no.", ...over,
 });
 const question = (over: Partial<QuestionLine> = {}): QuestionLine => ({
-    kind: "question", on: true, by: "mike", ask: "add a thing?", answers: ["no", "still no"], mine: 1, short: "a thing?", ...over,
+    kind: "question", on: true, by: "mike", ask: "add a thing?", answers: [{ say: "no" }, { say: "still no" }], mine: 1, short: "a thing?", ...over,
 });
 
 describe("the lines file", () => {
@@ -15,12 +16,38 @@ describe("the lines file", () => {
         expect(problems(LINES)).toEqual([]);
     });
 
-    it("plays lines from the prototype and from neon, and keeps a pile switched off", () => {
+    it("plays the new batch beside the best of the old ones, and keeps a pile switched off", () => {
         // no counts here: which lines are on is mike's to change, one switch at a time
         const on = inPlay(LINES);
-        expect(on.some((l) => l.by === "neon")).toBe(true);
-        expect(on.some((l) => l.by === "proto")).toBe(true);
+        for (const by of ["astra", "neon", "proto"]) expect(on.some((l) => l.by === by), by).toBe(true);
         expect(LINES.some((l) => !l.on)).toBe(true);
+    });
+
+    it("gives every agent something to write, and writes at every phrase of mine", () => {
+        const on = inPlay(LINES);
+        for (const { name } of AGENTS) expect(on.some((l) => l.kind === "draft" && l.agent === name), name).toBe(true);
+        for (const at of PHRASES) expect(on.some((l) => l.kind === "draft" && l.at === at), at).toBe(true);
+    });
+
+    it("says everything else of mine in lowercase and without an exclamation mark", () => {
+        const mine = [
+            ...Object.values(STET).flat(),
+            ...STET_AGAIN,
+            ...CALM,
+            ...Object.values(MOODS).flatMap((moods) => Object.values(moods).flat()),
+            PEN.take, PEN.giveBack, PEN.none, ...PEN.have, ...PEN.back, HANDOVER,
+            ...LINES.flatMap((l) => (l.kind === "draft" ? [l.ruling] : l.answers === "grounds" ? [] : l.answers.flatMap((a) => [a.say, a.ruling ?? ""]))),
+        ];
+        for (const words of mine) {
+            expect(words).toBe(words.toLowerCase());
+            expect(words).not.toMatch(/[!—]/);
+        }
+        for (const words of PEN.back) expect(words).toContain("{n}");
+    });
+
+    it("struck a generic heading for every shelf that has one of its own", () => {
+        for (const shelf of SHELVES.filter((s) => s.head)) expect(TRIED_HEADINGS[shelf.label], shelf.label).toBeTruthy();
+        expect(TRIED_HEADINGS["say hi"]).toBeTruthy();
     });
 
     it("can have any switched-off line switched on without anything going wrong", () => {
@@ -54,25 +81,33 @@ describe("problems", () => {
     it("says what is wrong in words that name the line", () => {
         expect(problems([draft({ ruling: "No." })])).toEqual(["draft “Hello”: the ruling is mine, so it is lowercase"]);
         expect(problems([draft({ ruling: " " })])[0]).toContain("has no ruling");
-        expect(problems([draft({ draft: "x".repeat(47) })])[0]).toContain("“above” holds 46");
+        expect(problems([draft({ draft: "x".repeat(MAX_DRAFT + 1) })])[0]).toContain(`a row holds ${MAX_DRAFT}`);
     });
 
     it("keeps each act in its own spot, once", () => {
-        expect(problems([draft({ act: "caps", where: "above" })])[0]).toContain(`typed into “${ACT_SPOT.caps}”`);
-        expect(problems([draft({ where: "headline" })])[0]).toContain("only for its act");
-        const twice = [draft({ act: "bars", where: "below" }), draft({ act: "bars", where: "below" })];
+        expect(problems([draft({ act: "caps", at: "above" })])[0]).toContain(`written at “${ACT_SPOT.caps}”`);
+        expect(problems([draft({ look: "badge", at: "stuff" })])[0]).toContain("a look is for what goes “below”");
+        const twice = [draft({ act: "bars", at: "below" }), draft({ act: "bars", at: "below" })];
         expect(problems(twice)).toEqual(["the “bars” act is switched on 2 times; it can play once"]);
         // the second one switched off is fine: it never plays
         expect(problems([twice[0], { ...twice[1], on: false }])).toEqual([]);
     });
 
     it("holds a question to answers i could press", () => {
-        expect(problems([question({ answers: ["no"] , mine: 0})])[0]).toContain("needs two answers");
+        expect(problems([question({ answers: [{ say: "no" }], mine: 0 })])[0]).toContain("needs two answers");
         expect(problems([question({ mine: 2 })])[0]).toContain("has to be one of its answers");
-        expect(problems([question({ answers: ["No", "no"] })])[0]).toContain("lowercase");
+        expect(problems([question({ answers: [{ say: "No" }, { say: "no" }] })])[0]).toContain("lowercase");
         expect(problems([question({ then: "ground" })])[0]).toContain("only a question whose answers are the grounds");
         expect(problems([question({ answers: "grounds", mine: 0, then: "ground" })])[0]).toContain('answered with "current"');
         expect(problems([question({ answers: "grounds", mine: "current", then: "ground" })])).toEqual([]);
+    });
+
+    it("holds a wrong answer to the same rules as a draft, and never lets me give it", () => {
+        const wrong = { say: "yes", draft: "Yes!!!", ruling: "no." };
+        expect(problems([question({ answers: [wrong, { say: "no" }], mine: 1 })])).toEqual([]);
+        expect(problems([question({ answers: [wrong, { say: "no" }], mine: 0 })])[0]).toContain("is not the wrong one");
+        expect(problems([question({ answers: [{ ...wrong, ruling: "" }, { say: "no" }], mine: 1 })])[0]).toContain("has no ruling");
+        expect(problems([question({ answers: [{ say: "yes", ruling: "no." }, { say: "no" }], mine: 1 })])[0]).toContain("nothing to rule on");
     });
 
     it("checks a line that is switched off too, so flipping it on cannot break the page", () => {
@@ -87,7 +122,7 @@ describe("the deck", () => {
         question({ ask: "once?" }),
         draft({ draft: "off", on: false }),
         question({ ask: "again?", again: true }),
-        draft({ draft: "two", where: "below" }),
+        draft({ draft: "two", at: "below" }),
     ];
 
     it("deals the first pass in written order and never a switched-off line", () => {
@@ -123,11 +158,6 @@ describe("the deck", () => {
         expect(deck.take(yes)).toBeNull();
         expect(deck.pass()).toBe(0);
     });
-
-    it("quotes a draft by its own words unless it says otherwise", () => {
-        expect(quoteOf(draft({ draft: " hi " }))).toBe("hi");
-        expect(quoteOf(draft({ quoted: "a board" }))).toBe("a board");
-    });
 });
 
 describe("the meter", () => {
@@ -155,12 +185,10 @@ describe("the meter", () => {
         expect(meter.hungriest()).toBeNull();
     });
 
-    it("one pass of the shipped lines costs about a block, so the limit shows up without taking over", () => {
-        const typed = inPlay(LINES).reduce((sum, l) => sum + (l.kind === "draft" ? l.draft.length : l.ask.length), 0);
+    it("a block runs out within a pass of the shipped lines, but not in the first few", () => {
+        const typed = inPlay(LINES).reduce((sum, l) => sum + (l.kind === "draft" ? l.draft.length : 0), 0);
         const meter = createMeter(4);
-        meter.spend(0, typed);
-        // somewhere between most of a block and a block and a half
-        expect(typed * 0.155).toBeGreaterThan(70);
-        expect(typed * 0.155).toBeLessThan(160);
+        expect(meter.spend(0, 200)).toBe(false);
+        expect(meter.spend(0, typed)).toBe(true);
     });
 });

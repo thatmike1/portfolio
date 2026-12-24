@@ -1,6 +1,6 @@
 /*
  * a string between two blocks of colour, as numbers: a few standing waves that decay,
- * or the straight bend of one that is being held. the maths is buzz's own string
+ * the straight bend of one that is being held, or the sway of one the page moves under. the maths is buzz's own string
  * (public/string.js in that project); the component draws it
  */
 
@@ -42,6 +42,63 @@ export function createWave(): Wave {
 /** the bend of a held string: straight to the finger from both ends */
 export const heldAt = (held: Held, x: number, width: number): number =>
     x < held.x ? (held.y * x) / held.x : (held.y * (width - x)) / (width - held.x);
+
+/** how many ways it can sway at once, and how it answers a scroll: turns a second, how
+    fast that dies down, and how far a pixel of page pulls it */
+const SWAYS = 3;
+const TURNS = 2.3;
+const DAMP = 0.13;
+const GRIP = 2.4;
+/** a scroll never bends it as far as a hand can: it swings past words people are reading */
+const MOST = 28;
+
+export type Sway = {
+    /** the page moved by `dy` px under a string hanging from both ends, with the hand at `p` along it (0 to 1) */
+    push(dy: number, p: number): void;
+    /** move on by `seconds`; false once there is nothing left to see */
+    step(seconds: number): boolean;
+    at(x: number, width: number): number;
+    still(): void;
+};
+
+/**
+ * what a scroll does to a string: it has weight, so it lags behind the page, and when
+ * the page stops it swings past where it hangs a few times. a slow scroll bends it a
+ * little, a fling as far as it goes
+ */
+export function createSway(): Sway {
+    const off = new Float64Array(SWAYS + 1);
+    const speed = new Float64Array(SWAYS + 1);
+    return {
+        push(dy, p) {
+            for (let n = 1; n <= SWAYS; n++) speed[n] += (dy * GRIP * TURNS * Math.sin(n * Math.PI * p)) / n;
+        },
+        step(seconds) {
+            let left = 0;
+            // small steps, so a dropped frame can't throw it
+            const parts = Math.max(1, Math.ceil(seconds / 0.008));
+            const dt = seconds / parts;
+            for (let n = 1; n <= SWAYS; n++) {
+                const w = 2 * Math.PI * TURNS * n;
+                for (let i = 0; i < parts; i++) {
+                    speed[n] -= (w * w * off[n] + 2 * DAMP * w * speed[n]) * dt;
+                    off[n] += speed[n] * dt;
+                }
+                left += Math.abs(off[n]) + Math.abs(speed[n]) / w;
+            }
+            return left > 0.25;
+        },
+        at(x, width) {
+            let y = 0;
+            for (let n = 1; n <= SWAYS; n++) y += off[n] * Math.sin((n * Math.PI * x) / width);
+            return MOST * Math.tanh(y / MOST);
+        },
+        still() {
+            off.fill(0);
+            speed.fill(0);
+        },
+    };
+}
 
 const STEPS = 48;
 

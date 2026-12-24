@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { reducedMotion } from "../../lib/arrival";
-import { REACH, RING, createWave, heldAt, stringPath } from "../../lib/string-wave";
+import { REACH, RING, createSway, createWave, heldAt, stringPath } from "../../lib/string-wave";
 import type { Held } from "../../lib/string-wave";
 import "./string-edge.css";
 
@@ -12,6 +12,8 @@ type Live = {
     rect: () => DOMRect;
     move: (x: number, y: number, last: number | null) => void;
     let: () => void;
+    /** the page scrolled by `dy`, with the pointer or the finger last seen at `x` */
+    drag: (dy: number, x: number) => void;
 };
 
 /*
@@ -21,12 +23,16 @@ type Live = {
  */
 const live = new Set<Live>();
 let lastY: number | null = null;
+let lastX = -1;
+let lastTop = 0;
 function onMove(event: PointerEvent) {
+    lastX = event.clientX;
     if (event.pointerType === "touch") return;
     for (const string of live) string.move(event.clientX, event.clientY, lastY);
     lastY = event.clientY;
 }
 function onDown(event: PointerEvent) {
+    lastX = event.clientX;
     if (event.pointerType !== "touch") return;
     for (const string of live) {
         const box = string.rect();
@@ -41,6 +47,7 @@ function onLeave() {
 }
 function join(string: Live) {
     if (!live.size) {
+        lastTop = window.scrollY;
         window.addEventListener("pointermove", onMove, { passive: true });
         window.addEventListener("pointerdown", onDown, { passive: true });
         document.documentElement.addEventListener("pointerleave", onLeave);
@@ -48,10 +55,17 @@ function join(string: Live) {
     }
     live.add(string);
 }
-/** the page moved under a still pointer: what it was crossing is no longer known, and nothing stays caught */
+/** the page moved: what a still pointer was crossing is no longer known, nothing stays caught, and every string in view lags behind */
 function onScroll() {
     lastY = null;
-    for (const string of live) string.let();
+    const dy = window.scrollY - lastTop;
+    lastTop = window.scrollY;
+    // further than a screen in one go is a jump to somewhere else, not a scroll
+    const far = Math.abs(dy) > window.innerHeight;
+    for (const string of live) {
+        string.let();
+        if (!far) string.drag(dy, lastX);
+    }
 }
 function part(string: Live) {
     live.delete(string);
@@ -64,7 +78,7 @@ function part(string: Live) {
 
 /**
  * the top edge of a block: a string, with the block's own colour hanging from it. it
- * lies still until something touches it, rings for a couple of seconds and lies still
+ * lies still until something touches it or the page moves, rings for a couple of seconds and lies still
  * again, so it costs nothing while you read. decoration only, and under reduced
  * motion it is a straight line. `pluck` is a number that rings it when it changes
  */
@@ -77,6 +91,9 @@ export function StringEdge({ pluck }: { pluck?: number }) {
         if (!svg || typeof IntersectionObserver === "undefined" || typeof ResizeObserver === "undefined") return;
         const [ground, line] = svg.querySelectorAll("path");
         const wave = createWave();
+        const sway = createSway();
+        let swaying = false;
+        let last = 0;
         let width = svg.clientWidth || 1;
         let held: Held | null = null;
         let struck = -Infinity;
@@ -84,17 +101,21 @@ export function StringEdge({ pluck }: { pluck?: number }) {
 
         const draw = () => {
             frame = 0;
-            const t = (performance.now() - struck) / 1000;
+            const now = performance.now();
+            const t = (now - struck) / 1000;
             const ringing = !held && t < RING;
             const pull = held;
-            const d = stringPath(
-                width,
-                MID,
-                pull ? (x) => heldAt(pull, x, width) : ringing ? (x) => wave.at(x, t, width) : null,
-            );
+            if (swaying) swaying = sway.step(Math.min(0.05, (now - last) / 1000));
+            if (!swaying) sway.still();
+            last = now;
+            const loose = (x: number) => {
+                const y = (ringing ? wave.at(x, t, width) : 0) + (swaying ? sway.at(x, width) : 0);
+                return Math.max(-REACH, Math.min(REACH, y));
+            };
+            const d = stringPath(width, MID, pull ? (x) => heldAt(pull, x, width) : ringing || swaying ? loose : null);
             line.setAttribute("d", d);
             ground.setAttribute("d", `${d}V${MID * 2 + 1}H0Z`);
-            if (ringing && live.has(me)) frame = requestAnimationFrame(draw);
+            if ((ringing || swaying) && live.has(me)) frame = requestAnimationFrame(draw);
         };
         const next = () => {
             if (!frame) frame = requestAnimationFrame(draw);
@@ -114,6 +135,14 @@ export function StringEdge({ pluck }: { pluck?: number }) {
                 const { x, y } = held;
                 held = null;
                 release(x, y);
+            },
+            drag: (dy, px) => {
+                if (reducedMotion() || !dy) return;
+                const box = px < 0 ? 0.4 : (px - svg.getBoundingClientRect().left) / width;
+                sway.push(dy, Math.min(0.85, Math.max(0.15, box)));
+                if (!swaying) last = performance.now();
+                swaying = true;
+                next();
             },
             move: (px, py, last) => {
                 if (reducedMotion()) return;
@@ -148,6 +177,7 @@ export function StringEdge({ pluck }: { pluck?: number }) {
                     held = null;
                     part(me);
                     struck = -Infinity;
+                    swaying = false;
                     next();
                 }
             },
