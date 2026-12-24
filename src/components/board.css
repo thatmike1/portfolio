@@ -1627,18 +1627,16 @@
 /* the room a toy is given before it arrives                           */
 /* ------------------------------------------------------------------ */
 
-/* measured, per width: a toy is taller in a narrow column, and a slot that is too short
-   pushes the page down under a reader's eyes when the toy lands in it */
-#beadside .mini-stage {
-  min-height: 41.2rem;
+/* a slot too short pushes the page down under a reader's eyes when the toy lands in it.
+   the four rebuilt on 24 dec 2026 are one height at every width; the others are
+   measured, per width */
+#beadside .mini-stage,
+#tally .mini-stage {
+  min-height: 22rem;
 }
 
 #oneset .mini-stage {
-  min-height: 28rem;
-}
-
-#tally .mini-stage {
-  min-height: 22rem;
+  min-height: 23.5rem;
 }
 
 #diskzokej .mini-stage {
@@ -1646,45 +1644,35 @@
 }
 
 #model-map .mini-stage {
-  min-height: 34.8rem;
+  min-height: 33rem;
 }
 
 #nakup .mini-stage {
-  min-height: 42.2rem;
+  min-height: 42rem;
 }
 
 #breakbeat .mini-stage {
-  min-height: 34.4rem;
+  min-height: 29rem;
 }
 
-@media (max-width: 899px) {
-  #model-map .mini-stage {
-    min-height: 38.4rem;
-  }
+/* the sand's box is 16 by 7 until that would be too low to play in */
+#powder-lab .mini-stage {
+  min-height: 18.75rem;
+  aspect-ratio: 16 / 7;
+}
 
-  #oneset .mini-stage {
-    min-height: 62.8rem;
+@media (min-width: 600px) and (max-width: 899px) {
+  #model-map .mini-stage {
+    min-height: 39rem;
   }
 
   #breakbeat .mini-stage {
-    min-height: 28.2rem;
+    min-height: 16.5rem;
   }
 }
 
 @media (min-width: 900px) {
-  #powder-lab .mini-stage {
-    min-height: max(18.75rem, 26vw);
-  }
-}
-
-@media (min-width: 900px) and (max-width: 1199px), (min-width: 1700px) {
-  #breakbeat .mini-stage {
-    min-height: 19rem;
-  }
-}
-
-@media (min-width: 1840px) {
-  #beadside .mini-stage {
-    min-height: 31rem;
+  #nakup .mini-stage {
+    min-height: 34.5rem;
   }
 }

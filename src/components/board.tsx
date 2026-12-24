@@ -76,23 +76,22 @@ const TOYS: Record<string, Toy> = {
     beadside: {
         toy: lazy(() => import("./minis/beadside-mini")),
         label: "a working miniature of beadside's note handoff",
-        minHeight: "30rem",
+        minHeight: "22rem",
         caption: (
             <>
-                <b>try it:</b> answer the agent, and the next session reads your note first.
-                invented backlog, scripted agent, the real flow.
+                <b>try it:</b> slide a note to the next agent. it starts from scratch. (the tea shop
+                is made up.)
             </>
         ),
     },
     oneset: {
         toy: lazy(() => import("./minis/oneset-mini")),
         label: "a working miniature of one oneset action reached through four doors",
-        minHeight: "27rem",
+        minHeight: "23.5rem",
         caption: (
             <>
-                <b>try it:</b> add something on the page, or through the agent, the terminal or the
-                script. one action, and the stream says which door it came in by. invented
-                list, and every door runs in your browser.
+                <b>try it:</b> drop the oat milk through any door. same shopping list. (nothing leaves
+                your browser.)
             </>
         ),
     },
