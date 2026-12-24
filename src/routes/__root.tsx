@@ -6,6 +6,7 @@ import appCss from "../styles.css?url";
 import soraLatin from "@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url";
 import { Analytics } from "../lib/analytics";
 import { GROUND_INIT } from "../lib/grounds";
+import { SCROLLING_INIT } from "../lib/scrolling";
 
 const TITLE = "mike pšenčík · i make stuff";
 // the text that shows up when someone pastes the link into a chat, so it says what the
@@ -37,7 +38,7 @@ export const Route = createRootRoute({
             { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
         ],
         // runs before first paint so a saved ground never flashes the default first
-        scripts: [{ children: GROUND_INIT }],
+        scripts: [{ children: GROUND_INIT }, { children: SCROLLING_INIT }],
     }),
     shellComponent: RootDocument,
 });

@@ -1,0 +1,25 @@
+/*
+ * the pile (src/lib/scrolling.ts, one of two ideas on trial): every block stops when it
+ * has been read and the next one slides over it, string first. a sticky box only sticks
+ * inside its parent, so the shelves and the board step out of the way and every sheet is
+ * a child of the field. a buried one goes back into the flow, which is above the screen
+ */
+:root[data-scrolling='sheets'] :is(.board, .shelf) {
+  display: contents;
+}
+
+@media (max-width: 899px) {
+  :root[data-scrolling='sheets'] .board-row {
+    display: contents;
+  }
+}
+
+.sheet {
+  position: sticky;
+  top: var(--pin);
+}
+
+.sheet[data-buried] {
+  position: relative;
+  top: auto;
+}

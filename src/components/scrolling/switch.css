@@ -1,0 +1,48 @@
+/* the preview's own switch, never on the live address */
+.sw {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 999px;
+  background: #1b1a2e;
+  color: #fffaf0;
+  font: 600 0.82rem/1 var(--font-sans);
+  white-space: nowrap;
+}
+
+.sw-label {
+  padding: 0 0.4rem 0 0.8rem;
+  color: #b9b6d3;
+}
+
+.sw button {
+  min-height: 40px;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sw button[aria-pressed='true'] {
+  background: #fffaf0;
+  color: #1b1a2e;
+}
+
+.sw button:focus-visible {
+  outline: 2px solid #ffd84d;
+  outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+  .sw-label {
+    display: none;
+  }
+}

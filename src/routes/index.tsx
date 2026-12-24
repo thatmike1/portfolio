@@ -2,6 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LightboxProvider } from "../components/lightbox";
 import { Board, Tried } from "../components/board";
 import { RedPen } from "../components/red-pen/red-pen";
+import { Margin } from "../components/scrolling/margin";
+import { Sheets } from "../components/scrolling/sheets";
+import { ScrollingSwitch } from "../components/scrolling/switch";
 import { StringEdge } from "../components/strings/string-edge";
 import { DAY_JOB } from "../lib/day-job";
 
@@ -75,7 +78,11 @@ export function Home() {
                             </p>
                         </section>
                     </footer>
+
+                    <Margin />
                 </div>
+                <Sheets />
+                <ScrollingSwitch />
             </main>
         </LightboxProvider>
     );

@@ -4,6 +4,7 @@ import { anyProject, goTo } from "../../lib/go-to";
 import { AGENTS, CALM, HANDOVER, LINES, MOODS, PEN } from "../../lib/red-pen/lines";
 import type { Phrase } from "../../lib/red-pen/lines";
 import { Dateline, GroundSwitcher } from "../page-bar";
+import { PenShape } from "../pen-shape";
 import { soraAge } from "../sky-report";
 import { startScene } from "./scene";
 import "./red-pen.css";
@@ -33,16 +34,6 @@ function Cap({ low }: { low: string }) {
         <span data-low={low} data-up={low.toUpperCase()}>
             {low}
         </span>
-    );
-}
-
-/** the pen itself, one drawing for mine and for the button that hands it over */
-function PenShape() {
-    return (
-        <svg className="rp-pen-shape" viewBox="0 0 44 44" aria-hidden="true">
-            <path className="rp-pen-body" d="M3 41 8.4 26.6 29.8 5.2a5 5 0 0 1 7.1 0l1.9 1.9a5 5 0 0 1 0 7.1L17.4 35.6z" />
-            <path className="rp-pen-tip" d="M3 41 8.4 26.6l9 9z" />
-        </svg>
     );
 }
 
