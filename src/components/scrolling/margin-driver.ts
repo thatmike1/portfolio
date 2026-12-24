@@ -22,7 +22,8 @@ const FLUNG = 3.2;
 /** how many phrases may wait for the pen; the rest underline themselves */
 const QUEUE = 3;
 
-type Errand = { node: HTMLElement; strike: boolean; from: number; there: number; done: number };
+/** `strike`: through the words. `sign`: write my name, which is a drawing of its own. otherwise under them */
+type Errand = { node: Element; how: "underline" | "strike" | "sign"; from: number; there: number; done: number };
 type Spot = { x: number; y: number };
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -38,6 +39,9 @@ export function runMargin(root: HTMLElement, still: boolean): () => void {
     const field = root.parentElement;
     if (!inner || !paper || !line || !pen || !shape || !field) return () => {};
     const links = [...root.querySelectorAll<HTMLAnchorElement>("a[data-stop]")];
+    const signed = field.querySelector<SVGSVGElement>("[data-mg=signed]");
+    const [name, dot] = signed?.querySelectorAll("path") ?? [];
+    const nameLength = name?.getTotalLength?.() ?? 0;
 
     let reached: number[] = [];
     let knots: number[] = [];
@@ -122,8 +126,25 @@ export function runMargin(root: HTMLElement, still: boolean): () => void {
         const rows = errand.node.getClientRects();
         const row = rows[rows.length - 1];
         if (!row || row.bottom < 0 || row.top > window.innerHeight) return null;
-        const y = row.top - box.top + (errand.strike ? row.height * 0.56 : row.height * 0.97);
+        const y = row.top - box.top + row.height * (errand.how === "strike" ? 0.56 : 0.97);
         return { from: { x: row.left - box.left, y }, to: { x: row.right - box.left, y } };
+    }
+
+    /** how much of my name is written, 0 to 1 */
+    function write(k: number) {
+        if (!name || !dot) return;
+        name.style.strokeDasharray = k < 1 ? `${nameLength}` : "";
+        name.style.strokeDashoffset = k < 1 ? `${nameLength * (1 - k)}` : "";
+        // a stroke this thick shows its round end even when none of it is drawn
+        name.style.opacity = k <= 0 ? "0" : "";
+        dot.style.opacity = k < 1 ? "0" : "";
+    }
+    /** where the nib is when that much of it is written */
+    function nib(k: number, box: DOMRect): Spot | null {
+        const to = name?.getScreenCTM();
+        if (!name || !to) return null;
+        const p = name.getPointAtLength(nameLength * k);
+        return { x: to.a * p.x + to.e - box.left, y: to.d * p.y + to.f - box.top };
     }
 
     function rideTo(now: number, seconds: number) {
@@ -142,8 +163,13 @@ export function runMargin(root: HTMLElement, still: boolean): () => void {
     }
 
     function runErrand(errand: Errand, now: number, box: DOMRect): boolean {
-        const mark = stroke(errand, box);
-        if (!mark || now >= errand.done) return false;
+        const sign = errand.how === "sign";
+        const start = sign ? nib(0, box) : null;
+        const mark = start ? { from: start, to: start } : stroke(errand, box);
+        if (!mark || now >= errand.done) {
+            if (sign) write(1);
+            return false;
+        }
         if (now < errand.there) {
             const t = clamp((now - errand.from) / Math.max(1, errand.there - errand.from), 0, 1);
             const k = ease(t);
@@ -151,6 +177,13 @@ export function runMargin(root: HTMLElement, still: boolean): () => void {
             // it's carried over the words, not dragged through them
             at.y = left_from.y + (mark.from.y - left_from.y) * k - Math.sin(t * Math.PI) * 26;
             turn = Math.sin(t * Math.PI) * -14;
+        } else if (sign) {
+            const t = clamp((now - errand.there) / (errand.done - errand.there), 0, 1);
+            // a hand starts and ends slower than it writes
+            const k = t + Math.sin(t * Math.PI * 2) * -0.06;
+            write(Math.max(0.001, k));
+            at = nib(k, box) ?? at;
+            turn = Math.sin(k * 40) * 4;
         } else {
             const t = clamp((now - errand.there) / (errand.done - errand.there), 0, 1);
             // the same curve board.css draws the stroke on
@@ -197,6 +230,26 @@ export function runMargin(root: HTMLElement, still: boolean): () => void {
         if (pen) pen.style.transform = `translate(${at.x}px, ${at.y.toFixed(1)}px)`;
     }
 
+    /** the pen has somewhere to be, `reach` px away: when it gets there, and when it's done */
+    function setOff(node: Element, how: Errand["how"], reach: number, takes: number): Errand {
+        const now = performance.now();
+        const before = errands.at(-1);
+        const from = before ? before.done : now;
+        const there = from + (before && how !== "sign" ? 210 : clamp(260 + reach * 0.16, 300, 560));
+        if (!before) {
+            left_from = { ...at };
+            if (holding) {
+                // it lets the line go, and the line rings
+                holding = false;
+                wave.release(clamp(at.y, 20, height - 20), -PRESS * 1.6, height);
+                let_go = now;
+            }
+        }
+        const errand = { node, how, from, there, done: there + takes };
+        errands.push(errand);
+        return errand;
+    }
+
     function onScroll() {
         const now = performance.now();
         const dy = window.scrollY - lastTop;
@@ -225,24 +278,11 @@ export function runMargin(root: HTMLElement, still: boolean): () => void {
             .sort((a, b) => (Math.abs(a.box.top - b.box.top) < 40 ? a.box.left - b.box.left : a.box.top - b.box.top));
         for (const { node, box: rect } of order) {
             if (errands.length >= QUEUE) return;
-            const before = errands.at(-1);
-            const from = before ? before.done : now;
-            const reach = Math.hypot(rect.left - box.left - (before ? 0 : at.x), rect.top - box.top - at.y);
-            const fly = before ? 210 : clamp(260 + reach * 0.16, 300, 560);
+            const reach = Math.hypot(rect.left - box.left - at.x, rect.top - box.top - at.y);
             const takes = clamp(rect.width * 0.8, 200, 400);
-            const errand = { node, strike: node.classList.contains("tried"), from, there: from + fly, done: from + fly + takes };
-            node.style.setProperty("--pen-gets-there", `${Math.round(errand.there - now)}ms`);
+            const { there } = setOff(node, node.classList.contains("tried") ? "strike" : "underline", reach, takes);
+            node.style.setProperty("--pen-gets-there", `${Math.round(there - now)}ms`);
             node.style.setProperty("--pen-takes", `${Math.round(takes)}ms`);
-            if (!errands.length) {
-                left_from = { ...at };
-                if (holding) {
-                    // it lets the line go, and the line rings
-                    holding = false;
-                    wave.release(clamp(at.y, 20, height - 20), -PRESS * 1.6, height);
-                    let_go = now;
-                }
-            }
-            errands.push(errand);
         }
         next();
     }
@@ -255,6 +295,24 @@ export function runMargin(root: HTMLElement, still: boolean): () => void {
     });
     arrivals.observe(field, { subtree: true, attributes: true, attributeFilter: ["data-arrival"] });
 
+    // my name is written the first time the foot of the page is reached, once
+    const foot = new IntersectionObserver(
+        ([entry]) => {
+            if (!entry.isIntersecting || !signed) return;
+            foot.disconnect();
+            if (!inView || document.hidden) return write(1);
+            const box = inner.getBoundingClientRect();
+            const to = signed.getBoundingClientRect();
+            setOff(signed, "sign", Math.hypot(to.left - box.left - at.x, to.top - box.top - at.y), 1500);
+            next();
+        },
+        { threshold: 0.9 },
+    );
+    if (signed && nameLength && !still && signed.getBoundingClientRect().top > window.innerHeight) {
+        write(0);
+        foot.observe(signed);
+    }
+
     const seen = new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting;
         pen.toggleAttribute("data-on", inView);
@@ -263,6 +321,7 @@ export function runMargin(root: HTMLElement, still: boolean): () => void {
             if (still) settle();
             else next();
         } else {
+            if (errands.some((e) => e.how === "sign")) write(1);
             errands = [];
             cancelAnimationFrame(frame);
             frame = 0;
@@ -280,6 +339,8 @@ export function runMargin(root: HTMLElement, still: boolean): () => void {
     return () => {
         arrivals.disconnect();
         seen.disconnect();
+        foot.disconnect();
+        write(1);
         sizes.disconnect();
         window.removeEventListener("scroll", onScroll);
         cancelAnimationFrame(frame);

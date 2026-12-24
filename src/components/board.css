@@ -386,7 +386,7 @@
   border-radius: 999px;
   font: 650 0.95rem/1.2 var(--font-sans);
   color: var(--ink);
-  background: color-mix(in oklch, var(--ink) 12%, var(--bg));
+  background: color-mix(in srgb, var(--ink) 13%, var(--bg));
   cursor: pointer;
 }
 
@@ -1091,6 +1091,20 @@
   max-width: 26ch;
 }
 
+.signed {
+  display: block;
+  width: clamp(11rem, 17vw, 21rem);
+  height: auto;
+  margin-top: clamp(1.6rem, 3vh, 3rem);
+  overflow: visible;
+  fill: none;
+  /* the pen's pink, as on every dark block */
+  stroke: oklch(0.76 0.17 357);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .signoff-sora {
   display: block;
   width: clamp(110px, 9vw, 200px);
@@ -1327,8 +1341,7 @@
 /* ------------------------------------------------------------------ */
 
 /* two or three projects to a row, and each block lays itself out by its own width: the
-   cell it stands in is what's measured, never the window. narrow is a third of the
-   screen, wide is two thirds of it on a big one */
+   cell it stands in is what's measured, never the window. narrow is a third of a laptop */
 @media (min-width: 900px) {
   .board-row[data-count] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1463,6 +1476,11 @@
     max-width: 34rem;
   }
 
+  /* nákup's block is taller than its words, so there's room for all of them */
+  .tile.tile--nakup .tile-rest {
+    display: inline;
+  }
+
   /* a film: the line as big as it goes, the song under it, the film down the right side */
   .board .tile--film {
     --edge: clamp(24px, 3.4vw, 84px);
@@ -1514,7 +1532,7 @@
   }
 }
 
-/* half of a laptop, two thirds of one, or half of a big screen: two columns */
+/* half a laptop, or a third of a big screen: two columns */
 @container block (min-width: 43rem) {
   .tile {
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
@@ -1588,21 +1606,6 @@
   }
 }
 
-/* two thirds of a big screen: the toy, the picture and the words side by side */
-@container block (min-width: 70rem) {
-  .tile--toy {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.95fr);
-    grid-template-areas:
-      'head head head'
-      'toy shot detail'
-      'toy shot meta'
-      'toy shot fact'
-      'toy progress spec'
-      'toy progress more';
-    grid-template-rows: auto auto auto auto auto 1fr;
-  }
-}
-
 @media (min-width: 1200px) {
   .price-list {
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -1657,6 +1660,7 @@
 
 /* the sand's box is 16 by 7 until that would be too low to play in */
 #powder-lab .mini-stage {
+  width: 100%;
   min-height: 18.75rem;
   aspect-ratio: 16 / 7;
 }

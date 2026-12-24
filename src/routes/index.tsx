@@ -3,6 +3,7 @@ import { LightboxProvider } from "../components/lightbox";
 import { Board, Tried } from "../components/board";
 import { RedPen } from "../components/red-pen/red-pen";
 import { Margin } from "../components/scrolling/margin";
+import { Signed } from "../components/scrolling/signed";
 import { Sheets } from "../components/scrolling/sheets";
 import { ScrollingSwitch } from "../components/scrolling/switch";
 import { StringEdge } from "../components/strings/string-edge";
@@ -45,6 +46,7 @@ export function Home() {
                             <p className="signoff-hire">
                                 <a href="/hire">hiring? there's a page for that</a>
                             </p>
+                            <Signed />
                         </section>
                         <section
                             className="signoff-col"
