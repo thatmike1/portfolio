@@ -263,7 +263,7 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  .hire-actions li:nth-child(-n + 2) {
+  .hire-actions li:first-child {
     grid-column: 1 / -1;
   }
 

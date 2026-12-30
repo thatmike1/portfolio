@@ -11,14 +11,14 @@ const NAME = "michal pšenčík";
 const ROLE = "full-stack product engineer";
 const TITLE = `${NAME} · ${ROLE}`;
 const DESCRIPTION =
-    "full-stack product engineer in czechia. react, typescript and node, api to ui. open to remote product-engineering roles, english and czech.";
+    "full-stack product engineer in czechia. react, typescript and node, api to ui. available for remote hourly and project work, english and czech.";
 
 const EMAIL = "misa.psencik@gmail.com";
 
 const FACTS: Array<[string, string]> = [
     ["based in", "czechia"],
     ["works", "remote, cet / emea hours"],
-    ["looking for", "product-engineering roles"],
+    ["looking for", "hourly and project work"],
     ["speaks", "english, czech"],
 ];
 
@@ -33,6 +33,7 @@ type Action = {
 const ACTIONS: Action[] = [
     { href: `mailto:${EMAIL}`, label: EMAIL, primary: true },
     { href: "/cv-michal-psencik-en.pdf", label: "cv (pdf)", newTab: true },
+    { href: "/cv-michal-psencik-cz.pdf", label: "cv in czech", newTab: true },
     { href: "https://github.com/thatmike1", label: "github" },
     { href: "https://www.linkedin.com/in/michal-psencik-304303145/", label: "linkedin" },
 ];
@@ -65,9 +66,9 @@ function Hire() {
                         <p className="hire-role">{ROLE}</p>
                         <p className="hire-lede">
                             react, typescript, node. i'd rather own the whole slice, from the api
-                            to the ui, than half of it, and i ship every day with ai agents doing a
-                            lot of the typing. the projects here are mine, built on my own time,
-                            and most of them i use every day.
+                            to the ui, than half of it, and i ship every day. ai agents write all
+                            my code, i decide what to build and test it myself. the projects here
+                            are mine, built on my own time, and most of them i use every day.
                         </p>
 
                         <dl className="hire-facts">
